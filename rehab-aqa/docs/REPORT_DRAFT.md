@@ -83,6 +83,10 @@ Accuracy at threshold 0.5, mean over the folds of each exercise:
 
 Distillation helped only on squat (+5.0 points over TCN v2, matching the random forest). On the other three exercises the student did worse than the plain TCN (lunge −6.9, sit-to-stand −3.3, abduction −1.6), and its mean (80.7%) is below TCN v2 (82.4%). It seems to have learned the teacher's mistakes on the hardest exercise. The small trees beat both TCNs on every exercise except squat, so they are what the app ships.
 
+**Uncertainty and significance** (`ml/results/e1/final_compare/`). The shipped trees' mean accuracy is 87.3% (95% bootstrap CI 82.5–93.2), sensitivity 0.902, specificity 0.850, AUROC 0.935. Over all 23 folds (Wilcoxon, Holm-corrected), they are more accurate than rules (p = 0.007), TCN v1 (0.002), TCN v2, the distilled TCN and the random forest (each 0.046). Their sensitivity is higher than rules (0.005), TCN v1 (0.005) and TCN v2 (0.038). The unbounded v3 trees are more accurate than the shipped ones (0.046).
+
+At the nested-CV threshold, chosen to favour sensitivity as the proposal specifies, sensitivity rises to 0.949. Accuracy falls to 79.6% (CI 74.7–88.5), and inline lunge to 51.9%, because almost every lunge is then flagged. So the lunge target (> 71.3%) is met only at threshold 0.5.
+
 **Caveat.** The design choices (mirroring, delta features) were explored on these same folds, so the tree results are somewhat optimistic. REHAB24-6 is the independent check.
 
 ### 3.2 E2: from depth sensor to camera, REHAB24-6 (`ml/results/e2/e2_summary.csv`)
@@ -119,7 +123,7 @@ Squat uses the app's final verdict settings: threshold 0.6 and a depth rule (bel
 
 **Phone test (4 Dec 2026, `ml/results/phone/`).** One person did 10 good squats (deep, controlled) and 10 bad ones (too shallow, too fast), filmed by the iPhone mostly from the front. The first version of the app counted only 10 reps: the shallow ones never reached the counter's bottom threshold. Most of the bad reps went uncounted, and the model flagged 2 of the good ones (P = 0.52). The reason is that the two datasets disagree about what an incorrect squat is. In REHAB24-6 the incorrect squats are *deeper* than the correct ones (knee minimum median 64° vs 78°, AUROC 0.80; more trunk lean and heel movement). In UI-PRMD they are *shallower*. This is also why zero-shot transfer fails (26.5%). A model trained on REHAB24-6 therefore cannot flag a too-shallow squat. Three changes followed:
 - **Shallow reps are counted** (`segmenter.shallow_deg` = 10°). A dip of at least 10° below the person's resting level that comes back up without reaching the bottom threshold is a repetition. Counting on REHAB24-6 squats: F1 0.99 → 0.97 (precision 0.93, recall 1.00); hold-out 0.99.
-- **Depth rule** (`rules`: knee minimum > 130° is incorrect; cue "squat deeper"). REHAB24-6 correct squats reach at most 117° from the side camera, and 131° (99th percentile) from the front.
+- **Depth rule** (`rules`: knee minimum > 130° is incorrect; cue "squat deeper"). Using only the 8 non-hold-out people, correct squats reach a knee minimum of at most 106.5° (app camera), 120.2° (camera 17) and 116.3° (camera 18), so the 130° limit does not depend on the hold-out people.
 - **Squat threshold 0.6** (was 0.5). With the rule covering depth, the model flags only at high specificity: on REHAB24-6 LOSO, specificity is 0.97 at 0.6 (0.94 at 0.5).
 
 Replaying the logged session through the pipeline twin (`scripts/45_replay_phone.py`) gives end-to-end accuracy **85%** (17/20; sensitivity 0.80, specificity 0.90). Every counted rep was judged correctly. 2 very small bobs were not counted, and 1 good rep was rejected because the ankles were lost at the bottom. There were 2 extra windows: one walking into place (rejected) and one after the set. Caveat: the threshold and the rule were set after seeing this session, so 85% is optimistic until a fresh session confirms it.

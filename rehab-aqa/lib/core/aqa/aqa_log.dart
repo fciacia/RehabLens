@@ -28,10 +28,13 @@ class AqaLog {
 
   /// [zScale] is the spec's z_scale; the logged z is divided by it, so the file holds
   /// ML Kit's own depth.
-  static Future<AqaLog> open(String exercise, {List<String> joints = const [], double zScale = 1.0}) async {
+  /// [folder] (under Documents) and [name] (default: a time stamp) name the files
+  /// `<name>_<exercise>_{reps.jsonl,signal.csv}`; the clip test uses its own.
+  static Future<AqaLog> open(String exercise,
+      {List<String> joints = const [], double zScale = 1.0, String folder = 'aqa', String? name}) async {
     final docs = await getApplicationDocumentsDirectory();
-    final dir = Directory('${docs.path}/aqa')..createSync(recursive: true);
-    final stamp =
+    final dir = Directory('${docs.path}/$folder')..createSync(recursive: true);
+    final stamp = name ??
         DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
     // Both sinks are closed in close().
     // ignore: close_sinks

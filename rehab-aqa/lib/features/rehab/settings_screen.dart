@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:ryo/core/aqa/benchmark.dart';
+import 'package:ryo/core/aqa/clip_runner.dart';
 import 'package:ryo/core/aqa/monitoring.dart';
 import 'package:ryo/features/rehab/rehab_settings.dart';
 
@@ -67,6 +68,12 @@ class RehabSettingsScreen extends ConsumerWidget {
               title: const Text('Run latency benchmark (E3a)'),
               subtitle: const Text('Preprocessing + model per rep, 100 runs per exercise'),
               onTap: spec == null ? null : () => _benchmark(context, ref),
+            ),
+            ListTile(
+              leading: const Icon(Icons.video_library_outlined),
+              title: const Text('Run clip test (E3, ML Kit check)'),
+              subtitle: const Text('Recorded frames in Documents/clips through ML Kit and the full pipeline'),
+              onTap: spec == null ? null : () => _clips(context, ref),
             ),
             ListTile(
               leading: const Icon(Icons.file_download_outlined),
@@ -142,6 +149,44 @@ class RehabSettingsScreen extends ConsumerWidget {
           '',
           'Saved to exports/latency_$stamp.json',
         ].join('\n')),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+      ),
+    );
+  }
+
+  Future<void> _clips(BuildContext context, WidgetRef ref) async {
+    final spec = await ref.read(specProvider.future);
+    if (!context.mounted) return;
+    final status = ValueNotifier<String>('Starting…');
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Clip test'),
+        content: ValueListenableBuilder<String>(valueListenable: status, builder: (_, v, __) => Text(v)),
+      ),
+    );
+    var text = '';
+    try {
+      final res = await runClips(spec, progress: (c, i, n) => status.value = '$c\nframe $i of $n');
+      text = res.isEmpty
+          ? 'No clips in Documents/clips.'
+          : [
+              for (final r in res)
+                '${r.clip}: ${r.reps} reps, pose in ${r.posed}/${r.frames} frames, ${r.seconds.toStringAsFixed(0)} s',
+              '',
+              'Saved to clips_out/',
+            ].join('\n');
+    } catch (e) {
+      text = 'Failed: $e';
+    }
+    if (!context.mounted) return;
+    Navigator.of(context).pop();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Clip test'),
+        content: SingleChildScrollView(child: Text(text)),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
       ),
     );

@@ -16,14 +16,25 @@ def add_delta(x: np.ndarray, n0: int = 5) -> np.ndarray:
     return np.concatenate([x, x - x[:, :n0].mean(1, keepdims=True)], -1)
 
 
+def split_exercise(x: np.ndarray, n_exercises: int):
+    """Joint model: the exercise one-hot rides along as the last ``n_exercises``
+    channels (constant over time). Returns (sequence channels, one-hot [N, E])."""
+    x = np.asarray(x, np.float32)
+    if not n_exercises:
+        return x, None
+    return x[..., :-n_exercises], x[:, 0, -n_exercises:]
+
+
 class TCNModel:
-    def __init__(self, model, mean, std, delta: bool = False):
+    def __init__(self, model, mean, std, delta: bool = False, n_exercises: int = 0):
         self.model, self.mean, self.std, self.delta = model, mean, std, delta
+        self.n_exercises = n_exercises
 
     def predict(self, x_raw: np.ndarray) -> np.ndarray:
+        x_raw, ex = split_exercise(x_raw, self.n_exercises)
         x = add_delta(x_raw) if self.delta else np.asarray(x_raw, np.float32)
         x = (x - self.mean) / self.std
-        return np.asarray(self.model(x, training=False)).reshape(-1)
+        return np.asarray(self.model(x if ex is None else [x, ex], training=False)).reshape(-1)
 
 
 def _bce(y, p):
@@ -36,8 +47,11 @@ class TCNAdapter:
     fixed_threshold = None
 
     def __init__(self, dims: int = 3, max_epochs: int = 150, patience: int = 30, batch_size: int = 16,
-                 augment: bool = True, verbose: bool = False, delta: bool = False, grid_name: str = "v1"):
-        self.delta, self.grid_name = delta, grid_name
+                 augment: bool = True, verbose: bool = False, delta: bool = False, grid_name: str = "v1",
+                 n_exercises: int = 0):
+        """``n_exercises`` > 0: joint model; the last n_exercises input channels are the
+        exercise one-hot, fed to the head after pooling (proposal V-D)."""
+        self.delta, self.grid_name, self.n_exercises = delta, grid_name, n_exercises
         self.dims, self.max_epochs, self.patience = dims, max_epochs, patience
         self.batch_size, self.augment, self.verbose = batch_size, augment, verbose
 
@@ -60,7 +74,9 @@ class TCNAdapter:
         set_seed(seed)
         keras.utils.set_random_seed(seed)
         rng = np.random.default_rng(seed)
-        x = np.asarray(x, np.float32)
+        x, ex = split_exercise(x, self.n_exercises)
+        if x_val is not None:
+            x_val, ex_val = split_exercise(x_val, self.n_exercises)
         y = np.asarray(y, np.float32)
         t = y if target is None else np.asarray(target, np.float32)
         mean, std = zscore_fit(add_delta(x) if self.delta else x)
@@ -68,7 +84,7 @@ class TCNAdapter:
         steps = int(np.ceil(len(x) / self.batch_size)) * n_epochs
 
         model = build_tcn(TCNConfig(n_channels=mean.shape[-1], filters=cfg["filters"], kernel_size=cfg["kernel_size"],
-                                    dropout=cfg["dropout"]))
+                                    dropout=cfg["dropout"], n_exercises=self.n_exercises))
         sched = keras.optimizers.schedules.CosineDecay(cfg["lr"], decay_steps=max(steps, 1))
         model.compile(optimizer=keras.optimizers.AdamW(sched, weight_decay=1e-4), loss="binary_crossentropy")
 
@@ -76,6 +92,8 @@ class TCNAdapter:
         cw = {0: 0.5 / max(1 - pos, 1e-6), 1: 0.5 / max(pos, 1e-6)}
         prep = add_delta if self.delta else (lambda a: np.asarray(a, np.float32))
         xv = None if x_val is None else (prep(x_val) - mean) / std
+        if xv is not None and ex is not None:
+            xv = [xv, ex_val]
         best, best_epoch, best_w, wait = np.inf, n_epochs, None, 0
         for ep in range(1, n_epochs + 1):
             order = rng.permutation(len(x))
@@ -84,7 +102,7 @@ class TCNAdapter:
                 xb = augment_batch(x[b], rng, dims=self.dims) if self.augment else x[b]
                 xb = (prep(xb) - mean) / std
                 sw = np.where(y[b] == 1, cw[1], cw[0]).astype(np.float32)
-                model.train_on_batch(xb, t[b], sample_weight=sw)
+                model.train_on_batch(xb if ex is None else [xb, ex[b]], t[b], sample_weight=sw)
             if xv is not None:
                 loss = _bce(np.asarray(y_val), np.asarray(model(xv, training=False)).reshape(-1))
                 if loss < best - 1e-4:
@@ -95,7 +113,8 @@ class TCNAdapter:
                         break
         if best_w is not None:
             model.set_weights(best_w)
-        return FitResult(TCNModel(model, mean, std, self.delta), best_epoch=best_epoch if xv is not None else n_epochs)
+        return FitResult(TCNModel(model, mean, std, self.delta, self.n_exercises),
+                         best_epoch=best_epoch if xv is not None else n_epochs)
 
     def predict(self, fit: FitResult, x) -> np.ndarray:
         return fit.model.predict(x)

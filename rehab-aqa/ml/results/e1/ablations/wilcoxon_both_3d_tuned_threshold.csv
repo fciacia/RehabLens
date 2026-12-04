@@ -1,0 +1,11 @@
+vs,metric,n,median_diff,statistic,p,p_holm
+angles_only,accuracy,23,0.0,9.5,0.02056085784303983,0.10280428921519916
+angles_only,sensitivity,23,0.0,11.0,0.6095233803508289,1.0
+both_2d,accuracy,23,0.0,19.0,0.6776004804244088,1.0
+both_2d,sensitivity,23,0.0,1.0,0.28504940740261275,1.0
+plus_head_toes,accuracy,23,0.0,13.0,0.8655343251561596,1.0
+plus_head_toes,sensitivity,23,0.0,3.0,1.0,1.0
+plus_toes,accuracy,23,0.0,17.0,0.5131877489580465,1.0
+plus_toes,sensitivity,23,0.0,0.0,0.10880943004054569,0.5440471502027284
+positions_only,accuracy,23,0.0,8.0,0.04671047872793373,0.1868419149117349
+positions_only,sensitivity,23,0.0,4.0,0.7150006546880893,1.0

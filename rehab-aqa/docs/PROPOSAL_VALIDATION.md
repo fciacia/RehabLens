@@ -1,0 +1,142 @@
+# Validation against the proposal
+
+Checks every requirement of the project proposal (*Biomechanical Action Quality Assessment for Physical Rehabilitation Using Sequence Classification*, F. Sia, 15 Nov 2026) against the repository as of 4 Dec 2026. Each row gives the status, the evidence (file or command) and, where needed, the gap.
+
+Status key:
+- **Met**: done as proposed, with evidence.
+- **Met (changed)**: the goal is met in a different way than proposed; the reason is given.
+- **Partly**: some of it is done.
+- **Open**: not done yet.
+- **Pending**: running now, or waiting for a run on the phone.
+
+## 1. Success criteria (proposal Table 2)
+
+E1 numbers are from `ml/results/e1/final_compare/` (`scripts/11_summarise_e1.py --tag final_compare --reference small_trees`), 23 released UI-PRMD folds, mean over each exercise's folds.
+
+| Criterion | Target | Shipped model (small trees) | Status |
+|---|---|---|---|
+| Mean accuracy, 4 exercises | > 78.8% | **87.3%** at threshold 0.5 (95% bootstrap CI 82.5–93.2). 79.6% at the nested-CV threshold (CI 74.7–88.5) | Met at 0.5. Only just met at the tuned threshold, where the CI includes 78.8 |
+| Inline lunge accuracy | > 71.3% | **72.2%** at 0.5. 51.9% at the nested-CV threshold | Met at 0.5 only. At the sensitivity-favouring threshold, lunge flags nearly every rep as incorrect |
+| Trainable parameters | < 80,000 | Trees: at most 51,100 nodes by construction, 1,410–5,068 used (`assets/models/trees_*.json`, 43–145 KB). TCN v2: 43k parameters | Met (changed): the shipped model is trees, not a TCN; see 3.1 |
+| Classifier latency per rep on the phone | < 50 ms | Live logs from the phone show about 4–6 ms per rep for the whole verdict step. The formal benchmark (Settings › Developer › Run latency benchmark) has not been run yet | Pending: run the benchmark on the iPhone |
+| Sensitivity vs a re-run of LITEMV (main measure) | > re-run | Small trees: sensitivity **0.902** at 0.5, 0.949 at the tuned threshold. LITEMV is being re-run with the authors' code (`scripts/17_rerun_litemv.py`, 5 runs × 1500 epochs, 23 folds) | Pending: the re-run is in progress on the Mac mini |
+
+Statistical comparison of the shipped model with the other models (Wilcoxon signed-rank over all 23 folds, Holm-corrected, `wilcoxon_small_trees_threshold_0.5.csv`):
+
+| vs | Accuracy p (Holm) | Sensitivity p (Holm) | Reading |
+|---|---|---|---|
+| Rules | 0.007 | 0.005 | Small trees better on both |
+| Random forest | 0.046 | 0.81 | Better accuracy, same sensitivity |
+| TCN v1 | 0.002 | 0.005 | Better on both |
+| TCN v2 | 0.046 | 0.038 | Better on both |
+| Distilled TCN | 0.046 | 0.051 | Better accuracy |
+| v3 trees (unbounded) | 0.046 | 0.051 | v3 is better on accuracy, but too large to ship |
+
+## 2. Objectives
+
+| Objective | Status | Evidence | Gap |
+|---|---|---|---|
+| O1: lightweight classifier (< 80k) vs published results on UI-PRMD | Met (changed) | E1 table above; `docs/REPORT_DRAFT.md` §3.1 | The published reference models still need to be re-run (section 3) |
+| O2: depth sensor → BlazePose, before and after fine-tuning | Met | E2 (`ml/results/e2/e2_summary.csv`, report §3.2): the same REHAB24-6 reps as motion capture and as BlazePose; zero-shot and fine-tuned UI-PRMD models | – |
+| O3: Flutter app, feedback after each rep, ROM tracking, speed and size measured | Partly | App: `lib/features/rehab/` (live verdict and cue, results with skeleton replay, ROM / progress charts). Size: model JSON 43–145 KB, app 69.6 MB. Phone test: replay 85% end to end (`ml/results/phone/`) | The latency benchmark has not been run on the iPhone |
+
+## 3. Methodology, item by item
+
+### 3.1 Data preparation (proposal V-C)
+
+| Requirement | Status | Evidence / gap |
+|---|---|---|
+| Shared 12-joint skeleton; face and hands dropped | Met | `ml/rehab/joint_maps.py`, `assets/models/preprocess_spec.json` `joints` |
+| Frame missing if a joint's confidence is < 0.5; fill gaps ≤ 5 frames; reject a rep with > 20% missing | Met (changed) | Thresholds as proposed (`conf_threshold` 0.5, `max_gap_frames` 5, `max_missing_frac` 0.2). Changed: each exercise lists the joints it needs instead of "any of the 12", because in the side view the far arm is always hidden and every rep was rejected (`scripts/22_blazepose_quality.py`; reject rate 100% → 0%) |
+| Ask the user to move the phone instead of giving a verdict | Met | Live screen "step back" hint on rejected reps (`lib/features/rehab/live_session.dart`) |
+| Reject share reported per exercise | Met | `ml/results/eda_blazepose_reject.csv`; E3 table "Rejected" column; on-phone monitoring |
+| Resample to 30 Hz; causal Butterworth low-pass, the same in training and app | Met | `ml/rehab/preprocess.py` ↔ `lib/core/aqa/preprocess.dart`; parity within 1e-4 (`test/core/aqa/parity_test.dart`) |
+| Body-centred normalisation (Eq. 1) | Met | Pelvis origin, torso scale, hip/trunk rotation |
+| 2D vs 3D ablation | Met | E2 rows "BlazePose 2D" vs "3D" |
+| 9 joint angles; input 100 × 45 | Met | Spec `angles`, `n_frames` 100 |
+| Augmentation (noise, rotation, mirroring, time warp), training folds only | Met | `ml/rehab/augment.py`, used for the TCNs. The trees use canonical-side mirroring instead |
+| Released UI-PRMD folds unchanged; REHAB24-6 LOSO; no person in both train and test | Met | `ml/rehab/io_uiprmd.py` uses the DeepRehabPile folds; E2 LOSO; E3 hold-out people 5 and 7 fixed before training |
+| Foot landmarks ablation | Met | `ml/results/e1/ablations/` (shipped trees, threshold 0.5): adding toes 87.8% (lunge 74.5%), head and toes 87.3%, vs 87.3% without; no significant difference (Wilcoxon, Holm p = 1.0). The app keeps the 12 joints |
+
+### 3.2 Data understanding: EDA questions (i)–(iv)
+
+| Question | Status | Evidence |
+|---|---|---|
+| (i) Size and balance | Met | `ml/results/eda_counts.csv` (180 / 102 / 168 / 126 reps) |
+| (ii) Duration and resampling distortion | Met | `ml/results/eda_resample_rmse_deg.csv` |
+| (iii) Separability, mean curves ± SD | Met | `ml/results/figs/eda/`, `eda_effect_sizes.csv` |
+| (iv) BlazePose landmark quality | Met | `ml/results/eda_blazepose_joint_missing.csv` |
+
+### 3.3 Modelling (proposal V-D)
+
+| Requirement | Status | Evidence / gap |
+|---|---|---|
+| Rule-based method, limits from training people only | Met | `rules` model in E1 |
+| Random Forest on angle summary statistics | Met | `random_forest` in E1 |
+| LITEMV, MotionGRU, ST-GCN re-run with the authors' code | Partly / Pending | LITEMV is running (`scripts/17_rerun_litemv.py`). MotionGRU and ST-GCN are open: the published accuracies are quoted, but these models are not re-run |
+| Proposed lightweight TCN (stem + 4 dilated depthwise-separable blocks, < 80k) | Met | TCN v1 / v2, 43k parameters (`ml/rehab/models/tcn.py`), int8 TFLite exported (`ml/results/export/tcn_v2_placeholder`) |
+| TCN as the deployed model | Met (changed) | The app ships size-capped trees. On the same folds they beat TCN v2 (87.3% vs 82.4%, Wilcoxon p_holm 0.046), and TCN v2 misses the lunge target (69.4%). The TFLite TCN path is still in the app as a fallback (`deploy` in the spec) |
+| Joint four-exercise model (exercise name as input) | Met (trees); TCN running | `scripts/18_run_joint.py`; each fold's test people are removed from all four exercises' training data. Joint trees (`ml/results/e1/joint_compare/`): 86.8% mean, lunge 72.2%, vs 87.3% / 72.2% per exercise (Wilcoxon p = 0.61). At the nested-CV threshold the joint model is a little better: 81.8% (lunge 60.2%) vs 79.6% (51.9%). Joint TCN (exercise one-hot joined after pooling): running |
+| Fine-tuning on BlazePose | Met | E2 "UI-PRMD model + REHAB fine-tune" |
+| Nested CV for settings and a sensitivity-favouring threshold; test people never used | Met | Inner person split, F2-optimal threshold (`ml/rehab/nested_cv.py`) |
+| Squat threshold in the app | Met (changed) | The shipped squat threshold is 0.6, set after the phone test of 4 Dec, not by nested CV. Recorded in the spec's `threshold_note` |
+| Squat depth rule limit from training people only | Met | Recomputed without hold-out people 5 and 7: correct squats reach at most 106.5° (app camera), 120.2° (camera 17) and 116.3° (camera 18) knee minimum. The rule's 130° is above all of them, so the limit does not depend on the hold-out people |
+| Feature-set ablation (positions only / angles only / both) | Met | `ml/results/e1/ablations/` (shipped trees, 23 folds, threshold 0.5): both 87.3%, positions only 86.5%, angles only 80.9% (Wilcoxon vs both p = 0.013, Holm 0.064). 2D only 84.4% (lunge 62.0%), not significantly worse. Angles alone lose most on lunge (67.1%) and sit-to-stand |
+
+### 3.4 Evaluation (proposal V-E, Table 4)
+
+| Requirement | Status | Evidence / gap |
+|---|---|---|
+| E1: accuracy, sensitivity, specificity, F1, AUROC, parameters | Met | `final_compare/summary.csv` |
+| Bootstrap confidence intervals | Met | `acc_ci_lo`, `acc_ci_hi` in `summary.csv` |
+| Wilcoxon over the 23 folds together | Met | `wilcoxon_small_trees_*.csv` |
+| E2a: the same reps as mocap vs BlazePose | Met | Camera cost 3.2 points for squat (trees); none for abduction |
+| E2b: UI-PRMD model before and after fine-tuning | Met | Zero-shot 26.5% → 77.4% on squat. The two datasets define an incorrect squat in opposite ways |
+| E3: latency on the iPhone | Pending | The benchmark is in the app (`lib/core/aqa/benchmark.dart`) but has not been run |
+| E3: model size | Met | Trees 43–145 KB JSON; TCN 72 KB int8 / 186 KB float |
+| E3: float vs int8 accuracy | Met | `scripts/36_int8_folds.py` → `ml/results/e3/int8_summary.json`: TCN v2 re-fitted on each of the 23 folds and converted to TFLite, int8 calibrated on training people only. Mean accuracy float32 80.6%, int8 80.8% (Wilcoxon p = 0.85); 5 of 576 test reps change verdict; largest probability change 0.027. Size 181.7 KB → 70.5 KB. The shipped trees are not quantised |
+| E3: REHAB24-6 test videos through the full app | Met (changed) | Run through the Python twin of the app's pipeline (`scripts/42_final_model_e3.py`), not the Flutter app itself. Python and Dart give identical results on the phone logs (`test/core/aqa/phone_replay_test.dart`). Results: squat 52.5%, lunge 53.7%, abduction 95.1% |
+
+### 3.5 Deployment (proposal V-F)
+
+| Requirement | Status | Evidence / gap |
+|---|---|---|
+| Quantised TensorFlow Lite model in a Flutter iOS app | Met (changed) | Trees in JSON are shipped (see 3.3). The int8 TFLite TCN is bundled and loads |
+| ML Kit pose (BlazePose) on the phone | Met | `google_mlkit_pose_detection` in `pubspec.yaml` |
+| Rep start and end from the exercise's main joint angle | Met | `lib/core/aqa/rep_segmenter.dart`. Counting F1 on the hold-out people: 1.00 / 0.97 / 0.98 |
+| Correct / incorrect verdict and a cue naming the angle furthest from the correct range | Met | `lib/core/aqa/cue_engine.dart`; the depth rule's cue comes first |
+| Range-of-motion dashboard across sessions | Met | Progress screen |
+| ML Kit vs MediaPipe agreement on the same clips | Open | Not measured; the depth scale 0.25 was fitted on MediaPipe |
+| No video saved | Met, with a cleanup | Nothing records video. `CameraService.startFormFeedbackRecording` (`lib/core/vision/camera_service.dart`) is unused code left from the base app and should be removed |
+| Data leaves the phone only if the user agrees | Met | No network code in `lib/`. Export happens only when the user taps it in Settings, to the phone's own Files |
+| 3 monitoring indicators: rejected share, spread of P(incorrect), share marked wrong | Met | `lib/core/aqa/monitoring.dart`, Settings › Developer |
+| Reps marked wrong kept as landmarks only | Met, with a note | Kept in SQLite as landmarks. Note: the developer frame log (`lib/core/aqa/aqa_log.dart`) also writes every session's raw landmarks to the app's Documents folder. That is still landmarks only and stays on the phone, but it should be turned off by default before a release |
+
+### 3.6 Scope and ethics
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Four UI-PRMD exercises | Met | E1 |
+| Only public datasets; no new data from people | Met for the experiments | E1–E3 use only UI-PRMD and REHAB24-6. The phone tests are the author testing her own app; the logs are kept out of the repository |
+
+## 4. Phone test (beyond the proposal's E3)
+
+Squat, 10 good + 10 bad reps, 4 Dec 2026, replayed through both the Python twin and the Dart pipeline: 85% end to end (sensitivity 0.80, specificity 0.90), with no false alarms and no missed errors among the counted reps. The threshold and depth rule were set after seeing this session, so a fresh session is needed to confirm the number.
+
+## 5. To do, in order of importance
+
+1. Finish the LITEMV re-run and compare sensitivity (the main criterion).
+2. Run the latency benchmark on the iPhone (E3a).
+3. Record a fresh 10 + 10 squat session to confirm 85% without tuning on it.
+4. Report lunge honestly: it passes at threshold 0.5 (72.2%), not at the sensitivity-favouring threshold (51.9%).
+5. Open items: MotionGRU / ST-GCN re-runs, the joint four-exercise model, feature-set and foot ablations, and ML Kit vs MediaPipe agreement.
+6. Cleanup: remove the unused video-recording method; make the frame log a developer setting that is off by default.
+
+## Re-running these checks
+
+```
+flutter test                                   # 46 Dart tests (phone replay is skipped without REHAB_PHONE_LOGS)
+REHAB_PHONE_LOGS=<logs> flutter test test/core/aqa/phone_replay_test.dart
+cd ml && python -m pytest -q tests             # 59 Python tests
+python scripts/11_summarise_e1.py --tag final_compare --reference small_trees
+```

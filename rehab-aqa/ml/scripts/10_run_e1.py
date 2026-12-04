@@ -7,6 +7,8 @@ Examples:
     python scripts/10_run_e1.py --models tcn --dims 2 --tag ablation_2d  # 2D ablation
     python scripts/10_run_e1.py --models tcn --features angles --tag ablation_angles
     python scripts/10_run_e1.py --models feature_trees --canonical --select auroc --tag v2   # E1 v2
+    python scripts/10_run_e1.py --models small_trees --canonical --select accuracy --features angles --tag abl_angles
+    python scripts/10_run_e1.py --models small_trees --canonical --select accuracy --force-extra toes --tag abl_toes
 
 Writes ``results/e1/<tag>/<model>_predictions.csv`` (one row per test rep).
 Summarise with ``scripts/11_summarise_e1.py``.
@@ -38,7 +40,7 @@ def make_adapter(name: str, dims: int, args):
             return FeatureTreeAdapter(feature_sets=("stats", "delta"), extras=("none", "head", "head+toes"))
         return FeatureTreeAdapter()
     if name == "small_trees":
-        return SmallTreeAdapter()
+        return SmallTreeAdapter(extras=(args.force_extra,)) if args.force_extra else SmallTreeAdapter()
     if name == "tcn":
         from rehab.train import TCNAdapter  # noqa: PLC0415  (imports TensorFlow)
 
@@ -63,6 +65,8 @@ def main() -> None:
                     help="inner-CV criterion for choosing the config")
     ap.add_argument("--extra", action="store_true",
                     help="feature_trees: append head and toe landmarks; nested CV chooses whether to use them")
+    ap.add_argument("--force-extra", default="", choices=["", "head", "toes", "head+toes"],
+                    help="small_trees: always use these extra landmarks (feet ablation)")
     ap.add_argument("--delta", action="store_true", help="TCN: append start-relative channels")
     ap.add_argument("--tcn-grid", default="v1", choices=["v1", "v2"])
     ap.add_argument("--tag", default="main")
@@ -82,7 +86,7 @@ def main() -> None:
             fs = uiprmd_features(ex, args.dims)
             raw = canonical_side(fs.x, ex, fs.dims) if args.canonical else fs.x
             x = select_channels(raw, fs.dims, args.features)
-            if args.extra:
+            if args.extra or args.force_extra:
                 from rehab.extra_joints import mirror_extra, uiprmd_extra  # noqa: PLC0415
 
                 e = uiprmd_extra(ex)

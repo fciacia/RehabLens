@@ -96,7 +96,7 @@ class FeatureTreeAdapter:
 
     # Input channels 0..44 are the 45 main channels; when extra landmarks are
     # appended (rehab.extra_joints, 3 joints x 3), 45..47 = head, 48..53 = toes.
-    EXTRA_COLS = {"none": [], "head": [45, 46, 47], "head+toes": list(range(45, 54))}
+    EXTRA_COLS = {"none": [], "head": [45, 46, 47], "toes": list(range(48, 54)), "head+toes": list(range(45, 54))}
 
     def __init__(self, feature_sets=("stats", "delta", "stats+delta"), models=("rf", "et", "lgbm", "et+lgbm"),
                  extras=("none",)):
@@ -129,8 +129,8 @@ class SmallTreeAdapter(FeatureTreeAdapter):
 
     name = "small_trees"
 
-    def __init__(self):
-        super().__init__(feature_sets=("stats", "delta", "stats+delta"), models=("et_s", "rf_s"), extras=("none",))
+    def __init__(self, extras=("none",)):
+        super().__init__(feature_sets=("stats", "delta", "stats+delta"), models=("et_s", "rf_s"), extras=extras)
 
 
 def tree_nodes(model) -> int:

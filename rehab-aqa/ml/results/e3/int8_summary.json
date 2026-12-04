@@ -1,0 +1,41 @@
+{
+ "folds": 23,
+ "acc_mean_of_exercises": {
+  "acc_keras": 0.8055,
+  "acc_fp32": 0.8055,
+  "acc_int8": 0.8081
+ },
+ "acc_by_exercise": {
+  "deep_squat": {
+   "acc_keras": 0.8222,
+   "acc_fp32": 0.8222,
+   "acc_int8": 0.8222
+  },
+  "inline_lunge": {
+   "acc_keras": 0.6481,
+   "acc_fp32": 0.6481,
+   "acc_int8": 0.6667
+  },
+  "shoulder_abduction": {
+   "acc_keras": 0.8889,
+   "acc_fp32": 0.8889,
+   "acc_int8": 0.881
+  },
+  "sit_to_stand": {
+   "acc_keras": 0.8627,
+   "acc_fp32": 0.8627,
+   "acc_int8": 0.8627
+  }
+ },
+ "sens_mean_of_folds": {
+  "sens_keras": 0.8085,
+  "sens_fp32": 0.8085,
+  "sens_int8": 0.8157
+ },
+ "reps_flipped_fp32_vs_int8": 5,
+ "reps": 576,
+ "max_abs_fp32_vs_int8": 0.026920795440673828,
+ "wilcoxon_fp32_vs_int8_acc_p": 0.8539232992870668,
+ "kb_fp32": 181.7,
+ "kb_int8": 70.5
+}
