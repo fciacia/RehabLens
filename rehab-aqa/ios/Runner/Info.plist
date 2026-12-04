@@ -27,7 +27,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>RYO needs camera access for real-time biomechanical tracking.</string>
+	<string>RehabLens uses the camera to track your exercise on this phone. No video is saved or sent.</string>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>RYO needs microphone access for voice coaching.</string>
 	<key>UIApplicationSceneManifest</key>

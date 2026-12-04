@@ -168,3 +168,21 @@ def test_uiprmd_rep_preprocesses():
         j = to_canonical(select(rep.joints, UIPRMD_KINECT_22), "uiprmd_kinect")
         r = preprocess_rep(j, SPEC, zscore=False)
         assert r.reject_reason is None and np.isfinite(r.tensor).all()
+
+
+def test_quality_groups_allow_hidden_far_side():
+    from rehab.preprocess import missing_mask as mm  # noqa: PLC0415
+    from rehab.spec import SHARED_JOINTS  # noqa: PLC0415
+
+    spec = build_spec()
+    q = spec["exercises"]["deep_squat"]["quality"]
+    conf = np.ones((4, 12))
+    right = [SHARED_JOINTS.index(n) for n in ("r_elbow", "r_wrist", "r_knee", "r_ankle")]
+    conf[1, right] = 0.1  # side view: far arm and leg hidden
+    conf[2, SHARED_JOINTS.index("l_knee")] = 0.1
+    conf[2, SHARED_JOINTS.index("r_knee")] = 0.1  # both knees hidden
+    assert mm(conf, 4, 0.5).tolist() == [False, True, True, False]
+    assert mm(conf, 4, 0.5, q).tolist() == [False, False, True, False]
+    # Lunge needs both legs; abduction needs one arm chain.
+    assert mm(conf, 4, 0.5, spec["exercises"]["inline_lunge"]["quality"]).tolist() == [False, True, True, False]
+    assert mm(conf, 4, 0.5, spec["exercises"]["shoulder_abduction"]["quality"]).tolist() == [False] * 4

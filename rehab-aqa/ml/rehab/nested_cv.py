@@ -18,7 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 from sklearn.model_selection import GroupKFold
 
-from rehab.evaluate import choose_threshold, fbeta
+from rehab.evaluate import choose_threshold, fbeta, metrics
 
 
 @dataclass
@@ -42,29 +42,48 @@ def inner_splits(train_idx: np.ndarray, subjects: np.ndarray, k_max: int = 3):
         yield tr, va
 
 
-def run_outer_fold(adapter, x, y, subjects, fold, small=False, n_seeds=2, log=print) -> OuterResult:
+def _select_score(select: str, y, p, thr) -> float:
+    if select == "f2":
+        return fbeta(y, p, thr)
+    if select == "auroc":
+        return metrics(y, p, 0.5)["auroc"]
+    if select == "accuracy":
+        return metrics(y, p, 0.5)["accuracy"]
+    raise ValueError(select)
+
+
+def run_outer_fold(adapter, x, y, subjects, fold, small=False, n_seeds=2, log=print,
+                   select: str = "f2") -> OuterResult:
+    """``select``: inner criterion for choosing the config (f2 | auroc | accuracy at 0.5).
+    The threshold is always the F2-optimal one on the inner out-of-fold predictions."""
     t0 = time.time()
     tr_idx, te_idx = fold.train_idx, fold.test_idx
     assert not set(subjects[tr_idx]) & set(subjects[te_idx]), "subject leakage"
     splits = list(inner_splits(tr_idx, subjects))
+    # Adapters that need the person of each training rep (distillation: the teacher's
+    # out-of-fold scores are grouped by person) get it as ``groups``.
+    def kw(idx):
+        return {"groups": subjects[idx]} if getattr(adapter, "needs_groups", False) else {}
+
     best = None
     for cfg in adapter.configs(small):
         oof_p, oof_y, epochs = [], [], []
         for seed in range(n_seeds):
             for tr, va in splits:
-                fit = adapter.fit(x[tr], y[tr], cfg, seed, x_val=x[va], y_val=y[va])
+                fit = adapter.fit(x[tr], y[tr], cfg, seed, x_val=x[va], y_val=y[va], **kw(tr))
                 oof_p.append(adapter.predict(fit, x[va]))
                 oof_y.append(y[va])
                 if fit.best_epoch:
                     epochs.append(fit.best_epoch)
         p, yy = np.concatenate(oof_p), np.concatenate(oof_y)
         thr = adapter.fixed_threshold if adapter.fixed_threshold is not None else choose_threshold(yy, p)
-        score = fbeta(yy, p, thr)
+        score = _select_score(select, yy, p, thr)
         if best is None or score > best[0]:
             best = (score, cfg, thr, int(np.median(epochs)) if epochs else None)
     score, cfg, thr, ep = best
-    p_test = np.mean([adapter.predict(adapter.fit(x[tr_idx], y[tr_idx], cfg, 100 + s, epochs=ep), x[te_idx])
+    p_test = np.mean([adapter.predict(adapter.fit(x[tr_idx], y[tr_idx], cfg, 100 + s, epochs=ep, **kw(tr_idx)),
+                                      x[te_idx])
                       for s in range(n_seeds)], axis=0)
     secs = time.time() - t0
-    log(f"  fold {fold.k}: cfg={cfg} thr={thr:.3f} innerF2={score:.3f} epochs={ep} ({secs:.0f}s)")
+    log(f"  fold {fold.k}: cfg={cfg} thr={thr:.3f} inner{select}={score:.3f} epochs={ep} ({secs:.0f}s)")
     return OuterResult(fold.k, te_idx, p_test, thr, cfg, score, ep, secs)

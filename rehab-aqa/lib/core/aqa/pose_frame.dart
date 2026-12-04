@@ -8,15 +8,18 @@ import 'dart:typed_data';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 
 class RawPoseFrame {
-  const RawPoseFrame({required this.tMs, required this.xyz, required this.conf});
+  const RawPoseFrame(
+      {required this.tMs, required this.xyz, required this.conf});
 
   /// Builds a frame from ML Kit landmarks. [mlkitIndex] is the spec's
   /// BlazePose index for each shared joint. A missing landmark gets confidence 0.
+  /// [zScale] is the spec's z_scale (depth is on a larger scale than x, y).
   factory RawPoseFrame.fromMlKit(
     Map<PoseLandmarkType, PoseLandmark> landmarks,
     int tMs,
-    List<int> mlkitIndex,
-  ) {
+    List<int> mlkitIndex, {
+    double zScale = 1.0,
+  }) {
     final xyz = Float64List(mlkitIndex.length * 3);
     final conf = Float64List(mlkitIndex.length);
     for (var j = 0; j < mlkitIndex.length; j++) {
@@ -24,7 +27,7 @@ class RawPoseFrame {
       if (lm == null) continue;
       xyz[j * 3] = lm.x;
       xyz[j * 3 + 1] = -lm.y;
-      xyz[j * 3 + 2] = -lm.z;
+      xyz[j * 3 + 2] = -lm.z * zScale;
       conf[j] = lm.likelihood;
     }
     return RawPoseFrame(tMs: tMs, xyz: xyz, conf: conf);

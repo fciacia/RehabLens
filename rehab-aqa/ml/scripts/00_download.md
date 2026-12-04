@@ -47,3 +47,11 @@ Important facts:
   5 = lunge → `inline_lunge`, 6 = squat → `deep_squat`. There is no sit-to-stand.
 * `cam17_orientation` front ⇒ cam18 sees the side; half-profile ⇒ both half-profile.
 * Frame numbers refer to the 30 FPS data.
+
+### E3 hold-out people (fixed 3 Dec 2026)
+
+REHAB24-6 persons **5 and 7** (`rehab.config.E3_HOLDOUT`) are never used to train the deployed model, so E3 runs on people the model has never seen. Chosen before any REHAB24-6 model was trained: both did all three exercises (squat 10/10 correct/incorrect each; lunge 13/12 and 10/10; abduction 10/11 and 10/10) and were filmed front and half-profile.
+
+### Copying to the Mac mini
+
+Only Ex1, Ex5 and Ex6 are needed. Copy the 30 fps mocap and both cameras into `~/felicia/rehablens-ml/data/rehab24_6/raw/`, or download `videos.zip` on the mini with the curl line above and `unzip -o videos.zip "Ex1/*" "Ex5/*" "Ex6/*" -d videos`. Both routes ran at about 150–300 KB/s on 3 Dec 2026, so allow 1–2 hours.

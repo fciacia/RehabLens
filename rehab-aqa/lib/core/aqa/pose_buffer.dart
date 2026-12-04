@@ -34,7 +34,9 @@ class PoseBuffer {
   int get length => _frames.length;
 
   void add(RawPoseFrame f) {
-    if (_frames.isNotEmpty && f.tMs <= _frames.last.tMs) return; // keep time strictly increasing
+    if (_frames.isNotEmpty && f.tMs <= _frames.last.tMs) {
+      return; // keep time strictly increasing
+    }
     _frames.addLast(f);
     while (_frames.isNotEmpty && f.tMs - _frames.first.tMs > maxAgeMs) {
       _frames.removeFirst();

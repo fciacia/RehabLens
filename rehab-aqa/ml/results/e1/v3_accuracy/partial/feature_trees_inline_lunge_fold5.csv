@@ -1,0 +1,13 @@
+model,exercise,fold,rep_id,subject,y,p,threshold,config,epochs,inner_score,select
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/090,uiprmd_s01,0,0.29800000000000004,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/091,uiprmd_s01,0,0.22899999999999998,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/092,uiprmd_s01,0,0.219,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/093,uiprmd_s01,0,0.331,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/094,uiprmd_s01,0,0.361,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/095,uiprmd_s01,0,0.30500000000000005,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/096,uiprmd_s01,1,0.287,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/097,uiprmd_s01,1,0.968,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/098,uiprmd_s01,1,0.956,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/099,uiprmd_s01,1,0.832,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/100,uiprmd_s01,1,0.872,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy
+feature_trees,inline_lunge,5,uiprmd/IL/uiprmd_s01/101,uiprmd_s01,1,0.958,0.124,"{""features"": ""delta"", ""model"": ""rf"", ""extra"": ""head""}",,0.7555555555555555,accuracy

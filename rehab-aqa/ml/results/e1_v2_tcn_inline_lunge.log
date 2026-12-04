@@ -1,0 +1,8 @@
+[tcn] inline_lunge: x=(102, 100, 45)
+  fold 0: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001} thr=0.123 innerauroc=0.719 epochs=11 (145s)
+  fold 1: cfg={'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.134 innerauroc=0.762 epochs=9 (142s)
+  fold 2: cfg={'filters': 24, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001} thr=0.213 innerauroc=0.829 epochs=11 (143s)
+  fold 3: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.262 innerauroc=0.875 epochs=14 (173s)
+  fold 4: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.076 innerauroc=0.782 epochs=12 (142s)
+  fold 5: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.261 innerauroc=0.760 epochs=9 (153s)
+[tcn] wrote /Users/fciacia/felicia/rehablens-ml/results/e1/v2_tcn/tcn_predictions.csv (102 rows, 901s)

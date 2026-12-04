@@ -70,9 +70,24 @@ class PreprocessResult {
 
 // ---------------------------------------------------------------------------- quality
 
-List<bool> missingMask(List<List<double>>? conf, int nFrames, double threshold) {
+/// Which frames are missing. Without [quality] a frame is missing if any joint has
+/// confidence < [threshold]; with it (ExerciseSpec.quality), a frame is missing unless
+/// every group has an alternative whose joints are all >= [threshold].
+/// Mirrors rehab.preprocess.missing_mask.
+List<bool> missingMask(
+  List<List<double>>? conf,
+  int nFrames,
+  double threshold, {
+  List<List<List<int>>>? quality,
+}) {
   if (conf == null) return List<bool>.filled(nFrames, false);
-  return [for (final row in conf) row.any((c) => c < threshold)];
+  if (quality == null) {
+    return [for (final row in conf) row.any((c) => c < threshold)];
+  }
+  bool usable(List<double> row) => quality.every(
+        (group) => group.any((alt) => alt.every((j) => row[j] >= threshold)),
+      );
+  return [for (final row in conf) !usable(row)];
 }
 
 /// Half-open [start, end) runs of true.
@@ -166,7 +181,9 @@ List<(int, int)> _runs(List<bool> mask) {
 /// Linear resampling of [T][C] to nOut frames over the same span.
 List<Float64List> resampleFrames(List<Float64List> x, int nOut) {
   final nIn = x.length;
-  if (nIn == 1) return [for (var i = 0; i < nOut; i++) Float64List.fromList(x[0])];
+  if (nIn == 1) {
+    return [for (var i = 0; i < nOut; i++) Float64List.fromList(x[0])];
+  }
   final out = <Float64List>[];
   for (var i = 0; i < nOut; i++) {
     final src = nOut == 1 ? 0.0 : i * (nIn - 1.0) / (nOut - 1);
@@ -219,7 +236,8 @@ List<Float64List> sosfiltCausal(
 
 double _deg(double rad) => rad * 180.0 / math.pi;
 
-List<double> _joint(Float64List f, int j, int d) => [for (var k = 0; k < d; k++) f[j * d + k]];
+List<double> _joint(Float64List f, int j, int d) =>
+    [for (var k = 0; k < d; k++) f[j * d + k]];
 
 List<double> _mid(Float64List f, int a, int b, int d) =>
     [for (var k = 0; k < d; k++) 0.5 * (f[a * d + k] + f[b * d + k])];
@@ -247,7 +265,8 @@ List<double> _cross(List<double> a, List<double> b) => [
 
 /// Angle (deg) between u and v, atan2(|u x v|, u . v). Works for 2D and 3D.
 double _angleBetween(List<double> u, List<double> v) {
-  final cross = u.length == 3 ? _norm(_cross(u, v)) : (u[0] * v[1] - u[1] * v[0]).abs();
+  final cross =
+      u.length == 3 ? _norm(_cross(u, v)) : (u[0] * v[1] - u[1] * v[0]).abs();
   return _deg(math.atan2(cross, _dot(u, v)));
 }
 
@@ -264,7 +283,8 @@ List<double> trunkLeanDeg(List<Float64List> frames, int d) {
 }
 
 /// Rows = body axes, from the mean of the first refFrames frames. Null if degenerate.
-List<List<double>>? bodyRotation(List<Float64List> frames, int d, int refFrames) {
+List<List<double>>? bodyRotation(
+    List<Float64List> frames, int d, int refFrames) {
   final n = math.max(1, math.min(refFrames, frames.length));
   final ref = Float64List(frames.first.length);
   for (var t = 0; t < n; t++) {
@@ -334,8 +354,14 @@ List<List<double>> threePointAnglesDeg(List<Float64List> frames, int d) => [
         [
           for (final abc in threePointAngles)
             _angleBetween(
-              [for (var k = 0; k < d; k++) f[abc[0] * d + k] - f[abc[1] * d + k]],
-              [for (var k = 0; k < d; k++) f[abc[2] * d + k] - f[abc[1] * d + k]],
+              [
+                for (var k = 0; k < d; k++)
+                  f[abc[0] * d + k] - f[abc[1] * d + k]
+              ],
+              [
+                for (var k = 0; k < d; k++)
+                  f[abc[2] * d + k] - f[abc[1] * d + k]
+              ],
             ),
         ],
     ];
@@ -355,6 +381,7 @@ PreprocessResult preprocessRep(
   double? startMs,
   int? dims,
   bool zscore = true,
+  List<List<List<int>>>? quality,
 }) {
   final d = dims ?? spec.dims;
   final nJ = spec.nJoints;
@@ -368,10 +395,12 @@ PreprocessResult preprocessRep(
       ]),
   ];
 
-  final miss = missingMask(conf, n, spec.confThreshold);
-  final (filled, reason, frac) = fillGaps(x, miss, spec.maxGapFrames, spec.maxMissingFrac);
+  final miss = missingMask(conf, n, spec.confThreshold, quality: quality);
+  final (filled, reason, frac) =
+      fillGaps(x, miss, spec.maxGapFrames, spec.maxMissingFrac);
   if (reason != null) {
-    return PreprocessResult(tensor: null, rejectReason: reason, missingFrac: frac);
+    return PreprocessResult(
+        tensor: null, rejectReason: reason, missingFrac: frac);
   }
 
   List<double> grid;
@@ -392,18 +421,21 @@ PreprocessResult preprocessRep(
     ];
   }
   if (frames.length < minFrames) {
-    return PreprocessResult(tensor: null, rejectReason: rejectTooShort, missingFrac: frac);
+    return PreprocessResult(
+        tensor: null, rejectReason: rejectTooShort, missingFrac: frac);
   }
 
   final lean = trunkLeanDeg(frames, d);
   final jn = normalise(frames, d, spec.rotationRefFrames);
   if (jn == null) {
-    return PreprocessResult(tensor: null, rejectReason: rejectDegenerate, missingFrac: frac);
+    return PreprocessResult(
+        tensor: null, rejectReason: rejectDegenerate, missingFrac: frac);
   }
   final ang = threePointAnglesDeg(jn, d);
 
   final feats = [
-    for (var t = 0; t < jn.length; t++) Float64List.fromList([...jn[t], ...ang[t], lean[t]]),
+    for (var t = 0; t < jn.length; t++)
+      Float64List.fromList([...jn[t], ...ang[t], lean[t]]),
   ];
   final raw = resampleFrames(feats, spec.outFrames);
   final nC = raw.first.length;
@@ -424,7 +456,8 @@ PreprocessResult preprocessRep(
   if (zscore && mean != null && std != null && mean.length == nC) {
     out = [
       for (final row in raw)
-        Float64List.fromList([for (var c = 0; c < nC; c++) (row[c] - mean[c]) / std[c]]),
+        Float64List.fromList(
+            [for (var c = 0; c < nC; c++) (row[c] - mean[c]) / std[c]]),
     ];
   }
   return PreprocessResult(

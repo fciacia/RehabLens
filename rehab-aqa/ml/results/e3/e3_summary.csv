@@ -1,0 +1,4 @@
+exercise,training,threshold,rules,holdout_reps,detected,matched,det_precision,det_recall,rejected_of_matched,scored,e2e_accuracy,e2e_sensitivity,e2e_specificity,oracle_accuracy,oracle_n
+deep_squat,rehab_only,0.6,"[{""feature"": ""knee_min"", ""max"": 130.0}]",40,41,40,0.975609756097561,1.0,0.0,40,0.525,0.05,1.0,0.55,40
+inline_lunge,pooled,0.5,[],45,42,42,1.0,0.9333333333333333,0.023809523809523808,41,0.5365853658536586,0.85,0.23809523809523808,0.4888888888888889,45
+shoulder_abduction,rehab_only,0.5,[],41,43,41,0.9534883720930233,1.0,0.0,41,0.9512195121951219,0.9523809523809523,0.95,0.9024390243902439,41

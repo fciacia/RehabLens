@@ -1,0 +1,17 @@
+{
+ "models": "small_trees",
+ "exercises": "deep_squat,inline_lunge,sit_to_stand,shoulder_abduction",
+ "dims": 3,
+ "features": "both",
+ "small": false,
+ "seeds": 2,
+ "max_epochs": 150,
+ "patience": 30,
+ "folds": "",
+ "canonical": true,
+ "select": "accuracy",
+ "extra": false,
+ "delta": false,
+ "tcn_grid": "v1",
+ "tag": "v5_small_trees"
+}

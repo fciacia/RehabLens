@@ -1,0 +1,19 @@
+model,exercise,fold,rep_id,subject,y,p,threshold,config,epochs,inner_score,select
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/054,uiprmd_s05,0,0.6236884720178586,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/055,uiprmd_s05,0,0.7808602616920084,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/056,uiprmd_s05,0,0.8524192462506563,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/057,uiprmd_s05,0,0.8203725219273323,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/058,uiprmd_s05,0,0.8892118968559115,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/059,uiprmd_s05,0,0.5382149748409655,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/060,uiprmd_s05,0,0.7316035605461403,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/061,uiprmd_s05,0,0.8243549153394434,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/062,uiprmd_s05,0,0.7738179863747525,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/063,uiprmd_s05,1,0.8665513026753824,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/064,uiprmd_s05,1,0.7030200539955292,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/065,uiprmd_s05,1,0.9727093405788396,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/066,uiprmd_s05,1,0.7786025608516788,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/067,uiprmd_s05,1,0.9561650631684582,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/068,uiprmd_s05,1,0.6995172766230716,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/069,uiprmd_s05,1,0.9722388738424815,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/070,uiprmd_s05,1,0.8015201723685196,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc
+feature_trees,inline_lunge,3,uiprmd/IL/uiprmd_s05/071,uiprmd_s05,1,0.8652856466156853,0.370097858733447,"{""features"": ""stats"", ""model"": ""et+lgbm"", ""extra"": ""head+toes""}",,0.856859410430839,auroc

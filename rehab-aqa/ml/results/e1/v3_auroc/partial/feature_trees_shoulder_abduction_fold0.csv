@@ -1,0 +1,19 @@
+model,exercise,fold,rep_id,subject,y,p,threshold,config,epochs,inner_score,select
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/000,uiprmd_s09,0,0.025259639941303338,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/001,uiprmd_s09,0,0.019253562588183424,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/002,uiprmd_s09,0,0.04677446978445915,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/003,uiprmd_s09,0,0.061635900297727794,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/004,uiprmd_s09,0,0.27687679114868613,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/005,uiprmd_s09,0,0.06452793177431129,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/006,uiprmd_s09,0,0.019504880410547182,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/007,uiprmd_s09,0,0.04600683337886774,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/008,uiprmd_s09,0,0.023504151965743514,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/009,uiprmd_s09,1,0.9847394078139186,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/010,uiprmd_s09,1,0.9742180661338327,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/011,uiprmd_s09,1,0.9594713641245305,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/012,uiprmd_s09,1,0.9282125442457472,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/013,uiprmd_s09,1,0.9682253339742019,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/014,uiprmd_s09,1,0.9789949838353069,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/015,uiprmd_s09,1,0.9634949633108536,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/016,uiprmd_s09,1,0.9541470641885657,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc
+feature_trees,shoulder_abduction,0,uiprmd/SSA/uiprmd_s09/017,uiprmd_s09,1,0.9782455238531487,0.5,"{""features"": ""delta"", ""model"": ""et+lgbm"", ""extra"": ""head""}",,0.9940843621399177,auroc

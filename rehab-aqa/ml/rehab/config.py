@@ -9,7 +9,8 @@ from pathlib import Path
 import numpy as np
 
 ML_ROOT = Path(__file__).resolve().parents[1]
-APP_ROOT = ML_ROOT.parent
+# The Flutter app root. Override on machines where ml/ is not inside the app (the Mac mini).
+APP_ROOT = Path(os.environ.get("REHAB_APP_ROOT", ML_ROOT.parent))
 DATA_DIR = Path(os.environ.get("REHAB_DATA_DIR", ML_ROOT / "data"))
 REHABPILE_DIR = DATA_DIR / "rehabpile"
 REHAB24_DIR = DATA_DIR / "rehab24_6"
@@ -45,3 +46,9 @@ def set_seed(seed: int) -> None:
         tf.random.set_seed(seed)
     except ImportError:
         pass
+
+# REHAB24-6 people held out for E3 (end-to-end test of the app), chosen on 2026-12-03
+# before any REHAB24-6 model was trained: both did all three exercises with a near
+# 50/50 label split and were recorded front and half-profile. They take part in the
+# E2 LOSO folds like everyone else, but the deployed model is never trained on them.
+E3_HOLDOUT = ("rehab24_p05", "rehab24_p07")

@@ -1,0 +1,8 @@
+{
+ "exercises": "shoulder_abduction",
+ "teacher_tag": "v3_accuracy",
+ "tag": "v4_distill",
+ "seeds": 2,
+ "folds": "",
+ "small": false
+}

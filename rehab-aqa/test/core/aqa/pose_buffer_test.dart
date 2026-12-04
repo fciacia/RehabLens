@@ -5,8 +5,10 @@ import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 import 'package:ryo/core/aqa/pose_buffer.dart';
 import 'package:ryo/core/aqa/pose_frame.dart';
 
-RawPoseFrame frame(int t) =>
-    RawPoseFrame(tMs: t, xyz: Float64List(36)..[0] = t.toDouble(), conf: Float64List(12)..fillRange(0, 12, 1.0));
+RawPoseFrame frame(int t) => RawPoseFrame(
+    tMs: t,
+    xyz: Float64List(36)..[0] = t.toDouble(),
+    conf: Float64List(12)..fillRange(0, 12, 1.0));
 
 void main() {
   test('window includes pre-pad frames before the start', () {
@@ -43,9 +45,14 @@ void main() {
   test('ML Kit landmarks map to canonical frame with y and z flipped', () {
     final lms = {
       PoseLandmarkType.leftShoulder: PoseLandmark(
-        type: PoseLandmarkType.leftShoulder, x: 100, y: 200, z: -30, likelihood: 0.9),
+          type: PoseLandmarkType.leftShoulder,
+          x: 100,
+          y: 200,
+          z: -30,
+          likelihood: 0.9),
     };
-    final f = RawPoseFrame.fromMlKit(lms, 5, const [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]);
+    final f = RawPoseFrame.fromMlKit(
+        lms, 5, const [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]);
     expect(f.xyz.sublist(0, 3), [100.0, -200.0, 30.0]);
     expect(f.conf[0], 0.9);
     expect(f.conf[1], 0.0); // missing landmark

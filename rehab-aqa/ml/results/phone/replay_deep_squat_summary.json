@@ -1,0 +1,17 @@
+{
+ "events": 20,
+ "good": 10,
+ "bad": 10,
+ "extra_windows": 2,
+ "rejected": 1,
+ "tp": 8,
+ "tn": 9,
+ "fp": 0,
+ "fn": 0,
+ "missed_good": 0,
+ "missed_bad": 2,
+ "accuracy_judged": 1.0,
+ "accuracy_end_to_end": 0.85,
+ "sensitivity_end_to_end": 0.8,
+ "specificity_end_to_end": 0.9
+}

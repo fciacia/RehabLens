@@ -56,3 +56,83 @@ class RFAdapter:
 
     def predict(self, fit: FitResult, x) -> np.ndarray:
         return fit.model.predict_proba(summary_features(x))[:, 1]
+
+
+def _tree_model(name: str, seed: int):
+    from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier, VotingClassifier  # noqa: PLC0415
+
+    if name == "rf":
+        return RandomForestClassifier(500, class_weight="balanced", random_state=seed, n_jobs=-1)
+    if name == "et":
+        return ExtraTreesClassifier(1000, class_weight="balanced", max_features="sqrt", random_state=seed,
+                                    n_jobs=-1)
+    if name == "lgbm":
+        from lightgbm import LGBMClassifier  # noqa: PLC0415
+
+        return LGBMClassifier(n_estimators=400, learning_rate=0.03, num_leaves=15, min_child_samples=5,
+                              subsample=0.8, subsample_freq=1, colsample_bytree=0.3, class_weight="balanced",
+                              random_state=seed, verbose=-1, n_jobs=4)
+    # Size-capped trees for the phone (JSON export + Dart evaluator): 100 trees of depth
+    # <= 8 is at most 100 * 511 = 51,100 nodes, inside the 80,000-parameter budget.
+    if name == "et_s":
+        return ExtraTreesClassifier(100, max_depth=8, class_weight="balanced", max_features="sqrt",
+                                    random_state=seed, n_jobs=2)
+    if name == "rf_s":
+        return RandomForestClassifier(100, max_depth=8, class_weight="balanced", random_state=seed, n_jobs=2)
+    if name == "et+lgbm":
+        return VotingClassifier([(m, _tree_model(m, seed)) for m in ("et", "lgbm")], voting="soft")
+    raise ValueError(name)
+
+
+class FeatureTreeAdapter:
+    """Per-rep feature vector (:mod:`rehab.rep_features`) + tree ensemble.
+
+    The feature set and the model are both hyperparameters, so nested CV picks
+    them inside each outer fold from the training people only.
+    """
+
+    name = "feature_trees"
+    fixed_threshold = None
+
+    # Input channels 0..44 are the 45 main channels; when extra landmarks are
+    # appended (rehab.extra_joints, 3 joints x 3), 45..47 = head, 48..53 = toes.
+    EXTRA_COLS = {"none": [], "head": [45, 46, 47], "head+toes": list(range(45, 54))}
+
+    def __init__(self, feature_sets=("stats", "delta", "stats+delta"), models=("rf", "et", "lgbm", "et+lgbm"),
+                 extras=("none",)):
+        self.feature_sets, self.models, self.extras = tuple(feature_sets), tuple(models), tuple(extras)
+
+    def configs(self, small: bool = False) -> list[dict]:
+        if small:
+            return grid(features=("delta",), model=("rf",), extra=("none",))
+        return grid(features=self.feature_sets, model=self.models, extra=self.extras)
+
+    def _feats(self, x, cfg) -> np.ndarray:
+        from rehab.rep_features import rep_features  # noqa: PLC0415
+
+        x = np.asarray(x)
+        n_main = min(45, x.shape[-1])  # 45 channels in 3D, 33 in 2D (no extras in 2D)
+        cols = list(range(n_main)) + self.EXTRA_COLS[cfg.get("extra", "none")]
+        return rep_features(np.asarray(x)[..., cols], cfg["features"])
+
+    def fit(self, x, y, cfg, seed, x_val=None, y_val=None, epochs=None) -> FitResult:
+        m = _tree_model(cfg["model"], seed)
+        m.fit(self._feats(x, cfg), y)
+        return FitResult(m, extra={"cfg": cfg})
+
+    def predict(self, fit: FitResult, x) -> np.ndarray:
+        return fit.model.predict_proba(self._feats(x, fit.extra["cfg"]))[:, 1]
+
+
+class SmallTreeAdapter(FeatureTreeAdapter):
+    """Deployable fallback (README decision): size-capped trees on the 45 app channels."""
+
+    name = "small_trees"
+
+    def __init__(self):
+        super().__init__(feature_sets=("stats", "delta", "stats+delta"), models=("et_s", "rf_s"), extras=("none",))
+
+
+def tree_nodes(model) -> int:
+    """Total decision-tree nodes of a fitted forest (the size that ships)."""
+    return int(sum(e.tree_.node_count for e in model.estimators_))

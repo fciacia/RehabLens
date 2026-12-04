@@ -21,20 +21,251 @@ The proposal (Felicia Sia Xin Rou, supervised by Wai Lam Hoo, UM) describes a ph
 `docs/EDIT_PLAN.md` already lists *what* to change, file by file. This plan adds *how* and *in what order*. It gives exact interfaces, formulas, fixes for pitfalls the proposal leaves unresolved, a done-check for every step, and a schedule week by week. Where the two disagree, this plan wins, and the reason is given each time.
 
 
-## Status (22 Nov 2026)
+## Status (4 Dec 2026, week 2 of 28)
 
 | Phase | State |
 |---|---|
-| 0. App builds | Done: `flutter analyze` clean, tests pass, iOS release build compiles without signing. Not yet run on the iPhone. |
-| 1. Data and EDA | UI-PRMD loader, tests and EDA done. REHAB24-6 downloaded and verified; no loader yet. DeepRehabPile reproduction done (72.2%, matches). |
-| 2. Preprocessing and parity | Done: `ml/rehab/preprocess.py`, `lib/core/aqa/preprocess.dart`, 7 fixtures, Dart and Python agree within 1e-4. |
-| 3. Models and E1 | Rules and Random Forest done; TCN, augmentation, nested CV and summary scripts written; full TCN run (8-config grid) started. DeepRehabPile re-runs of the other deep models not started. |
-| 4. E2 | Not started (needs the REHAB24-6 download and loader). |
-| 5. App integration | Started: `lib/core/aqa/` has the spec loader, preprocessing, ML Kit frame adapter and pose buffer. Classifier, segmenter, cues, storage and screens not started. |
-| 6. Export and E3 | The int8 TFLite export of the TCN is checked (72 KB, integer inside); nothing deployed. |
-| 7. Report | Not started. |
+| 0. App builds | Done, and runs on the iPhone (signed with a personal team). |
+| 1. Data and EDA | UI-PRMD and REHAB24-6 loaders, tests and EDA questions i–iv done. DeepRehabPile: one LITEMV fold reproduced (72.2%); **the full re-runs (1.2) are still open.** |
+| 2. Preprocessing and parity | Done, including quality gating, `z_scale`, canonical side, delta channels and the tree features. Dart and Python agree (parity, model-input and tree fixtures). |
+| 3. Models and E1 | Done for the shipped model: **small trees, 87.3% mean / 72.2% lunge** (meets both E1 targets), ≤ 51k nodes. Distilled TCN 80.7% (did not help). Open: DeepRehabPile re-runs, ablations (1.3), joint TCN (1.4). |
+| 4. E2 | Done (`ml/results/e2/`): camera cost, 2D vs 3D, zero-shot and fine-tune for trees and TCN. |
+| 5. App integration | Done: new RehabLens app (4 presets, segmenter, trees in Dart, cues EN/MS, sqflite storage, monitoring, results with replay, progress charts, settings). Gym-era code deleted. |
+| 6. Export and E3 | Final trees exported; E3b done on the hold-out people (pipeline twin). **Open: E3a latency on the iPhone (benchmark is in the app), ML Kit vs MediaPipe check.** |
+| 7. Report | Draft in `rehab-aqa/docs/REPORT_DRAFT.md` with all offline numbers; latency and demo video still to add. |
+
+The full list of what is left, and the order to do it in, is in [Remaining work and execution plan](#remaining-work-and-execution-plan-3-dec-2026).
 
 First E1 baseline numbers (23 folds, mean over exercises): Random Forest 80.2% accuracy / 0.90 sensitivity at threshold 0.5, rules 74.7% / 0.67. At the sensitivity-favouring threshold, Random Forest gives 73.4% / 0.97. A simple Random Forest already passes the 78.8% published mean (but not the 71.3% inline-lunge target: 68.5%), so the TCN's case rests on sensitivity, the parameter budget and the phone results as well as accuracy.
+
+### E1 update (3 Dec 2026): 90.1% mean accuracy
+
+Run on the office Mac mini (`ssh offices-mac-mini`, working folder `~/felicia/rehablens-ml`, env `.venv`, Python 3.11). Accuracy at threshold 0.5, mean over the folds of each exercise, from `ml/results/e1/compare_v3/summary.csv`:
+
+| Model | Squat | Lunge | Sit-to-stand | Shoulder abd. | **Mean** | Sens. | Spec. | Params |
+|---|---|---|---|---|---|---|---|---|
+| Published best, LITEMV [7] | | 71.3 | | | 78.8 | | | 78,266 |
+| Rules | 75.0 | 61.1 | 77.0 | 85.7 | 74.7 | 0.67 | 0.83 | – |
+| Random Forest (9 angles) | 87.8 | 68.5 | 75.5 | 88.9 | 80.2 | 0.90 | 0.71 | – |
+| TCN v1 (main run) | 75.6 | 60.2 | 80.8 | 73.8 | 72.6 | 0.68 | 0.76 | <80k |
+| TCN v2 | 82.8 | 69.4 | 86.9 | 90.5 | 82.4 | 0.81 | 0.85 | 36–43k |
+| **Feature trees v3** | **90.0** | **79.2** | **91.3** | **100.0** | **90.1** | 0.93 | 0.88 | trees, not <80k |
+
+v3 95% CI (bootstrap by person): 84.5–95.6%. Wilcoxon over the 23 paired folds, v3 vs each other model: accuracy p_holm ≤ 0.006 for all four.
+
+What changed (each per repetition and label-free, so the app can do the same live):
+1. **Canonical working side** (`rehab/canonical.py`). In UI-PRMD inline lunge, subject s01 leads with the left leg and the other five people with the right. Reps are mirrored so the front leg is always the right one (judged from which ankle is further forward). Shoulder abduction uses the arm with the larger range; squat and sit-to-stand are left as they are.
+2. **Features from all 45 channels** (`rehab/rep_features.py`): 10 statistics of every channel and of its velocity ("stats"), and the same statistics of the change from the rep's own start pose ("delta"). The "delta" set transfers better across people for inline lunge.
+3. **Head and toe landmarks** (`rehab/extra_joints.py`): Kinect head (4) and toes (17, 21), passed through the same filter and body frame as the 12 shared joints. BlazePose equivalents: nose (0) and foot index (31, 32). The Kinect head and the BlazePose nose are different points, which E2 must check.
+4. **Nested CV chooses the configuration** (`FeatureTreeAdapter`, `--select accuracy`): inside each outer fold, the feature set (stats or delta) × model (RF, ExtraTrees, LightGBM, ET+LightGBM) × extra landmarks (none, head, head+toes) are picked using the training people only.
+
+Run: `python scripts/10_run_e1.py --models feature_trees --canonical --extra --select accuracy --tag v3_accuracy`, then `python scripts/11_summarise_e1.py --tag v3_accuracy --reference feature_trees`. About 40 minutes on the Mac mini.
+
+Caveats for the report:
+- **The design choices were found on the same folds.** Mirroring, delta features and extra landmarks were found by exploration scored on these 23 folds (`scripts/12_explore_fast.py`, `14_explore_consistent.py`, `15_explore_extra.py`; results in `results/e1/explore*`). Nested CV only protects the choice *among* them. 90.1% is therefore somewhat optimistic, and the independent check is REHAB24-6 (E2). Selecting by inner AUROC instead of accuracy gives 89.0% (`v3_auroc`), and the v2 search without extra landmarks gives 89.0% (`v2_acc`).
+- **At the sensitivity-favouring F2 threshold**, mean accuracy drops to 82.0% (sensitivity 0.97). On inline lunge that threshold flags nearly every rep (50%).
+- **Tree ensembles do not meet the <80,000-parameter, TFLite deployment path.** TCN v2 (`--canonical --delta --tcn-grid v2`, 82.4%) does, but averaging it with v3 lowered accuracy (85.8%). Next options: export a small tree model to the app as JSON with a Dart evaluator, or distil v3 into the TCN.
+- **A transductive variant is not reported as the main result.** Subtracting each person's mean feature vector reaches 92–94% in exploration. It uses the test person's unlabelled reps and benefits from every UI-PRMD person having exactly 50% incorrect reps, which a real user would not.
+
+---
+
+## Remaining work and execution plan (3 Dec 2026)
+
+### What is not done yet, by proposal objective
+
+**Objective 1: lightweight classifier compared with the published results (E1)**
+
+| # | Item | Proposal ref. | State |
+|---|---|---|---|
+| 1.1 | A model under 80,000 parameters that reaches the E1 targets (>78.8% mean, >71.3% inline lunge) | Table 2 | TCN v2: 82.4% mean, but **69.4% lunge** (misses). v3 trees reach 90.1% / 79.2% but are not a <80k TFLite model |
+| 1.2 | Re-run LITEMV, MotionGRU and ST-GCN with the authors' code, saving per-fold probabilities | V-D (iii) | Not started; only one LITEMV fold reproduced. **Needed for the main criterion: sensitivity vs the LITEMV re-run** |
+| 1.3 | Ablations: positions only / angles only / both; 2D vs 3D; with feet; per-exercise vs joint training | V-E | Not run (code paths exist for the first two) |
+| 1.4 | Joint four-exercise TCN with exercise one-hot, test people removed from every exercise | V-D | `TCNConfig.n_exercises` exists; never trained |
+| 1.5 | E1 tables and figures for the report: Fig. 2-style bars with our models, parameters-vs-accuracy plot, LaTeX tables | V-E | Not done (CSVs only) |
+
+**Objective 2: from depth sensor to BlazePose (E2)**
+
+| # | Item | Proposal ref. | State |
+|---|---|---|---|
+| 2.1 | `rehab/io_rehab24.py`: cut reps from `Segmentation.csv`, flip the label, map exercises, mocap 26-joint map to the 12 shared joints (+ head, toes) | V-B | Not started (data verified, mapping noted in 1.3) |
+| 2.2 | `scripts/20_extract_blazepose.py`: MediaPipe PoseLandmarker (video mode, `full`) on the chosen camera per exercise; save `[T,33,5]` + timestamps; JPEG frames of the E3 test people | V-B, 4.1 | Not started |
+| 2.3 | EDA question iv: share of low-confidence frames per joint, exercise and camera; reject rate | V-B | Not started |
+| 2.4 | E2a: same reps as mocap vs as BlazePose (LOSO), giving the accuracy lost to the camera alone | Table 4 | Not started |
+| 2.5 | E2b: UI-PRMD model zero-shot, fine-tuned, and REHAB-only scratch control | Table 4 | Not started |
+| 2.6 | 2D vs 3D on BlazePose (depth is its weakest part) | V-C | Not started |
+
+**Objective 3: on-device Flutter app with feedback and ROM (E3)**
+
+| # | Item | Proposal ref. | State |
+|---|---|---|---|
+| 3.1 | Dart port of the v2/v3 input steps: canonical side, delta channels, head/toe landmarks; regenerate parity fixtures | V-C | Not started |
+| 3.2 | `RepSegmenter` + `scripts/31_segmenter_sim.py` to tune it on REHAB24-6 | V-F | Not started |
+| 3.3 | `AqaClassifier`: TFLite load, warm-up, isolate, timing, verdict | V-F | Not started (`tflite_flutter` is in pubspec) |
+| 3.4 | `CueEngine`: cue for the angle furthest from the correct range (EN + MS) | V-F, Fig. 7a | Not started |
+| 3.5 | `LocalStore` (sqflite sessions / reps / landmarks) + `monitoring.dart` (reject rate, P(incorrect) histogram, "verdict is wrong" rate) | V-F | Not started |
+| 3.6 | Screens: live exercise (7a), per-rep results with replay (7b), ROM / progress dashboard (7c), home, settings + developer section; remove `rep_detector.dart`, `local_coach.dart` | Fig. 7 | Not started |
+| 3.7 | Final model export: fp32 + int8 TFLite, final `preprocess_spec.json`, assets | V-F | Only a test export |
+| 3.8 | E3a: latency (median/p95, < 50 ms) and size on the iPhone; float vs int8 accuracy | Table 4 | Not started |
+| 3.9 | E3b: REHAB24-6 test videos through the full app (`FrameFolderSource`), end-to-end accuracy and rep-detection precision/recall | Table 4 | Not started |
+| 3.10 | ML Kit vs MediaPipe landmark agreement on the same clips | V-F | Not started |
+| 3.11 | First run of the app on the iPhone (Phase 0 leftover) | – | Not done |
+
+**Report (Phase 7)**: methods, the three experiment tables, limitations (deliberate errors by healthy volunteers, the 3-exercise scope of E2/E3, the design-choice caveat of v3, the transductive variant left out), demo video. Not started.
+
+### Decision needed first: which model goes on the phone
+
+The proposal promises a model under 80,000 parameters running as TFLite. The best model (v3 trees, 90.1%) is not that, and the TCN that is (v2, 82.4%) misses the inline-lunge target. **Recommended:**
+1. **Distil v3 into the TCN.** Train the TCN on v3's out-of-fold probabilities (soft labels) plus the true labels, with the v3 inputs (canonical side, delta channels, head and toes). Evaluate it with the same nested CV. This keeps the proposal's TFLite / <80k path and is a clean experiment for the report (teacher 90.1% → student ?).
+2. **Fallback if the student stays well below 90%:** ship a *small* tree model (for example 100 trees of depth ≤ 8, under 80k nodes) evaluated in Dart from a JSON export. Accuracy gets reported for exactly the shipped size, and the report says why it is not TFLite.
+3. In both cases the TCN v2 int8 model is the placeholder that drives the app until the final model exists.
+
+### Execution plan
+
+Ordered so that a thin end-to-end prototype runs on the iPhone early (it removes the biggest risks), and is then widened. Heavy training runs on the Mac mini (`~/felicia/rehablens-ml`); Flutter and the iPhone stay on this Mac.
+
+| Milestone | Weeks | Work (item numbers above) | Done when |
+|---|---|---|---|
+| **M1. Thin vertical slice: squat** | 2–4 | 3.11 run the current app on the iPhone; export TCN v2 int8 (3.7, placeholder); 3.2 segmenter (squat preset, hand-tuned); 3.3 classifier; minimal verdict chip on the live screen; Dart port of canonical side + delta (3.1) with new parity fixtures | Live squat on the iPhone shows a correct/incorrect chip after each rep; parity < 1e-4 |
+| **M2. REHAB24-6 data** (Mac mini, in parallel with M1) | 3–6 | 2.1 loader + tests (counts 178/174/195, label flip, no person overlap); 2.2 BlazePose extraction; 2.3 EDA iv; pick the 2–3 E3 hold-out people now and never train on them | `.npz` landmarks for every rep; reject rate table; hold-out list written in `ml/scripts/00_download.md` |
+| **M3. Final model** (Mac mini) | 4–9 | Distillation (decision above); 1.2 DeepRehabPile re-runs; 1.4 joint TCN; 1.3 ablations; 1.5 E1 figures | E1 table complete with the LITEMV re-run sensitivity; shipped model chosen with its own E1 number |
+| **M4. E2** (Mac mini) | 7–12 | 2.4 mocap vs BlazePose; 2.5 zero-shot / fine-tune / scratch; 2.6 2D vs 3D; 3.2 tune segmenter thresholds offline with `31_segmenter_sim.py` | `results/e2_summary.csv` + "camera cost" and "fine-tune gain" figures; segmenter thresholds in the spec |
+| **M5. Full app** | 8–16 | All 4 exercise presets; 3.4 cues; 3.5 storage + monitoring; 3.6 all screens and delete the gym-era code; quality banner for rejected reps; JSON log export | The proposal's "done" check: a session per exercise gives verdict + cue per rep, saves, shows results and ROM charts, survives restart |
+| **M6. Ship the final model + E3** | 15–20 | 3.7 final export (train on all UI-PRMD + REHAB24-6 except the hold-out people), int8 check within 1 pt of float; 3.8 latency/size; 3.9 end-to-end on the hold-out videos; 3.10 ML Kit vs MediaPipe | E3 table filled; median latency < 50 ms |
+| **M7. Report and demo** | 20–28 | Write-up, figures, demo recording, 2-week buffer | Report submitted |
+
+#### Progress log
+
+**3 Dec 2026: model decision.** Distillation of v3 into the TCN is approved (M3).
+
+**3 Dec 2026: M1 (code done; waiting for the iPhone).**
+- `ml/scripts/30_export.py`: TCN v2 placeholder per exercise, trained on all UI-PRMD people with the config and epochs the nested CV chose most often. 43,313 params, 70.5 KB int8 / 182 KB fp32; int8 vs fp32 max |Δp| ≤ 0.016; int8 graph is integer inside. Written to `assets/models/aqa_<exercise>_{int8,fp32}.tflite`, with a `model` block per exercise in `preprocess_spec.json` (file, canonical side, delta frames, channels, its own z-score). Report: `ml/results/export/tcn_v2_placeholder/report.csv`.
+- `ml/scripts/33_check_tflite_runtime.py`: the iOS pod is **TensorFlowLiteC 2.12** while the models are converted with TF 2.20. All 8 models load in a TFLite 2.12 interpreter and give the same output (int8 identical, fp32 within 3e-8). Re-run this after every export.
+- Dart (`lib/core/aqa/`):
+  - `model_input.dart`: canonical side, delta channels and z-score; matches Python to < 1e-3 (`test/core/aqa/model_input_test.dart`, fixtures in `test/fixtures/model_input/`).
+  - `rep_segmenter.dart`: hysteresis state machine with 300 ms lead / 400 ms settle, so the window keeps the rest pose; 7 tests in `rep_segmenter_test.dart`.
+  - `aqa_classifier.dart`: tflite_flutter, warm-up, timing.
+  - `aqa_session.dart`: buffer → segmenter → preprocessing → model.
+- UI: `lib/features/mirror/aqa_overlay.dart` on the live screen. It has an exercise picker for the 4 exercises, a rep counter with the live angle, a Correct / Incorrect chip with P(incorrect) after each rep, a "move the phone" banner for rejected reps, and the timing (prep ms, model ms).
+- `flutter analyze` is clean, 65 Dart tests pass, and `flutter build ios --release --no-codesign` builds; the TFLite C symbols are linked statically.
+- Signing: every Runner configuration now uses your personal team (`MU5G9PHHR4`, from the Apple Development certificate already on this Mac), and the bundle id is `com.feliciasia.rehablens` (`com.gunners.ryo` belonged to the old project's team).
+- **Left for M1:** connect and unlock the iPhone (it is paired but was offline), run `flutter run --release`, trust the certificate on the phone, then do a live squat test. The segmenter thresholds are still the hand-set defaults until M4.
+
+**3–4 Dec 2026: M2 (done except the ML Kit spot check).**
+- `rehab/io_rehab24.py` loader and tests (counts 178 / 174 / 195, label flip, camera choice, LOSO without person overlap). The mocap axes are right-handed and y up, the same as the pipeline (toes point to +z in the body frame).
+- `rehab/dataset.py`: `rehab24_mocap_features` and `rehab24_blazepose_features` produce the same `[100,45]` features plus head/toe channels, with the 15-frame filter pre-pad, LOSO folds and the app's reject rules.
+- `scripts/20_extract_blazepose.py`: MediaPipe 1.2.3 PoseLandmarker (`full`, video mode). Smoke test on one video: 124 fps per process, a pose in 100% of frames, all 12 joints visible in 98.8%. Camera18 videos are already upright portrait, so no rotation is needed.
+- `scripts/22_blazepose_quality.py`: EDA question iv (per-joint low-visibility share, reject rate per exercise and view).
+- E3 hold-out people fixed: REHAB24-6 persons **5 and 7** (`rehab.config.E3_HOLDOUT`).
+- Mac mini envs, all inside `~/felicia`:
+  - `rehablens-ml/.venv`: TF 2.20; protobuf repaired to 6.33 after a MediaPipe install broke it.
+  - `.venv-mp`: MediaPipe, kept separate so it cannot clash with TF.
+  - `.venv-tf212`: the runtime check only.
+- **4 Dec 2026:** all 62 videos (Ex1/5/6 × Camera17/18) extracted, about 105–124 fps per process. There was a pose in every frame.
+- **EDA iv result** (`results/eda_blazepose_reject.csv`, `results/eda_blazepose_joint_missing.csv`, `results/figs/eda/blazepose_joint_missing.png`): reject rate per view with the current rule (a frame is missing if *any* of the 12 joints has visibility < 0.5):
+
+  | view | squat | lunge | abduction |
+  |---|---|---|---|
+  | front | 0% | 31% | 0% |
+  | half-profile | 67% | 82% | 64% |
+  | side | **100%** | **100%** | **100%** |
+
+  In side view the far arm is hidden (r_elbow / r_wrist below 0.5 in 86–100% of frames, and the far knee in 85–98% for squat and abduction). BlazePose still estimates those joints, but the all-12 rule throws every side-view rep away, and side view is the app's planned placement for squat and lunge.
+- **Fix 1: per-exercise quality gating (4 Dec 2026).** Each exercise in `preprocess_spec.json` now has `quality`: groups of alternative joint sets. A frame counts only if every group has one fully visible alternative:
+  - squat and sit-to-stand: one whole leg chain with its shoulder (left or right);
+  - lunge: both legs plus one shoulder;
+  - abduction: one arm chain (shoulder, elbow, hip).
+
+  Hidden far-side joints are still used, as BlazePose / ML Kit estimate them. The same rule is in Python (`rehab.preprocess.missing_mask`) and Dart (`missingMask`), with tests on both sides. Reject rate on REHAB24-6:
+
+  | view | squat | lunge | abduction |
+  |---|---|---|---|
+  | front | 0% (was 0%) | 30% (was 31%) | 0% (was 0%) |
+  | half-profile | 0% (was 67%) | 2% (was 82%) | 0% (was 64%) |
+  | side | **0%** (was 100%) | **0%** (was 100%) | **0%** (was 100%) |
+
+  Front-view lunges still lose 30%, because one leg hides the other; the app films lunges from the side.
+- **Fix 2: the live rep detector uses the visible side.** The `mean_knee` and `max_shoulder` signals (`rep_segmenter.dart`) now use whichever leg or arm is visible. Before, both were needed, so side-view squats would barely be counted (far knee hidden in 85% of frames).
+- **Fix 3: depth scale.** BlazePose image-landmark z (and ML Kit's, built the same way) is on a much larger scale than x, y: a straight standing knee reads 176° in 2D but 125° in 3D. `scripts/24_fit_z_scale.py` compares the pipeline's angles with mocap for every rep. Mean angle error by z scale:
+
+  | z scale | squat | lunge | abduction |
+  |---|---|---|---|
+  | 1.0 (before) | 19.6° | 22.4° | 25.7° |
+  | **0.25 (chosen)** | 11.5° | 12.6° | 8.2° |
+  | 0 (2D only) | 14.1° | 13.9° | 10.9° |
+
+  New spec field `z_scale: 0.25`, applied in `to_canonical` (Python) and `RawPoseFrame.fromMlKit` (Dart). After the fix, the angles that drive each exercise match mocap per rep (`results/rehab24_blazepose_vs_mocap_angles.csv`):
+
+  | Angle | Mean error | Correlation |
+  |---|---|---|
+  | Squat knees | 6–10° | 0.99 |
+  | Squat hips | 6–9° | 0.99 |
+  | Lunge knees | 8–11° | 0.97–0.98 |
+  | Moving shoulder in abduction | 9° | 0.98 |
+
+  Elbows remain the weakest (13–23°).
+- **REHAB24-6 features built** (BlazePose with the fixes, plus mocap), app camera: squat 195 reps / 9 people, lunge 174 / 8, abduction 178 / 9. No rep rejected. Cached in `data/cache/`, ready for E2/E3.
+- Python 55 tests and Dart 67 tests pass. The app was rebuilt and reinstalled with all three fixes.
+- **Left for M2:** the ML Kit vs MediaPipe spot check. ML Kit runs only on the phone, so this needs either a video-file input in the app or a recorded on-phone session compared with MediaPipe on the same clip. The `z_scale` of 0.25 was fitted on MediaPipe and must be re-checked on ML Kit then.
+
+**4 Dec 2026: M2 follow-ups (after the first phone test).**
+- The first 5 phone squats were not saved: the frame log wrote to its file while a flush was in progress, which throws. `aqa_log.dart` now buffers lines and flushes once a second, one flush at a time. Raw joints are logged with z divided back by `z_scale`.
+- `rep_segmenter.dart` (and its Python twin `rehab/segmenter.py`): median-of-3 filter, lead 350 ms, and **adaptive thresholds** from the person's own rest angle (`rest_deg` per exercise in the spec), so someone who stands with slightly bent knees is still counted.
+- The live screen shows a "body not fully visible" hint when the quality gate rejects frames.
+- **Second phone test (side view, new trees):** both counted reps were correct (P(incorrect) 0.38, 0.42), but only 2 of 5 squats were counted. One 174° reading while walking into place set the resting level, so the exit threshold (159°) sat above the person's side-view standing angle (about 156°); the first three squats merged and timed out. Fix in `rep_segmenter.dart` and `rehab/segmenter.py`: a steady 0.7 s hold between the bottom and exit thresholds counts as back up. Replaying the phone log now finds 5 of 5; REHAB24-6 F1 is unchanged (hold-out 1.00 / 0.97 / 0.98). A median resting level was also tried and dropped: it lowered lunge F1 from 0.96 to 0.86. Regression tests on both sides.
+- Why every phone squat came out "incorrect": the placeholder TCN was trained on UI-PRMD only, which E2 later showed does not transfer (zero-shot squat 26.5%). Also the squats were filmed from the front, where knee bend is mostly in depth. The shipped trees give those same reps P(incorrect) 0.41–0.52.
+
+**4 Dec 2026: M3, final model.**
+- `rehab/distill.py`, `scripts/16_run_distill.py`: TCN v2 student trained on α·label + (1−α)·v3 out-of-fold probability (teacher soft labels computed by person-grouped CV inside each training set). Grid: filters 24/48 × α 0.2/0.5. **Result: 80.7% mean (squat 87.8, lunge 62.5)**, below TCN v2 (82.4%). Distillation is dropped.
+- Fallback taken: **small trees** (`SmallTreeAdapter`, models `et_s` / `rf_s`: 100 trees, depth ≤ 8, ≤ 51,100 nodes), nested CV over model × feature set. E1: **87.2 / 72.2 / 91.3 / 98.4, mean 87.3%, sensitivity 0.90**. Both E1 targets are met at the shipped size.
+- Dart evaluator `lib/core/aqa/tree_model.dart` (stats / delta features, float32 compare like sklearn); exported by `scripts/34_export_trees.py`; parity fixtures from `scripts/35_tree_fixtures.py`.
+- E1 table and figures: `scripts/13_e1_figures.py` → `results/e1/final/e1_table.{csv,tex}`, `results/figs/e1/accuracy_by_exercise.png`, `size_vs_accuracy.png`.
+
+**4 Dec 2026: M4, E2 and segmenter tuning.**
+- `scripts/40_run_e2.py`: REHAB24-6 LOSO over the 8 non-hold-out people, trees and TCN (`results/e2/e2_summary.csv`, figures `results/figs/e2/`). Trees / TCN accuracy:
+
+  | Condition | Squat | Lunge | Abduction |
+  |---|---|---|---|
+  | Mocap | 82.6 / 83.9 | 62.0 / 73.6 | 77.4 / 64.2 |
+  | BlazePose 3D | 79.4 / 77.4 | 48.8 / 63.6 | 79.6 / 70.8 |
+  | BlazePose 2D | 80.0 / 78.7 | 45.7 / 62.8 | 73.7 / 63.5 |
+  | UI-PRMD zero-shot | 26.5 / 26.5 | 55.0 / 57.4 | 48.9 / 44.5 |
+  | UI-PRMD + fine-tune | 77.4 / 75.5 | 48.8 / 68.2 | 76.6 / 67.2 |
+
+  Camera cost is small for squat and absent for abduction. Zero-shot transfer fails, so the phone models are trained on REHAB24-6 camera data.
+- `scripts/31_segmenter_sim.py`: grid search of segmenter thresholds on the training people. Chosen (enter / bottom / exit): squat 155/140/160°, lunge 145/140/150°, abduction 35/50/30°. Hold-out F1 went from 0.81 / 0.92 / 0.98 to **1.00 / 0.97 / 0.98**.
+
+**4 Dec 2026: M5, full app.**
+- New `lib/features/rehab/`: home (4 exercises, recent sessions), exercise screen (placement advice EN/MS, live skeleton, rep counter, verdict + cue, spoken cue), results with skeleton replay and a "verdict is wrong" flag, progress (ROM and correct-rate charts), settings (language, voice, developer mode with monitoring, JSON export to the Files app, latency benchmark, delete all).
+- `lib/core/aqa/cue_engine.dart` (cue for the angle furthest from the correct-rep reference, `scripts/32_cue_ref.py`), `monitoring.dart`, `lib/data/local_store.dart` (sqflite).
+- Deleted the gym-era code: `features/{mirror,coach,stats,home,settings}`, `core/layout`, `core/theme`, `rep_detector.dart`, `local_coach.dart`, `session_service.dart` and its test.
+- `flutter analyze` clean; 41 Dart tests and 55+ Python tests pass.
+
+**4 Dec 2026: M6, final model and E3.**
+- `scripts/42_final_model_e3.py`: the training set per exercise chosen by LOSO (`results/e3/training_choice.csv`), then trained on everyone except the hold-out people. Shipped `assets/models/trees_<exercise>.json`, `deploy: "trees"` in the spec:
+  - squat: ExtraTrees, stats, REHAB-only, 5,068 nodes;
+  - lunge: RF, delta, UI-PRMD + REHAB, 4,368 nodes;
+  - sit-to-stand: RF, stats, UI-PRMD, 1,410 nodes;
+  - abduction: ExtraTrees, stats, REHAB-only, 4,588 nodes.
+- E3b (hold-out persons 5 and 7, whole videos through the pipeline twin): rep detection P/R 1.00/1.00, 1.00/0.93, 0.95/1.00; end-to-end accuracy **squat 55.0%, lunge 53.7%, abduction 95.1%** (with annotated windows: 60.0 / 48.9 / 90.2). Squat and lunge verdicts on new people are the weak point.
+- **Left for M6:** E3a latency on the iPhone (Settings › Developer › Run latency benchmark writes `exports/latency_*.json`); ML Kit vs MediaPipe check and re-fitting `z_scale` on ML Kit.
+
+**4 Dec 2026: phone squat test, 10 good + 10 bad.** Only 10 reps were counted: the bad (shallow, fast) squats mostly never reached the counter's bottom threshold, and 2 good ones were flagged at P = 0.52. Root cause: REHAB24-6's incorrect squats are *deeper* than its correct ones (UI-PRMD's are shallower), so the shipped squat model cannot see a too-shallow squat. Fixes:
+- Shallow reps counted (`shallow_deg` 10 in the squat segmenter; Python `rehab/segmenter.py` and Dart `rep_segmenter.dart`, parity-tested on the two real sessions in `test/fixtures/segmenter/`).
+- Rules (`rehab/rules.py`, `lib/core/aqa/rules.dart`): squat knee minimum > 130° = incorrect, cue "squat deeper".
+- Squat threshold 0.6, which gives specificity 0.97 on REHAB24-6 LOSO.
+
+Replay of the logged session (`scripts/45_replay_phone.py`, `results/phone/`): **85% end to end** (sens. 0.80, spec. 0.90), every counted rep judged right. This is optimistic, because the settings were chosen after seeing this session. E3b squat on the hold-out people: 52.5% (was 55.0%), since REHAB24-6's errors are not depth errors. Segmenter F1 on REHAB24-6 squat: 0.97 (was 0.99). App reinstalled.
+
+**Riskiest items, so they come first:** running on the iPhone (signing, ML Kit, TFLite in M1); ML Kit vs MediaPipe mismatch (do a 1-video check at the end of M2 rather than waiting for M6); the deployable model reaching ~90% (M3 decides; fallback above).
+
+**Needed from you:**
+- ~~The iPhone with a development profile~~ **Apple ID for signing provided (3 Dec 2026)**; the address is kept out of this public README. Set up in M1 (one-time steps):
+  1. Xcode → Settings → Accounts → add the Apple ID. This creates a free "Personal Team".
+  2. Open `rehab-aqa/ios/Runner.xcworkspace` → target *Runner* → *Signing & Capabilities* → tick *Automatically manage signing*, choose the Personal Team, and set a unique bundle id (for example `com.<yourname>.rehablens`).
+  3. Connect the iPhone by cable, turn on *Developer Mode* on the phone (Settings → Privacy & Security), and run `flutter run --release`.
+  4. On the phone: Settings → General → VPN & Device Management → trust the developer certificate.
+  5. A free Personal Team certificate expires after **7 days**: re-run `flutter run --release` from this Mac to re-sign before demos.
+- Ethics: testing with real users is out of scope (Sec. VI). The demo uses you or the REHAB24-6 videos only.
 
 ---
 

@@ -17,6 +17,10 @@ class SegmenterSpec {
     required this.exitDeg,
     required this.minRepMs,
     required this.maxRepMs,
+    this.restDeg,
+    this.shallowDeg,
+    this.shallowMinMs = 200,
+    this.shallowGapMs = 600,
   });
 
   factory SegmenterSpec.fromJson(Map<String, dynamic> j) => SegmenterSpec(
@@ -28,6 +32,10 @@ class SegmenterSpec {
         exitDeg: (j['exit_deg'] as num).toDouble(),
         minRepMs: (j['min_rep_ms'] as num).toInt(),
         maxRepMs: (j['max_rep_ms'] as num).toInt(),
+        restDeg: (j['rest_deg'] as num?)?.toDouble(),
+        shallowDeg: (j['shallow_deg'] as num?)?.toDouble(),
+        shallowMinMs: (j['shallow_min_ms'] as num?)?.toInt() ?? 200,
+        shallowGapMs: (j['shallow_gap_ms'] as num?)?.toInt() ?? 600,
       );
 
   /// mean_knee | front_knee | max_shoulder | ...
@@ -43,6 +51,102 @@ class SegmenterSpec {
   final double exitDeg;
   final int minRepMs;
   final int maxRepMs;
+
+  /// Nominal resting angle the thresholds were set for; null = fixed thresholds.
+  /// With it, the segmenter lowers the thresholds by the same margins when the
+  /// person's own resting angle reads lower.
+  final double? restDeg;
+
+  /// A dip of at least this many degrees below the resting level that comes back up
+  /// without reaching the bottom is a (too-shallow) rep; null = ignored (not a rep).
+  final double? shallowDeg;
+
+  /// Shortest shallow dip, and the quiet time after a full rep before one can start.
+  final int shallowMinMs;
+  final int shallowGapMs;
+}
+
+/// A bound on one cue feature (cue_engine.dart cueValues); failing it makes the rep
+/// incorrect whatever the model says (ml/rehab/rules.py).
+class RuleSpec {
+  const RuleSpec({required this.feature, this.min, this.max});
+
+  factory RuleSpec.fromJson(Map<String, dynamic> j) => RuleSpec(
+        feature: j['feature'] as String,
+        min: (j['min'] as num?)?.toDouble(),
+        max: (j['max'] as num?)?.toDouble(),
+      );
+
+  final String feature;
+  final double? min;
+  final double? max;
+
+  /// +1 when the value is above [max], -1 when below [min], 0 when it passes.
+  int check(double v) {
+    if (v.isNaN) return 0;
+    if (max != null && v > max!) return 1;
+    if (min != null && v < min!) return -1;
+    return 0;
+  }
+}
+
+/// The phone model for one exercise and the input steps it expects
+/// (written by ml/scripts/30_export.py; mirrors rehab.canonical and rehab.train.add_delta).
+class ModelSpec {
+  const ModelSpec({
+    required this.variant,
+    required this.fileInt8,
+    required this.fileFp32,
+    required this.canonicalSide,
+    required this.deltaFrames,
+    required this.channels,
+    required this.zMean,
+    required this.zStd,
+  });
+
+  factory ModelSpec.fromJson(Map<String, dynamic> j) {
+    final z = j['zscore'] as Map<String, dynamic>;
+    return ModelSpec(
+      variant: j['variant'] as String,
+      fileInt8: j['file_int8'] as String,
+      fileFp32: j['file_fp32'] as String,
+      canonicalSide: j['canonical_side'] as bool,
+      deltaFrames: (j['delta_frames'] as num).toInt(),
+      channels: (j['channels'] as num).toInt(),
+      zMean: [for (final v in z['mean'] as List) (v as num).toDouble()],
+      zStd: [for (final v in z['std'] as List) (v as num).toDouble()],
+    );
+  }
+
+  final String variant;
+  final String fileInt8;
+  final String fileFp32;
+
+  /// Mirror reps to the canonical working side before the model.
+  final bool canonicalSide;
+
+  /// > 0: append (x - mean of the first deltaFrames frames) as extra channels.
+  final int deltaFrames;
+
+  /// Model input channels after the delta step.
+  final int channels;
+  final List<double> zMean;
+  final List<double> zStd;
+}
+
+/// Tree-ensemble model for one exercise (ml/scripts/34_export_trees.py).
+class TreeSpec {
+  const TreeSpec({required this.variant, required this.file, required this.canonicalSide});
+
+  factory TreeSpec.fromJson(Map<String, dynamic> j) => TreeSpec(
+        variant: j['variant'] as String,
+        file: j['file'] as String,
+        canonicalSide: (j['canonical_side'] as bool?) ?? true,
+      );
+
+  final String variant;
+  final String file;
+  final bool canonicalSide;
 }
 
 /// Per-exercise model settings.
@@ -51,6 +155,11 @@ class ExerciseSpec {
     required this.threshold,
     required this.cueRef,
     required this.segmenter,
+    this.model,
+    this.quality,
+    this.trees,
+    this.deploy = 'tcn',
+    this.rules = const [],
   });
 
   factory ExerciseSpec.fromJson(Map<String, dynamic> j) => ExerciseSpec(
@@ -61,7 +170,25 @@ class ExerciseSpec {
               for (final v in e.value as List) (v as num).toDouble(),
             ],
         },
-        segmenter: SegmenterSpec.fromJson(j['segmenter'] as Map<String, dynamic>),
+        segmenter:
+            SegmenterSpec.fromJson(j['segmenter'] as Map<String, dynamic>),
+        model: j['model'] == null
+            ? null
+            : ModelSpec.fromJson(j['model'] as Map<String, dynamic>),
+        trees: j['trees'] == null ? null : TreeSpec.fromJson(j['trees'] as Map<String, dynamic>),
+        deploy: (j['deploy'] as String?) ?? 'tcn',
+        rules: [
+          for (final r in (j['rules'] as List?) ?? const []) RuleSpec.fromJson(r as Map<String, dynamic>),
+        ],
+        quality: j['quality'] == null
+            ? null
+            : [
+                for (final g in j['quality'] as List)
+                  [
+                    for (final alt in g as List)
+                      [for (final i in alt as List) (i as num).toInt()],
+                  ],
+              ],
       );
 
   /// Decision threshold on P(incorrect), chosen offline to favour sensitivity.
@@ -70,6 +197,22 @@ class ExerciseSpec {
   /// Cue reference: feature -> [mean, sd] over correct training reps.
   final Map<String, List<double>> cueRef;
   final SegmenterSpec segmenter;
+
+  /// Null until a model has been exported for this exercise.
+  final ModelSpec? model;
+
+  /// Size-capped tree model (JSON, evaluated in Dart), when exported.
+  final TreeSpec? trees;
+
+  /// Bounds on cue features; a failed rule makes the rep incorrect.
+  final List<RuleSpec> rules;
+
+  /// Which model the app runs: 'tcn' (TFLite) or 'trees'.
+  final String deploy;
+
+  /// Quality gating: groups of alternative joint-index sets. A frame is usable when
+  /// every group has one alternative whose joints are all visible. Null = all 12 joints.
+  final List<List<List<int>>>? quality;
 }
 
 class PreprocessSpec {
@@ -78,6 +221,7 @@ class PreprocessSpec {
     required this.joints,
     required this.mlkitIndex,
     required this.confThreshold,
+    this.zScale = 1.0,
     required this.maxGapFrames,
     required this.maxMissingFrac,
     required this.targetHz,
@@ -101,8 +245,11 @@ class PreprocessSpec {
     return PreprocessSpec(
       version: (j['version'] as num).toInt(),
       joints: [for (final s in j['joints'] as List) s as String],
-      mlkitIndex: [for (final i in j['mlkit_index'] as List) (i as num).toInt()],
+      mlkitIndex: [
+        for (final i in j['mlkit_index'] as List) (i as num).toInt()
+      ],
       confThreshold: (j['conf_threshold'] as num).toDouble(),
+      zScale: (j['z_scale'] as num?)?.toDouble() ?? 1.0,
       maxGapFrames: (j['max_gap_frames'] as num).toInt(),
       maxMissingFrac: (j['max_missing_frac'] as num).toDouble(),
       targetHz: (j['target_hz'] as num).toDouble(),
@@ -112,12 +259,15 @@ class PreprocessSpec {
       rotationRefFrames: (j['rotation_ref_frames'] as num).toInt(),
       outFrames: (j['out_frames'] as num).toInt(),
       dims: (j['dims'] as num).toInt(),
-      angleNames: [for (final a in j['angles'] as List) (a as Map)['name'] as String],
+      angleNames: [
+        for (final a in j['angles'] as List) (a as Map)['name'] as String
+      ],
       zMean: doubles(z['mean']),
       zStd: doubles(z['std']),
       exercises: {
         for (final e in ((j['exercises'] as Map?) ?? const {}).entries)
-          e.key as String: ExerciseSpec.fromJson(e.value as Map<String, dynamic>),
+          e.key as String:
+              ExerciseSpec.fromJson(e.value as Map<String, dynamic>),
       },
     );
   }
@@ -135,6 +285,9 @@ class PreprocessSpec {
   /// BlazePose / ML Kit landmark index of each shared joint.
   final List<int> mlkitIndex;
   final double confThreshold;
+
+  /// Multiplies the camera landmarks' depth (ML Kit z is on a much larger scale than x, y).
+  final double zScale;
   final int maxGapFrames;
   final double maxMissingFrac;
   final double targetHz;

@@ -1,0 +1,16 @@
+{
+ "models": "tcn",
+ "exercises": "deep_squat,inline_lunge,sit_to_stand,shoulder_abduction",
+ "dims": 3,
+ "features": "both",
+ "small": false,
+ "seeds": 2,
+ "max_epochs": 150,
+ "patience": 30,
+ "folds": "",
+ "canonical": true,
+ "select": "auroc",
+ "delta": true,
+ "tcn_grid": "v2",
+ "tag": "v2_tcn"
+}

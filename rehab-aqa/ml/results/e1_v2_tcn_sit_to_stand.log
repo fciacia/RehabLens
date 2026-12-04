@@ -1,0 +1,7 @@
+[tcn] sit_to_stand: x=(168, 100, 45)
+  fold 0: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.141 innerauroc=0.968 epochs=45 (226s)
+  fold 1: cfg={'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.203 innerauroc=0.884 epochs=16 (185s)
+  fold 2: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.292 innerauroc=0.989 epochs=43 (225s)
+  fold 3: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.167 innerauroc=0.941 epochs=28 (206s)
+  fold 4: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.186 innerauroc=0.917 epochs=29 (197s)
+[tcn] wrote /Users/fciacia/felicia/rehablens-ml/results/e1/v2_tcn/tcn_predictions.csv (168 rows, 1041s)

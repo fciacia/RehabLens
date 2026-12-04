@@ -1,0 +1,20 @@
+[trees/deep_squat] 29s blaze2d_scratch=0.800 blaze_scratch=0.794 finetune=0.774 mocap_scratch=0.826 zeroshot=0.265 zeroshot_mocap=0.265
+[trees/inline_lunge] 24s blaze2d_scratch=0.457 blaze_scratch=0.488 finetune=0.488 mocap_scratch=0.620 zeroshot=0.550 zeroshot_mocap=0.566
+[trees/shoulder_abduction] 26s blaze2d_scratch=0.737 blaze_scratch=0.796 finetune=0.766 mocap_scratch=0.774 zeroshot=0.489 zeroshot_mocap=0.562
+[tcn/deep_squat] 418s blaze2d_scratch=0.787 blaze_scratch=0.774 finetune=0.755 mocap_scratch=0.839 zeroshot=0.265 zeroshot_mocap=0.258
+[tcn/inline_lunge] 338s blaze2d_scratch=0.628 blaze_scratch=0.636 finetune=0.682 mocap_scratch=0.736 zeroshot=0.574 zeroshot_mocap=0.566
+[tcn/shoulder_abduction] 399s blaze2d_scratch=0.635 blaze_scratch=0.708 finetune=0.672 mocap_scratch=0.642 zeroshot=0.445 zeroshot_mocap=0.511
+exercise               deep_squat  inline_lunge  shoulder_abduction
+model condition                                                    
+tcn   blaze2d_scratch       0.787         0.628               0.635
+      blaze_scratch         0.774         0.636               0.708
+      finetune              0.755         0.682               0.672
+      mocap_scratch         0.839         0.736               0.642
+      zeroshot              0.265         0.574               0.445
+      zeroshot_mocap        0.258         0.566               0.511
+trees blaze2d_scratch       0.800         0.457               0.737
+      blaze_scratch         0.794         0.488               0.796
+      finetune              0.774         0.488               0.766
+      mocap_scratch         0.826         0.620               0.774
+      zeroshot              0.265         0.550               0.489
+      zeroshot_mocap        0.265         0.566               0.562

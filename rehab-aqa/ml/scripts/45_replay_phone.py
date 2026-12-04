@@ -1,0 +1,153 @@
+"""Replay phone sessions (the app's aqa frame logs) through the Python twin of the app.
+
+Each `<stamp>_<exercise>_signal.csv` written by lib/core/aqa/aqa_log.dart holds every
+camera frame's 12 joints (z divided back by z_scale) and confidences. This script runs
+them through the same steps as the app: rep segmenter (with shallow reps), quality
+gating and preprocessing, the shipped tree model (JSON, canonical side) and the
+exercise's rules, and scores the verdicts against hand-labelled events.
+
+Labels: a JSON file {"<stamp>": [[t_seconds, "good"|"bad"], ...]} with the time of the
+bottom of each repetition, relative to the first frame of the log. A window matches the
+event whose time falls inside its movement part.
+
+    python scripts/45_replay_phone.py --logs <dir with aqa logs> --labels results/phone/labels.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+from rehab.canonical import canonical_side
+from rehab.config import APP_ROOT, RESULTS_DIR
+from rehab.cues import cue_values
+from rehab.preprocess import preprocess_rep
+from rehab.rep_features import rep_features
+from rehab.rules import rule_failures
+from rehab.segmenter import RepSegmenter, segmenter_signal
+
+LEAD_MS = 350
+
+
+def predict_json(doc: dict, f: np.ndarray) -> float:
+    f = f.astype(np.float32)
+    ps = []
+    for t in doc["trees"]:
+        n = 0
+        while t["left"][n] != -1:
+            n = t["left"][n] if f[t["feature"][n]] <= t["threshold"][n] else t["right"][n]
+        ps.append(t["p"][n])
+    return float(np.mean(ps))
+
+
+def load_log(path: Path, joints: list[str], z_scale: float):
+    rows = list(csv.DictReader(path.open()))
+    t = np.array([float(r["t_ms"]) for r in rows])
+    xyz = np.zeros((len(rows), len(joints), 3))
+    conf = np.zeros((len(rows), len(joints)))
+    for i, r in enumerate(rows):
+        for j, n in enumerate(joints):
+            if r[f"{n}_x"] == "":
+                continue
+            xyz[i, j] = [float(r[f"{n}_x"]), float(r[f"{n}_y"]), float(r[f"{n}_z"]) * z_scale]
+            conf[i, j] = float(r[f"{n}_c"])
+    return t, xyz, conf
+
+
+def replay(path: Path, ex: str, spec: dict, doc: dict) -> list[dict]:
+    e = spec["exercises"][ex]
+    t, xyz, conf = load_log(path, spec["joints"], spec["z_scale"])
+    seg = RepSegmenter(e["segmenter"])
+    out = []
+    for i in range(len(t)):
+        w = seg.update(int(t[i]), segmenter_signal(e["segmenter"]["signal"], xyz[i], conf[i], spec["conf_threshold"]))
+        if w is None:
+            continue
+        a = max(0, int(np.searchsorted(t, w.start_ms)) - spec["pre_pad_frames"])
+        b = int(np.searchsorted(t, w.end_ms, side="right"))
+        pre = preprocess_rep(xyz[a:b], spec, conf=conf[a:b], t_ms=t[a:b], start_ms=float(w.start_ms),
+                             zscore=False, quality=e.get("quality"))
+        row = {"start_s": (w.start_ms - t[0]) / 1000, "end_s": (w.end_ms - t[0]) / 1000, "shallow": w.shallow,
+               "rejected": pre.reject_reason is not None, "reject_reason": pre.reject_reason or ""}
+        if pre.reject_reason is None:
+            xr = canonical_side(pre.raw_features[None].astype(np.float32), ex, 3)[..., :45]
+            p = predict_json(doc, rep_features(xr, doc["features"])[0])
+            vals = cue_values(pre.raw_features[:, 36:45])
+            failed = rule_failures(vals, e.get("rules", []))
+            row.update(p=round(p, 3), knee_min=round(vals["knee_min"], 1), rules_failed=",".join(failed),
+                       incorrect=bool(p >= e["threshold"] or failed))
+        out.append(row)
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--logs", required=True)
+    ap.add_argument("--labels", default=str(RESULTS_DIR / "phone" / "labels.json"))
+    ap.add_argument("--exercise", default="deep_squat")
+    ap.add_argument("--spec", default=str(APP_ROOT / "assets" / "models" / "preprocess_spec.json"))
+    ap.add_argument("--out", default=str(RESULTS_DIR / "phone"))
+    ap.add_argument("--app-root", default=str(APP_ROOT), help="folder holding assets/models/trees_*.json")
+    args = ap.parse_args()
+    spec = json.loads(Path(args.spec).read_text())
+    e = spec["exercises"][args.exercise]
+    doc = json.loads((Path(args.app_root) / e["trees"]["file"]).read_text())
+    labels = json.loads(Path(args.labels).read_text())
+    rows, n_events, hits = [], 0, {"tp": 0, "tn": 0, "fp": 0, "fn": 0, "missed_good": 0, "missed_bad": 0}
+    extra = 0
+    for stamp, events in labels.items():
+        wins = replay(Path(args.logs) / f"{stamp}_{args.exercise}_signal.csv", args.exercise, spec, doc)
+        used = set()
+        for w in wins:
+            w["session"] = stamp
+            ev = [k for k, (te, _) in enumerate(events)
+                  if k not in used and w["start_s"] + LEAD_MS / 1000 - 0.2 <= te <= w["end_s"]]
+            if ev:
+                used.add(ev[0])
+                w["label"] = events[ev[0]][1]
+                w["event_s"] = events[ev[0]][0]
+            else:
+                w["label"] = ""
+                extra += 1
+            rows.append(w)
+            if w["label"] and not w["rejected"]:
+                bad, flag = w["label"] == "bad", w["incorrect"]
+                hits["tp" if bad and flag else "fn" if bad else "fp" if flag else "tn"] += 1
+        for k, (te, lab) in enumerate(events):
+            n_events += 1
+            if k not in used:
+                hits["missed_bad" if lab == "bad" else "missed_good"] += 1
+                rows.append({"session": stamp, "event_s": te, "label": lab, "missed": True})
+    judged = hits["tp"] + hits["tn"] + hits["fp"] + hits["fn"]
+    n_bad = sum(1 for ev in labels.values() for _, lab in ev if lab == "bad")
+    n_good = n_events - n_bad
+    summary = {
+        "events": n_events, "good": n_good, "bad": n_bad, "extra_windows": extra,
+        "rejected": sum(1 for r in rows if r.get("rejected") and r.get("label")),
+        **hits,
+        "accuracy_judged": round((hits["tp"] + hits["tn"]) / judged, 3) if judged else None,
+        # end to end: every labelled event, a missed or rejected one counts as wrong
+        "accuracy_end_to_end": round((hits["tp"] + hits["tn"]) / n_events, 3),
+        "sensitivity_end_to_end": round(hits["tp"] / n_bad, 3) if n_bad else None,
+        "specificity_end_to_end": round(hits["tn"] / n_good, 3) if n_good else None,
+    }
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    keys = sorted({k for r in rows for k in r})
+    with (out / f"replay_{args.exercise}.csv").open("w", newline="") as fh:
+        wr = csv.DictWriter(fh, fieldnames=keys)
+        wr.writeheader()
+        wr.writerows(rows)
+    (out / f"replay_{args.exercise}_summary.json").write_text(json.dumps(summary, indent=1))
+    for r in rows:
+        print({k: r[k] for k in ("session", "start_s", "event_s", "label", "shallow", "rejected", "p", "knee_min",
+                                 "rules_failed", "incorrect", "missed") if k in r})
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main()

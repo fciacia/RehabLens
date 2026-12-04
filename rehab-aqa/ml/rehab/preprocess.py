@@ -52,7 +52,8 @@ class PreprocessResult:
 # ----------------------------------------------------------------------------- canonical frame
 
 
-def to_canonical(joints: np.ndarray, source: str, image_wh: tuple[float, float] | None = None) -> np.ndarray:
+def to_canonical(joints: np.ndarray, source: str, image_wh: tuple[float, float] | None = None,
+                 z_scale: float = 1.0) -> np.ndarray:
     """Convert ``[T, J, 3]`` from a source's units and axes to the canonical frame.
 
     Canonical frame: right-handed, **y up**, metres (Kinect/mocap) or pixels
@@ -65,6 +66,8 @@ def to_canonical(joints: np.ndarray, source: str, image_wh: tuple[float, float] 
     * ``mlkit``: x, y in pixels, y down, z in pixel-like units with smaller = closer
       -> ``(x, -y, -z)``.
     * ``canonical``: no change.
+
+    ``z_scale`` multiplies the camera sources' depth (``spec["z_scale"]``).
     """
     j = np.asarray(joints, dtype=np.float64)
     if source == "uiprmd_kinect":
@@ -73,9 +76,9 @@ def to_canonical(joints: np.ndarray, source: str, image_wh: tuple[float, float] 
         if image_wh is None:
             raise ValueError("mediapipe needs image_wh")
         w, h = image_wh
-        return np.stack([j[..., 0] * w, -j[..., 1] * h, -j[..., 2] * w], axis=-1)
+        return np.stack([j[..., 0] * w, -j[..., 1] * h, -j[..., 2] * w * z_scale], axis=-1)
     if source == "mlkit":
-        return np.stack([j[..., 0], -j[..., 1], -j[..., 2]], axis=-1)
+        return np.stack([j[..., 0], -j[..., 1], -j[..., 2] * z_scale], axis=-1)
     if source == "canonical":
         return j
     raise ValueError(f"unknown source {source!r}")
@@ -84,11 +87,26 @@ def to_canonical(joints: np.ndarray, source: str, image_wh: tuple[float, float] 
 # ----------------------------------------------------------------------------- quality
 
 
-def missing_mask(conf: np.ndarray | None, n_frames: int, threshold: float) -> np.ndarray:
-    """A frame is missing if any of the shared joints has confidence < threshold."""
+def missing_mask(conf: np.ndarray | None, n_frames: int, threshold: float,
+                 quality: list | None = None) -> np.ndarray:
+    """Which frames are missing.
+
+    Without ``quality``: a frame is missing if any shared joint has confidence < threshold.
+    With ``quality`` (the spec's per-exercise groups of alternative joint-index sets): a
+    frame is missing unless every group has an alternative whose joints are all >= threshold.
+    """
     if conf is None:
         return np.zeros(n_frames, dtype=bool)
-    return (np.asarray(conf) < threshold).any(axis=1)
+    good = np.asarray(conf) >= threshold
+    if quality is None:
+        return ~good.all(axis=1)
+    ok = np.ones(len(good), dtype=bool)
+    for group in quality:
+        g = np.zeros(len(good), dtype=bool)
+        for alt in group:
+            g |= good[:, alt].all(axis=1)
+        ok &= g
+    return ~ok
 
 
 def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
@@ -278,6 +296,7 @@ def preprocess_rep(
     start_ms: float | None = None,
     dims: int | None = None,
     zscore: bool = True,
+    quality: list | None = None,
 ) -> PreprocessResult:
     """Turn one repetition window into the model input.
 
@@ -291,12 +310,14 @@ def preprocess_rep(
             and are dropped after filtering. ``None`` = no pre-pad.
         dims: 3 or 2; defaults to ``spec["dims"]``.
         zscore: Apply the spec's z-score (off when fitting the z-score itself).
+        quality: Per-exercise quality groups (``spec["exercises"][ex]["quality"]``);
+            ``None`` = all 12 joints must be visible.
     """
     dims = dims or spec["dims"]
     j = np.asarray(joints, dtype=np.float64)[..., :dims]
     n = j.shape[0]
 
-    miss = missing_mask(conf, n, spec["conf_threshold"])
+    miss = missing_mask(conf, n, spec["conf_threshold"], quality)
     flat, reason, frac = fill_gaps(j.reshape(n, -1), miss, spec["max_gap_frames"], spec["max_missing_frac"])
     if reason:
         return PreprocessResult(None, reason, frac)

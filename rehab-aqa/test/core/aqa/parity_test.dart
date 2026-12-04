@@ -16,7 +16,11 @@ const tol = 1e-4;
 void main() {
   final dir = Directory('test/fixtures/parity');
   final files = dir.existsSync()
-      ? (dir.listSync().whereType<File>().where((f) => f.path.endsWith('.json')).toList()
+      ? (dir
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.json'))
+          .toList()
         ..sort((a, b) => a.path.compareTo(b.path)))
       : <File>[];
 
@@ -41,9 +45,12 @@ void main() {
       final conf = inp['conf'] == null
           ? null
           : [
-              for (final r in inp['conf'] as List) [for (final v in r as List) (v as num).toDouble()],
+              for (final r in inp['conf'] as List)
+                [for (final v in r as List) (v as num).toDouble()],
             ];
-      final tMs = inp['t_ms'] == null ? null : [for (final v in inp['t_ms'] as List) (v as num).toDouble()];
+      final tMs = inp['t_ms'] == null
+          ? null
+          : [for (final v in inp['t_ms'] as List) (v as num).toDouble()];
 
       final r = preprocessRep(
         joints,
@@ -56,7 +63,8 @@ void main() {
       );
 
       expect(r.rejectReason, exp['reject_reason']);
-      expect(r.missingFrac, closeTo((exp['missing_frac'] as num).toDouble(), 1e-9));
+      expect(r.missingFrac,
+          closeTo((exp['missing_frac'] as num).toDouble(), 1e-9));
       final expTensor = exp['tensor'] as List?;
       if (expTensor == null) {
         expect(r.tensor, isNull);

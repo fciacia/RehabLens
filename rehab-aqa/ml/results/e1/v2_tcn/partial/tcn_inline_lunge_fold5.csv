@@ -1,0 +1,13 @@
+model,exercise,fold,rep_id,subject,y,p,threshold,config,epochs,inner_score,select
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/090,uiprmd_s01,0,0.47459036111831665,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/091,uiprmd_s01,0,0.49072015285491943,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/092,uiprmd_s01,0,0.418861448764801,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/093,uiprmd_s01,0,0.6517279148101807,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/094,uiprmd_s01,0,0.40795189142227173,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/095,uiprmd_s01,0,0.368197500705719,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/096,uiprmd_s01,1,0.3637489080429077,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/097,uiprmd_s01,1,0.9732632040977478,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/098,uiprmd_s01,1,0.9049305319786072,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/099,uiprmd_s01,1,0.8060764074325562,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/100,uiprmd_s01,1,0.8111858367919922,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc
+tcn,inline_lunge,5,uiprmd/IL/uiprmd_s01/101,uiprmd_s01,1,0.8542648553848267,0.26088058948516846,"{""filters"": 48, ""kernel_size"": 7, ""dropout"": 0.5, ""lr"": 0.001}",9,0.7601234567901235,auroc

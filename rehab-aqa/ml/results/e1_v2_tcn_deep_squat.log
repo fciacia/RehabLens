@@ -1,0 +1,7 @@
+[tcn] deep_squat: x=(180, 100, 45)
+  fold 0: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.125 innerauroc=0.932 epochs=41 (230s)
+  fold 1: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.315 innerauroc=0.993 epochs=62 (256s)
+  fold 2: cfg={'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001} thr=0.109 innerauroc=0.898 epochs=11 (184s)
+  fold 3: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001} thr=0.106 innerauroc=0.964 epochs=18 (198s)
+  fold 4: cfg={'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001} thr=0.070 innerauroc=0.954 epochs=30 (227s)
+[tcn] wrote /Users/fciacia/felicia/rehablens-ml/results/e1/v2_tcn/tcn_predictions.csv (180 rows, 1098s)
