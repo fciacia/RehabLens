@@ -1,0 +1,4 @@
+exercise,holdout_reps,detected,matched,det_precision,det_recall,rejected_of_matched,scored,e2e_accuracy,e2e_sensitivity,e2e_specificity,verdict_agreement_with_mediapipe_twin,n_both
+deep_squat,40,40,40,1.0,1.0,0.0,40,0.425,0.1,0.75,0.85,40
+inline_lunge,45,40,40,1.0,0.8888888888888888,0.0,40,0.825,0.9523809523809523,0.6842105263157895,0.6923076923076923,39
+shoulder_abduction,41,43,41,0.9534883720930233,1.0,0.0,41,0.7804878048780488,0.9047619047619048,0.65,0.8292682926829268,41

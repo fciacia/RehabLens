@@ -18,7 +18,7 @@ E1 numbers are from `ml/results/e1/final_compare/` (`scripts/11_summarise_e1.py 
 | Mean accuracy, 4 exercises | > 78.8% | **87.3%** at threshold 0.5 (95% bootstrap CI 82.5–93.2). 79.6% at the nested-CV threshold (CI 74.7–88.5). Revised nested CV (`results/e1/v7_lopo`): 88.8% at 0.5 (CI 83.7–93.9), 85.1% tuned (CI 79.5–91.8) | Met at 0.5 and, with the revised nested CV, at the tuned threshold |
 | Inline lunge accuracy | > 71.3% | **72.2%** at 0.5. 51.9% at the nested-CV threshold. Revised nested CV: **78.2%** at 0.5 (pooled CI 65.7–89.3), 67.1% tuned | Met at 0.5 (the app's lunge threshold). Not met at the sensitivity-favouring threshold: the first rule flagged every lunge in 5 of 6 folds. A specificity floor, leave-one-person-out inner CV and 5 seeds raise it from 51.9% to 67.1%, still short |
 | Trainable parameters | < 80,000 | Trees: at most 51,100 nodes by construction, 1,410–5,068 used (`assets/models/trees_*.json`, 43–145 KB). TCN v2: 43k parameters | Met (changed): the shipped model is trees, not a TCN; see 3.1 |
-| Classifier latency per rep on the phone | < 50 ms | Live logs from the phone show about 4–6 ms per rep for the whole verdict step. The formal benchmark (Settings › Developer › Run latency benchmark) has not been run yet | Pending: run the benchmark on the iPhone |
+| Classifier latency per rep on the phone | < 50 ms | iPhone 14 Plus benchmark (`ml/results/e3/latency_*.json`, 100 reps per exercise, 2 runs): median **1.33–1.45 ms**, p95 1.40–2.41 ms. Live monitoring over 63 real reps: whole verdict step median 2.2 ms, p95 4.0 ms (model 1.6 ms) | Met, with a wide margin |
 | Sensitivity vs a re-run of LITEMV (main measure) | > re-run | Small trees: sensitivity **0.902** at 0.5 (0.949 tuned). LITEMV re-run with the authors' code (`scripts/17_rerun_litemv.py`, 5 runs × 1500 epochs, 23 folds): **0.893**, accuracy 76.4% (lunge 55.1%). Wilcoxon over 23 folds: accuracy higher (p_holm 0.039), sensitivity not significantly different (median fold difference 0, p_holm 0.86) | Met on the point estimate (0.902 > 0.893), but the difference is not significant. The shipped model is significantly more accurate |
 
 Statistical comparison of the shipped model with the other models (Wilcoxon signed-rank over all 23 folds, Holm-corrected, `wilcoxon_small_trees_threshold_0.5.csv`):
@@ -38,7 +38,7 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 |---|---|---|---|
 | O1: lightweight classifier (< 80k) vs published results on UI-PRMD | Met (changed) | E1 table above; `docs/REPORT_DRAFT.md` §3.1 | The published reference models still need to be re-run (section 3) |
 | O2: depth sensor → BlazePose, before and after fine-tuning | Met | E2 (`ml/results/e2/e2_summary.csv`, report §3.2): the same REHAB24-6 reps as motion capture and as BlazePose; zero-shot and fine-tuned UI-PRMD models | – |
-| O3: Flutter app, feedback after each rep, ROM tracking, speed and size measured | Partly | App: `lib/features/rehab/` (live verdict and cue, results with skeleton replay, ROM / progress charts). Size: model JSON 43–145 KB, app 69.6 MB. Phone test: replay 85% end to end (`ml/results/phone/`) | The latency benchmark has not been run on the iPhone |
+| O3: Flutter app, feedback after each rep, ROM tracking, speed and size measured | Met | App: `lib/features/rehab/` (live verdict and cue, results with skeleton replay, ROM / progress charts). Size: model JSON 43–145 KB, app 69.7 MB. Speed: 1.33–1.45 ms median per rep on the iPhone 14 Plus. Phone test: 87.0% end to end over 46 labelled reps (`ml/results/phone/`) | – |
 
 ## 3. Methodology, item by item
 
@@ -76,7 +76,7 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 | LITEMV, MotionGRU, ST-GCN re-run with the authors' code | Met | `ml/results/e1/final_compare/*_rerun_predictions.csv` (merged by `scripts/19_merge_reruns.py`). Mean accuracy / sensitivity: LITEMV 76.4% / 0.893, MotionGRU 76.0% / 0.811, ST-GCN 60.4% / 0.691 (1 run per fold, not 5, to save time). All below the published numbers (78.8%, lunge 71.3%). Shipped trees vs each, Wilcoxon (Holm): accuracy p = 0.039, 0.023, 0.001; sensitivity p = 0.86, 0.085, 0.045 |
 | Proposed lightweight TCN (stem + 4 dilated depthwise-separable blocks, < 80k) | Met | TCN v1 / v2, 43k parameters (`ml/rehab/models/tcn.py`), int8 TFLite exported (`ml/results/export/tcn_v2_placeholder`) |
 | TCN as the deployed model | Met (changed) | The app ships size-capped trees. On the same folds they beat TCN v2 (87.3% vs 82.4%, Wilcoxon p_holm 0.046), and TCN v2 misses the lunge target (69.4%). The TFLite TCN path is still in the app as a fallback (`deploy` in the spec) |
-| Joint four-exercise model (exercise name as input) | Met (trees); TCN running | `scripts/18_run_joint.py`; each fold's test people are removed from all four exercises' training data. Joint trees (`ml/results/e1/joint_compare/`): 86.8% mean, lunge 72.2%, vs 87.3% / 72.2% per exercise (Wilcoxon p = 0.61). At the nested-CV threshold the joint model is a little better: 81.8% (lunge 60.2%) vs 79.6% (51.9%). Joint TCN (exercise one-hot joined after pooling): running |
+| Joint four-exercise model (exercise name as input) | Met | `scripts/18_run_joint.py`; each fold's test people are removed from all four exercises' training data. Joint trees (`ml/results/e1/joint_compare/`): 86.8% mean, lunge 72.2%, vs 87.3% / 72.2% per exercise (Wilcoxon p = 0.61). At the nested-CV threshold the joint model is a little better: 81.8% (lunge 60.2%) vs 79.6% (51.9%). Joint TCN (exercise one-hot joined after pooling; `ml/results/e1/joint_tcn_compare/`): 81.1% mean, lunge 66.7%, sensitivity 0.736, vs per-exercise TCN v2 82.4% / 69.4% / 0.806 at 0.5 (Wilcoxon accuracy p = 0.72, sensitivity p = 0.15). No significant gain from one joint model. Its tuned-threshold numbers (74.8%) mix threshold rules: 22 of 23 folds ran after the specificity floor was added |
 | Fine-tuning on BlazePose | Met | E2 "UI-PRMD model + REHAB fine-tune" |
 | Nested CV for settings and a sensitivity-favouring threshold; test people never used | Met (revised) | Inner person split, F2-optimal threshold (`ml/rehab/nested_cv.py`). Revised after the first results: the threshold must keep inner specificity ≥ 0.5, and `--inner-k 0` (leave one person out) |
 | Squat threshold in the app | Met (changed) | The shipped squat threshold is 0.6, set after the phone test of 4 Dec, not by nested CV. Recorded in the spec's `threshold_note` |
@@ -92,10 +92,11 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 | Wilcoxon over the 23 folds together | Met | `wilcoxon_small_trees_*.csv` |
 | E2a: the same reps as mocap vs BlazePose | Met | Camera cost 3.2 points for squat (trees); none for abduction |
 | E2b: UI-PRMD model before and after fine-tuning | Met | Zero-shot 26.5% → 77.4% on squat. The two datasets define an incorrect squat in opposite ways |
-| E3: latency on the iPhone | Pending | The benchmark is in the app (`lib/core/aqa/benchmark.dart`) but has not been run |
+| E3: latency on the iPhone | Met | See section 1: median 1.33–1.45 ms per rep, p95 at most 2.41 ms |
 | E3: model size | Met | Trees 43–145 KB JSON; TCN 72 KB int8 / 186 KB float |
 | E3: float vs int8 accuracy | Met | `scripts/36_int8_folds.py` → `ml/results/e3/int8_summary.json`: TCN v2 re-fitted on each of the 23 folds and converted to TFLite, int8 calibrated on training people only. Mean accuracy float32 80.6%, int8 80.8% (Wilcoxon p = 0.85); 5 of 576 test reps change verdict; largest probability change 0.027. Size 181.7 KB → 70.5 KB. The shipped trees are not quantised |
 | E3: REHAB24-6 test videos through the full app | Met (changed) | Run through the Python twin of the app's pipeline (`scripts/42_final_model_e3.py`), not the Flutter app itself. Python and Dart give identical results on the phone logs (`test/core/aqa/phone_replay_test.dart`). Results: squat 52.5%, lunge 53.7%, abduction 95.1% |
+| E3 in the app itself (clip test) | Met | The same 6 hold-out videos through the Flutter app on the iPhone (ML Kit → app pipeline; `ml/results/e3/clip_e3_summary.csv`). Rep counting: squat 40/40, lunge 40/45, abduction 41/41 with 2 extra. Verdict accuracy: squat 42.5% (sens 0.10, spec 0.75), lunge 82.5% (0.95 / 0.68), abduction 78.0% (0.90 / 0.65). Agreement with the Python twin on MediaPipe: 85%, 69%, 83% of reps. Only 2 people (126 reps), so these are rough |
 
 ### 3.5 Deployment (proposal V-F)
 
@@ -106,7 +107,7 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 | Rep start and end from the exercise's main joint angle | Met | `lib/core/aqa/rep_segmenter.dart`. Counting F1 on the hold-out people: 1.00 / 0.97 / 0.98 |
 | Correct / incorrect verdict and a cue naming the angle furthest from the correct range | Met | `lib/core/aqa/cue_engine.dart`; the depth rule's cue comes first |
 | Range-of-motion dashboard across sessions | Met | Progress screen |
-| ML Kit vs MediaPipe agreement on the same clips | Open | Not measured; the depth scale 0.25 was fitted on MediaPipe |
+| ML Kit vs MediaPipe agreement on the same clips | Met | Clip test on the iPhone (`lib/core/aqa/clip_runner.dart`; `ml/results/e3/clip_mlkit_vs_mediapipe.csv`): same frames of 6 hold-out videos. Mean absolute angle difference **2D 2.9–4.3°**, 3D 4.2–5.4° (median 2.0–3.8°); correlation 0.83–0.93 in 2D, 0.70–0.91 in 3D. Depth (z) agrees least, as expected for ML Kit's relative depth |
 | No video saved | Met, with a cleanup | Nothing records video. `CameraService.startFormFeedbackRecording` (`lib/core/vision/camera_service.dart`) is unused code left from the base app and should be removed |
 | Data leaves the phone only if the user agrees | Met | No network code in `lib/`. Export happens only when the user taps it in Settings, to the phone's own Files |
 | 3 monitoring indicators: rejected share, spread of P(incorrect), share marked wrong | Met | `lib/core/aqa/monitoring.dart`, Settings › Developer |
@@ -140,11 +141,9 @@ These thresholds were set after seeing these sessions, so another fresh session 
 
 ## 5. To do, in order of importance
 
-1. Run the latency benchmark on the iPhone (E3a).
-2. Record a fresh 10 + 10 squat session to confirm 85% without tuning on it.
-3. Report lunge honestly: it passes at threshold 0.5 (78.2% with the revised nested CV), not at the sensitivity-favouring threshold (67.1%, up from 51.9%). Say that the revision was made after seeing the first results.
-4. Open items: the joint four-exercise TCN (running on the Mac mini), and ML Kit vs MediaPipe agreement (needs the clip test run on the phone).
-5. Cleanup: remove the unused video-recording method; make the frame log a developer setting that is off by default.
+1. Record a fresh 10 + 10 squat session to confirm 85% without tuning on it.
+2. Report lunge honestly: it passes at threshold 0.5 (78.2% with the revised nested CV), not at the sensitivity-favouring threshold (67.1%, up from 51.9%). Say that the revision was made after seeing the first results.
+3. Cleanup: remove the unused video-recording method; make the frame log a developer setting that is off by default.
 
 ## Re-running these checks
 

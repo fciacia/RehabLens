@@ -152,7 +152,17 @@ The user asked that an object never get a skeleton at all. ML Kit always fits on
 
 Over all nine phone sessions (46 labelled reps), every judged rep is right, and nothing is judged while standing still, walking or with no person in view. End-to-end accuracy is 87.0% (sensitivity 0.86, specificity 0.88). REHAB24-6 counting and the E3 hold-out results are unchanged. These rules were added after seeing the sessions they are tested on.
 
-**On-phone latency (E3a)** comes from the app's benchmark (Settings › Developer › Run latency benchmark) and the live monitoring: ⟨to run on the iPhone⟩. The target is under 50 ms per rep. Tree inference over 100 small trees is expected to take well under 1 ms.
+**On-phone latency (E3a).** The app's benchmark (Settings › Developer › Run latency benchmark; iPhone 14 Plus, 100 reps per exercise, run twice; `ml/results/e3/latency_*.json`) gives a median of 1.33–1.45 ms per rep and a p95 of at most 2.41 ms. The live monitoring over 63 real reps gives 2.2 ms median and 4.0 ms p95 for the whole verdict step (preprocessing, features, trees, rules), of which the model takes 1.6 ms. The target is under 50 ms per rep, so it is met by a wide margin.
+
+**E3 in the app itself (clip test).** The 6 hold-out videos were also run through the Flutter app on the iPhone, frame by frame: ML Kit pose, then the app's segmenter, preprocessing, trees and rules (`lib/core/aqa/clip_runner.dart`, scored by `ml/scripts/47_clip_results.py`).
+
+| Exercise | Reps counted | Verdict accuracy | Sensitivity | Specificity | Same verdict as the Python twin on MediaPipe |
+|---|---|---|---|---|---|
+| Squat | 40 / 40 | 42.5% | 0.10 | 0.75 | 85% |
+| Lunge | 40 / 45 | 82.5% | 0.95 | 0.68 | 69% |
+| Abduction | 41 / 41 (+2 extra) | 78.0% | 0.90 | 0.65 | 83% |
+
+On the same frames, ML Kit and MediaPipe give similar joint angles: mean absolute difference 2.9–4.3° in 2D and 4.2–5.4° in 3D, correlation 0.83–0.93 (2D) and 0.70–0.91 (3D). The squat stays the weak point: the REHAB24-6-trained squat model misses most incorrect squats with either pose model. Lunge comes out better on ML Kit than on MediaPipe (53.7%), and abduction worse (95.1%). With 2 people these differences are within chance.
 
 ## 4. Limitations
 
@@ -160,8 +170,8 @@ Over all nine phone sessions (46 labelled reps), every judged rep is right, and 
 - E2 and E3 cover 3 exercises; sit-to-stand is evaluated only on UI-PRMD.
 - E3 has two people (126 reps), so its numbers are rough. The squat and lunge results show that these models are not yet reliable for new people.
 - The E1 tree numbers are somewhat optimistic because the design choices were explored on the same folds.
-- The ML Kit vs MediaPipe agreement on the same clips (item 3.10) is not yet measured. The depth scale of 0.25 was fitted on MediaPipe, and the phone's rep segmenter adapts its thresholds to the person to tolerate a different scale.
-- Not done: the joint four-exercise TCN (running).
+- ML Kit and MediaPipe agree to within about 3–5° on joint angles (clip test), but verdicts differ on 15–31% of the hold-out reps. The models were trained on MediaPipe landmarks, so the app's ML Kit input is a domain shift.
+- A joint four-exercise model gave no significant gain: joint trees 86.8% vs 87.3% (p = 0.61), joint TCN 81.1% vs 82.4% for the per-exercise TCN (p = 0.72).
 
 ## Appendix: reproducing the numbers
 
