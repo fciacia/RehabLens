@@ -112,7 +112,7 @@ shoulder_abduction,PM_122,32650,37700,True,0.7818181818181819,False,,rehab24/PM_
 shoulder_abduction,PM_122,38683,43833,True,0.7333333333333333,False,,rehab24/PM_122/07,rehab24_p07,1.0,1.0,0.5954997399146924,shoulder_max,False
 shoulder_abduction,PM_122,44716,49000,True,0.7115436241610731,False,,rehab24/PM_122/08,rehab24_p07,1.0,1.0,0.7089454718601982,shoulder_max,False
 shoulder_abduction,PM_122,49616,54300,True,0.7422641509433963,False,,rehab24/PM_122/09,rehab24_p07,1.0,1.0,0.6891388809937987,shoulder_max,False
-shoulder_abduction,PM_122,55316,60166,True,0.6871508379888271,False,,rehab24/PM_122/10,rehab24_p07,1.0,1.0,0.7778442923295691,"shoulder_max,elbow_min",False
+shoulder_abduction,PM_122,55316,60166,True,0.6871508379888271,False,,rehab24/PM_122/10,rehab24_p07,1.0,1.0,0.7778442923295691,shoulder_max,False
 shoulder_abduction,PM_122,63383,67033,False,0.0,False,,,,,,,,
 shoulder_abduction,PM_122,67483,71600,True,0.7214999999999993,False,,rehab24/PM_122/11,rehab24_p07,0.0,0.3232733830011228,0.3232733830011228,,False
 shoulder_abduction,PM_122,72416,76200,True,0.6548201438848907,False,,rehab24/PM_122/12,rehab24_p07,0.0,0.33540987041733833,0.33540987041733833,,False

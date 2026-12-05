@@ -108,7 +108,7 @@ def replay(path: Path, ex: str, spec: dict, doc: dict) -> list[dict]:
                               pre.extra_valid or (True, True, True))
             failed = rule_failures(vals, e.get("rules", []), shallow=w.shallow)
             row.update(p=round(p, 3), knee_min=round(vals["knee_min"], 1), rules_failed=",".join(failed),
-                       incorrect=bool(p >= e["threshold"] or failed))
+                       incorrect=bool((e.get("model_verdict", True) and p >= e["threshold"]) or failed))
         out.append(row)
     return out
 

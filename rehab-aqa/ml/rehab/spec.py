@@ -34,13 +34,17 @@ SPEC_VERSION = 1
 # * inline_lunge, "unable to maintain upright trunk posture": trunk lean <= 25 deg
 #   (correct <= 21.7) and sideways tilt <= 15 deg (correct <= 10.0).
 # * sit_to_stand, "unable to maintain upright trunk posture" <= 40 deg (correct <= 38.9);
-#   "uses arms": wrists stay >= 1 torso length above the pelvis, i.e. arms crossed on the
-#   chest (correct >= 1.07); "shifts weight to one leg": mid-hip within 0.55 torso
+#   "uses arms": the lower wrist stays >= 0.15 torso lengths above the pelvis at its
+#   10th percentile over the rep, not in the lap or pushing off (correct >= 1.10; phone
+#   5-6 Dec 2026: arms crossed read 0.22-0.39, hands in the lap <= 0.03, so UI-PRMD's
+#   1.0 failed crossed arms; the percentile ignores the moment crossed wrists dip, but
+#   also misses a push-off shorter than a tenth of the rep); "shifts weight to one leg": mid-hip within 0.55 torso
 #   lengths of mid-ankle sideways (correct <= 0.52; REHAB24-6 side-camera correct squats
 #   and lunges <= 0.36).
 # * shoulder_abduction, "less than 160 deg of abduction": >= 150 deg as the app measures
 #   it (elbow-shoulder-hip; correct UI-PRMD >= 150.9, a third of them below 160); "keeping
-#   the elbow straight": >= 135 deg (correct >= 138.8); "unable to maintain upright trunk
+#   the elbow straight": >= 135 deg while the arm is raised (shoulder >= 120 deg; correct
+#   >= 148.7; over the whole rep the phone reads the elbow bent as the arm swings); "unable to maintain upright trunk
 #   posture": trunk lean <= 20 deg and sideways tilt <= 10 deg.
 # With the head and toes (extra points, rehab.cues.extra_point_features; ML Kit nose and
 # foot index, UI-PRMD Kinect head and toes):
@@ -69,7 +73,7 @@ DEFAULT_RULES = {
     "deep_squat": [{"feature": "hip_below_knee", "min": 0.0}, {"feature": "trunk_flex", "max": 65.0}],
     "inline_lunge": [{"feature": "trunk_max", "max": 25.0}, {"feature": "side_tilt", "max": 15.0},
                      {"feature": "front_foot_sideways", "max": 1.15}],
-    "sit_to_stand": [{"feature": "trunk_max", "max": 40.0}, {"feature": "hands_height", "min": 1.0},
+    "sit_to_stand": [{"feature": "trunk_max", "max": 40.0}, {"feature": "hands_height", "min": 0.15},
                      {"feature": "weight_shift", "max": 0.55}],
     "shoulder_abduction": [{"feature": "shoulder_max", "min": 150.0}, {"feature": "elbow_min", "min": 135.0},
                            {"feature": "trunk_max", "max": 20.0}, {"feature": "side_tilt", "max": 10.0},

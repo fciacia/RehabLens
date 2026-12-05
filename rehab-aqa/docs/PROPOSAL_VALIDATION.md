@@ -146,6 +146,10 @@ Fixes made from these tests:
 
 - **All-exercise phone test (5 Dec 2026, 20:59–21:14):** most problems were framing (hips out of view for abduction, turned towards the phone for squat, arms not crossed for sit-to-stand). Fixes: framing hints that name the hidden body part or ask the person to turn side-on (`lib/core/aqa/framing.dart`); heel rule removed; shallow hip drop 0.16; lunge threshold 0.65 (UI-PRMD with rules 78.2% → 83.8%; E3 lunge 53.7% → 56.1%). Report §3.3.
 
+- **Second all-exercise phone test (5 Dec 2026, 23:29–23:35):** squat fails were real (depth varied, 83–90° knee on several reps); two rules were too strict for a phone camera. Fixes: sit-to-stand hands bound 1.0 → 0.15 torso lengths (crossed arms read 0.28–0.8 on the phone, hands in the lap ≤ 0.02); abduction elbow measured only while the arm is above 120°; abduction threshold 0.65 (E3 with rules unchanged at 73.2%); sit-to-stand judged by its rules alone, since its Kinect-only model gave every phone rep P ≥ 0.70 (no camera data exists to validate or re-tune it). Report §3.3.
+
+- **Third all-exercise phone test (6 Dec 2026, 00:18–00:21):** every rep judged; squat 4/6 (2 real shallow), lunge 6/7 (1 borderline model call), sit-to-stand 4/4, abduction 5/5. Sit-to-stand hands measure changed from the minimum to the 10th percentile (crossed arms 0.22–0.39 vs hands down ≤ 0.03 on the phone); a push-off shorter than a tenth of the rep is no longer caught. Report §3.3.
+
 These thresholds were set after seeing these sessions, so another fresh session is the real check. REHAB24-6 counting is unchanged.
 
 ## 5. To do, in order of importance
@@ -166,7 +170,7 @@ These thresholds were set after seeing these sessions, so another fresh session 
 ## Re-running these checks
 
 ```
-flutter test                                   # 67 Dart tests + 3 skipped (phone replay is skipped without REHAB_PHONE_LOGS)
+flutter test                                   # 70 Dart tests + 4 skipped (phone replay is skipped without REHAB_PHONE_LOGS)
 REHAB_PHONE_LOGS=<logs> flutter test test/core/aqa/phone_replay_test.dart
 cd ml && python -m pytest -q tests             # 69 Python tests (1 skipped outside the repo)
 python scripts/11_summarise_e1.py --tag final_compare --reference small_trees

@@ -37,7 +37,8 @@ Map<String, double> cueValues(Map<String, (double, double)> peaks) {
     'hip_min': math.min(lo('l_hip'), lo('r_hip')),
     'trunk_max': hi('trunk_lean'),
     'shoulder_max': math.max(hi('l_shoulder'), hi('r_shoulder')),
-    'elbow_min': lo('${moving}_elbow'),
+    // Elbow while the arm is raised (preprocess.dart); the whole rep if not logged.
+    'elbow_min': peaks.containsKey('${moving}_elbow_raised') ? lo('${moving}_elbow_raised') : lo('${moving}_elbow'),
     // UI-PRMD criteria from the positions (preprocess.dart positionPeaks).
     // Deepest point of the hips relative to the knees (torso lengths; > 0 = past parallel).
     'hip_below_knee': hi('hip_below_knee'),

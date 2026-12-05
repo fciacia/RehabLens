@@ -183,10 +183,10 @@ The cost is REHAB24-6. Its correct squats are moderate: only 6–7% go past para
 | Inline lunge | "unable to maintain upright trunk posture" | trunk lean ≤ 25°; sideways tilt ≤ 15° | ≤ 21.7°; ≤ 10.0° |
 | | "lateral deviation in forward step" | front foot moves ≤ 1.15 torso lengths sideways | ≤ 0.86 |
 | Sit-to-stand | "unable to maintain upright trunk posture" | trunk lean ≤ 40° | ≤ 38.9° |
-| | "uses arms … to stand" | both wrists ≥ 1 torso length above the pelvis (arms crossed on the chest) | ≥ 1.07 |
+| | "uses arms … to stand" | lower wrist ≥ 0.15 torso lengths above the pelvis, 10th percentile over the rep (not in the lap or pushing off; first set at 1.0 on the minimum, see below) | ≥ 1.10 |
 | | "shifts weight to one leg" | mid-hip within 0.55 torso lengths of mid-ankle, sideways | ≤ 0.52 |
 | Shoulder abduction | "less than 160° of abduction" | arm angle (elbow–shoulder–hip) ≥ 150° | ≥ 150.9° |
-| | keeps "the elbow … straight" (description) | elbow ≥ 135° | ≥ 138.8° |
+| | keeps "the elbow … straight" (description) | elbow ≥ 135° while the arm is raised (shoulder ≥ 120°; first measured over the whole rep, see below) | ≥ 148.7° |
 | | "unable to maintain upright trunk posture" | trunk lean ≤ 20°; sideways tilt ≤ 10° | ≤ 7.4°; ≤ 3.9° |
 | | "head in neutral position" | head tilts ≤ 27° sideways and ≤ 21° forward about the shoulders | ≤ 26.7°; ≤ 20.1° |
 
@@ -232,6 +232,28 @@ Changes made:
 - **Shallow rep needs a hip drop ≥ 0.16 torso lengths** (was 0.10): real shallow squats in all phone sessions dropped ≥ 0.18, the turning window 0.14. The phone replay (13 sessions, 61 squats) is unchanged at 90.2%.
 - **Lunge threshold 0.65** (was 0.5): on UI-PRMD's out-of-fold predictions with the rules, accuracy is 78.2% at 0.5 (sensitivity 0.78, specificity 0.76) and 83.8% at 0.65 (0.71 / 0.96); 0.6–0.7 give 83.8–84.7%. The phone lunges flagged at 0.57–0.62 now pass. E3 lunge (hold-out people, Python twin): 53.7% → 56.1% (sensitivity 0.35, specificity 0.76). This threshold was chosen after seeing the phone test and the E1 results, so it is reported as a revision.
 - **Framing hints** (`lib/core/aqa/framing.dart`): when the joints the exercise needs are out of view for over 1 s, the banner names the parts ("The phone can't see your hips and feet. Step back or move the phone."). When a side-view exercise (squat, lunge, sit-to-stand) is done facing the phone, the banner says "Turn side-on". The measure is shoulder width over torso length in the image, the median over the last second; it is above 0.45 when facing the phone. Side-on is 0.1–0.25 and the 45° turned squats 0.57. Abduction, filmed from the front, gets "Face the phone" below 0.35.
+
+**Second phone test of all four exercises (5 Dec 2026, 23:29–23:35).** The person tried to do every rep correctly.
+- **Squat (16 reps):** the first 35 s were done facing the phone, the rest side-on. Depth varied from rep to rep: 4 reps stopped at a knee angle of 83–90° and 4 more at 51–73° without the hips reaching the knees, so "squat deeper" was right for them. Side-on reps that passed bent the knee to 45–49°. Two reps were rejected because the ankles were not seen. One deep rep was flagged by the model alone (P = 0.64).
+- **Lunge (6 reps):** 5 correct; 1 flagged by the model (P = 0.76).
+- **Sit-to-stand (10 reps):** 5 were rejected because the ankles were hidden while seated. Of the 5 judged, the rule "hands" failed all of them. In two, the elbows were straight and the wrists at hip level (arms not crossed). In one, both arms were crossed, but the wrists read 0.6–0.8 torso lengths above the pelvis (lowest 0.28), below the 1.0 bound.
+- **Abduction (5 reps):** 4 full raises (170°) were flagged, 3 by the elbow rule. The elbow was straight at the top (163–173° on the image), but it read 82–132° for a moment while the arm swung past 70–100°.
+
+Changes made:
+- **Sit-to-stand hands bound 0.15** (was 1.0). UI-PRMD's correct reps hold the hands near the shoulders (≥ 1.07). On the phone, arms crossed on the chest read 0.28–0.8, and hands in the lap or pushing off at most 0.02. Every correct UI-PRMD rep still passes. The rule now catches 1 of 84 incorrect UI-PRMD reps (36 at 1.0), but the model already flags all of them on UI-PRMD, so E1 is unchanged.
+- **Abduction elbow measured while the arm is raised** (shoulder ≥ 120°; `RAISED_SHOULDER_DEG`, `raisedShoulderDeg`). Correct UI-PRMD reps: ≥ 148.7°, all pass. REHAB24-6 camera correct reps failing the rule: 7 → 3 of 90.
+- **Abduction threshold 0.65** (was 0.5). The deployed abduction model is trained on REHAB24-6, whose correct abductions are lower (median 139°). It gave full raises that pass every UI-PRMD rule P = 0.45–0.60. On the hold-out people, model + rules is 73.2% at every threshold from 0.5 to 0.7, because the rules decide those reps; the model alone falls from 95.1% (0.5) to 82.9% (0.65).
+- **Sit-to-stand is judged by its rules alone** (`model_verdict: false` in the spec). Its model is trained on UI-PRMD's Kinect data only, because REHAB24-6 has no sit-to-stand, so it was never checked on camera landmarks. On the phone it gave all 8 judged reps over two sessions P = 0.70–0.82, including the rep with arms crossed that passes every rule, so it cannot tell good from bad there. Its P is still computed and logged, and its UI-PRMD (E1) result stands as the model evaluation.
+
+Replayed through the Dart pipeline with these settings, the session gives: abduction 4 full raises correct and the half raise incorrect ("raise your arm higher"); sit-to-stand the crossed-arm rep correct and the 4 with hands down incorrect. The squat replay over 13 sessions stays at 90.2%. These settings were chosen after seeing these sessions, so they are revisions, and a fresh session is the real check.
+
+**Third phone test (6 Dec 2026, 00:18–00:21).** Every rep was judged (none rejected), and every exercise was filmed from the right side.
+- **Squat:** 4 / 6 correct. The 2 incorrect reps did not go past parallel (knee 98° and 68°).
+- **Lunge:** 6 / 7 correct. One was flagged by the model alone (P = 0.66, threshold 0.65).
+- **Sit-to-stand:** 4 / 4 correct, judged by the rules. The model gave all four P = 0.76–0.78, which supports judging it by rules alone.
+- **Abduction:** 5 / 5 correct. Arm 160–166°, elbow 157–162° while raised.
+
+The sit-to-stand hands rule passed two crossed-arm reps by only 0.01–0.03, because the minimum caught a moment when the crossed wrists dipped. The measure is now the 10th percentile of the lower wrist's height over the rep. On the phone, crossed arms read 0.22–0.39 and hands in the lap or pushing off −0.22 to 0.03. Correct UI-PRMD reps read ≥ 1.10. The cost: the one UI-PRMD incorrect rep whose hands drop below the pelvis is low for only 3–4 of its 100 frames, and the percentile misses it (the minimum caught it). A short smoothing filter (running median of 5 frames, then the minimum) would keep it, but on the phone it barely widens the margin (crossed 0.17, hands down 0.02). E1 is unchanged: the UI-PRMD model flags that rep anyway. On the phone, where sit-to-stand has no model verdict, a push-off shorter than a tenth of the rep is not caught.
 
 The `knee_range` rule is less safe on ML Kit than on MediaPipe. On MediaPipe it flags none of the 40 hold-out squats. On the app's own ML Kit landmarks (clip test), 5 of the 20 correct hold-out squats move less than 55° (37–47°), so the rule flags them. This is part of the low specificity (0.75) of squat in the clip test.
 

@@ -945,17 +945,19 @@
     },
     {
      "feature": "hands_height",
-     "min": 1.0
+     "min": 0.15
     },
     {
      "feature": "weight_shift",
      "max": 0.55
     }
    ],
-   "rules_note": "UI-PRMD sit to stand (Vakanski et al. 2018, Table 1). Upright trunk: lean <= 40 deg (all 84 correct UI-PRMD reps <= 38.9). 'Uses arms': both wrists >= 1 torso length above the pelvis, arms crossed on the chest as in UI-PRMD (correct >= 1.07). 'Shifts weight to one leg': mid-hip within 0.55 torso lengths of mid-ankle sideways (correct <= 0.52; REHAB24-6 side-camera correct squats and lunges <= 0.36). Not used: 'pelvis rises 5 deg or more' (Kinect correct <= 12.2, but from the app's side camera the hip line lies along the noisy depth axis: correct REHAB24-6 squats reach 17 deg at the 95th percentile), knee valgus (no separation)."
+   "rules_note": "UI-PRMD sit to stand (Vakanski et al. 2018, Table 1). Upright trunk: lean <= 40 deg (all 84 correct UI-PRMD reps <= 38.9). 'Uses arms': the lower wrist stays >= 0.15 torso lengths above the pelvis at its 10th percentile over the rep, i.e. not in the lap or pushing off (correct UI-PRMD >= 1.10). The 10th percentile (6 Dec 2026; first the minimum) ignores the moment crossed wrists dip on the phone: crossed 0.22-0.39, hands down -0.22 to 0.03. Cost: a push-off shorter than a tenth of the rep is missed (one UI-PRMD incorrect rep, low for 3-4 of 100 frames; the model is off for sit to stand on the phone). Set from the phone test of 5 Dec 2026: with the arms crossed on the chest the phone reads the wrists at 0.6-0.8, dipping to 0.28; with the hands in the lap or pushing off, at most 0.02. The first bound, 1.0 (UI-PRMD's hands-on-shoulders posture), failed crossed arms on the phone. 'Shifts weight to one leg': mid-hip within 0.55 torso lengths of mid-ankle sideways (correct <= 0.52; REHAB24-6 side-camera correct squats and lunges <= 0.36). Not used: 'pelvis rises 5 deg or more' (Kinect correct <= 12.2, but from the app's side camera the hip line lies along the noisy depth axis: correct REHAB24-6 squats reach 17 deg at the 95th percentile), knee valgus (no separation).",
+   "model_verdict": false,
+   "model_verdict_note": "Judged by the rules alone on the phone. The sit-to-stand model was trained on UI-PRMD (Kinect) only, since REHAB24-6 has no sit to stand, so it has no camera validation. On the phone (5 Dec 2026, 8 judged reps over two sessions, including reps with the arms crossed that pass every rule) it gave P(incorrect) 0.70-0.82 to every rep, so it could not tell good from bad. Its P is still computed and logged; its UI-PRMD accuracy (E1) is unchanged."
   },
   "shoulder_abduction": {
-   "threshold": 0.5,
+   "threshold": 0.65,
    "cue_ref": {
     "shoulder_max": [
      133.87,
@@ -1237,7 +1239,8 @@
      "max": 21.0
     }
    ],
-   "rules_note": "UI-PRMD standing shoulder abduction (Table 1). 'Less than 160 deg of abduction': >= 150 deg by the app's elbow-shoulder-hip angle (all 63 correct UI-PRMD reps >= 150.9, a third below 160). Elbow straight: >= 135 deg (correct >= 138.8). Upright trunk: lean <= 20 deg and sideways tilt <= 10 deg (correct UI-PRMD <= 7.4 / 3.9; set at what REHAB24-6's camera correct reps allow, >= 91% pass). Not used: arm out of the plane of motion (no separation). 'Head in neutral position' is checked with the nose: tilt <= 27 deg sideways and <= 21 deg forward about the shoulders (correct UI-PRMD <= 26.7 / 20.1). REHAB24-6's correct abductions are lower (median 139 deg), so most fail the 150 deg bound."
+   "rules_note": "UI-PRMD standing shoulder abduction (Table 1). 'Less than 160 deg of abduction': >= 150 deg by the app's elbow-shoulder-hip angle (all 63 correct UI-PRMD reps >= 150.9, a third below 160). Elbow straight: >= 135 deg while the arm is raised (shoulder >= 120 deg; correct UI-PRMD >= 148.7, REHAB24-6 camera correct 87/90 pass). Over the whole rep (as first set) the phone read the elbow bent for a moment as the arm swung past 70-100 deg, though it was straight at the top (phone test 5 Dec 2026). Upright trunk: lean <= 20 deg and sideways tilt <= 10 deg (correct UI-PRMD <= 7.4 / 3.9; set at what REHAB24-6's camera correct reps allow, >= 91% pass). Not used: arm out of the plane of motion (no separation). 'Head in neutral position' is checked with the nose: tilt <= 27 deg sideways and <= 21 deg forward about the shoulders (correct UI-PRMD <= 26.7 / 20.1). REHAB24-6's correct abductions are lower (median 139 deg), so most fail the 150 deg bound.",
+   "threshold_note": "0.65 (was 0.5), set after the phone test of 5 Dec 2026: the model (trained on REHAB24-6, whose correct abductions are lower, median 139 deg) gave full 170 deg raises that pass every UI-PRMD rule P(incorrect) 0.45-0.60. E3 hold-out (Python twin, model + rules) is 73.2% at every threshold from 0.5 to 0.7, because the rules make those calls; the model alone is 95.1% at 0.5 and 82.9% at 0.65."
   }
  },
  "max_pose_jump": 0.2

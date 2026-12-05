@@ -116,7 +116,7 @@ void main() {
     const deg = 180 / math.pi;
     expect(p['side_tilt']!.$2, closeTo(math.atan2(0.1, 0.99) * deg, 1e-6));
     expect(p['pelvis_tilt']!.$2, closeTo(math.atan2(0.02, 0.2) * deg, 1e-6));
-    expect(p['hands_height']!.$1, closeTo(0.3, 1e-9));
+    expect(p['hands_height']!.$1, closeTo(1.1, 1e-9)); // 10th percentile: the one-frame dip to 0.3 is ignored
     expect(p['weight_shift']!.$2, closeTo(0.3, 1e-9));
     expect(p['hip_below_knee']!.$2, closeTo(-1.0, 1e-9));
     expect(p['trunk_flex']!.$2, closeTo(math.atan2(0.1, 0.99) * deg, 1e-6));

@@ -11,6 +11,17 @@ import 'dart:typed_data';
 
 import 'package:ryo/core/aqa/preprocess_spec.dart';
 
+/// Shoulder angle above which the arm counts as raised (elbow_min; rehab/cues.py RAISED_SHOULDER_DEG).
+const raisedShoulderDeg = 120.0;
+
+/// [q]th percentile with linear interpolation between order statistics (numpy's default).
+double percentile(List<double> v, double q) {
+  final s = [...v]..sort();
+  final x = q / 100 * (s.length - 1);
+  final i = x.floor();
+  return i + 1 < s.length ? s[i] + (s[i + 1] - s[i]) * (x - i) : s[i];
+}
+
 const rejectTooManyMissing = 'too_many_missing';
 const rejectGapTooLong = 'gap_too_long';
 const rejectTooShort = 'too_short';
@@ -514,6 +525,18 @@ PreprocessResult preprocessRep(
     }
     peaks[spec.angleNames[k]] = (lo, hi);
   }
+  // Elbow straightness while the arm is raised (shoulder >= raisedShoulderDeg): on the
+  // phone the elbow reads bent for a moment as the arm swings up or down, though it is
+  // straight at the top (phone test 5 Dec 2026). No raised frame: the whole rep.
+  for (final s in ['l', 'r']) {
+    final sh = nC - spec.angleNames.length + spec.angleNames.indexOf('${s}_shoulder');
+    final el = nC - spec.angleNames.length + spec.angleNames.indexOf('${s}_elbow');
+    var lo = double.infinity;
+    for (final row in raw) {
+      if (row[sh] >= raisedShoulderDeg) lo = math.min(lo, row[el]);
+    }
+    peaks['${s}_elbow_raised'] = lo.isFinite ? (lo, lo) : (peaks['${s}_elbow']!.$1, peaks['${s}_elbow']!.$1);
+  }
   // UI-PRMD criteria measured on the normalised positions (rules in the spec).
   peaks.addAll(positionPeaks(raw, spec.joints, dims: d));
   if (ex100 != null) {
@@ -549,7 +572,8 @@ PreprocessResult preprocessRep(
 /// * hip_below_knee: mid-knee y - mid-hip y (> 0 = hips below the knees).
 /// * side_tilt: |sideways lean| of the trunk in the x-y plane, degrees.
 /// * pelvis_tilt: |hip-line elevation - its mean over the first 5 frames|, degrees.
-/// * hands_height: the lower wrist's y (torso lengths above the pelvis).
+/// * hands_height: the lower wrist's y (torso lengths above the pelvis); its 10th
+///   percentile over the rep.
 /// * weight_shift: |mid-hip x - mid-ankle x|, torso lengths.
 /// * trunk_flex: angle of the trunk from the standing trunk (+y), degrees.
 Map<String, (double, double)> positionPeaks(List<Float64List> raw, List<String> joints, {int dims = 3}) {
@@ -593,7 +617,13 @@ Map<String, (double, double)> positionPeaks(List<Float64List> raw, List<String> 
     series['trunk_flex']!.add(math.acos((ty / math.max(tn, 1e-12)).clamp(-1.0, 1.0)) * deg);
   }
   return {
-    for (final e in series.entries) e.key: (e.value.reduce(math.min), e.value.reduce(math.max)),
+    for (final e in series.entries)
+      e.key: (
+        // hands_height: 10th percentile, not the minimum: on the phone crossed wrists dip
+        // for a moment (phone test 6 Dec 2026; rehab/cues.py).
+        e.key == 'hands_height' ? percentile(e.value, 10) : e.value.reduce(math.min),
+        e.value.reduce(math.max),
+      ),
   };
 }
 

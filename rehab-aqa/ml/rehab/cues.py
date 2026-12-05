@@ -38,8 +38,10 @@ def position_features(positions: np.ndarray) -> dict[str, float]:
       x-y plane, degrees.
     * pelvis_tilt: max change of the hip line's elevation from the first 5 frames,
       degrees ("pelvis rises 5 deg or more").
-    * hands_height: lowest wrist height over the rep, torso lengths above the pelvis
-      (arms crossed on the chest: >= 1; hands on the legs or chair: lower).
+    * hands_height: the lower wrist's height, torso lengths above the pelvis, at its
+      10th percentile over the rep (not the minimum: on the phone crossed wrists dip
+      for a moment; phone test 6 Dec 2026). Arms crossed: well above 0; hands in the
+      lap or on the chair: about 0 or below.
     * weight_shift: max sideways offset of mid-hip from mid-ankle, torso lengths.
     * trunk_flex: max angle of the trunk from the standing trunk (+y), degrees. Unlike
       trunk_max (against the camera's vertical) it does not depend on camera tilt.
@@ -56,7 +58,7 @@ def position_features(positions: np.ndarray) -> dict[str, float]:
         "hip_below_knee": float((knee[:, 1] - hip[:, 1]).max()),
         "side_tilt": float(np.abs(np.degrees(np.arctan2(t[:, 0], t[:, 1]))).max()),
         "pelvis_tilt": float(np.abs(obl - obl[:5].mean()).max()),
-        "hands_height": float(np.minimum(j[:, 4, 1], j[:, 5, 1]).min()),
+        "hands_height": float(np.percentile(np.minimum(j[:, 4, 1], j[:, 5, 1]), 10)),
         "weight_shift": float(np.abs(hip[:, 0] - ankle[:, 0]).max()),
         "trunk_flex": float(np.degrees(np.arccos(np.clip(
             t[:, 1] / np.maximum(np.linalg.norm(t, axis=1), 1e-12), -1, 1))).max()),
@@ -100,6 +102,9 @@ def extra_point_features(positions: np.ndarray, extra: np.ndarray, valid=(True, 
     return out
 
 
+RAISED_SHOULDER_DEG = 120.0
+
+
 def cue_values(angles: np.ndarray, positions: np.ndarray | None = None, extra: np.ndarray | None = None,
                extra_valid=(True, True, True)) -> dict[str, float]:
     """``angles`` [T, 9] in ANGLE_NAMES order -> cue feature values. With the rep's
@@ -107,6 +112,11 @@ def cue_values(angles: np.ndarray, positions: np.ndarray | None = None, extra: n
     with the rep's extra points [T, 9] (head, toes) also extra_point_features."""
     a = {n: angles[:, i] for i, n in enumerate(ANGLE_NAMES)}
     moving = "l" if np.ptp(a["l_shoulder"]) >= np.ptp(a["r_shoulder"]) else "r"
+    # Elbow while the arm is raised (shoulder >= RAISED_SHOULDER_DEG): on the phone the
+    # elbow reads bent for a moment as the arm swings, though straight at the top (phone
+    # test 5 Dec 2026). No raised frame: the whole rep.
+    raised = a[f"{moving}_shoulder"] >= RAISED_SHOULDER_DEG
+    elbow = a[f"{moving}_elbow"][raised] if raised.any() else a[f"{moving}_elbow"]
     return {
         "knee_min": float(min(a["l_knee"].min(), a["r_knee"].min())),
         "knee_max": float(min(a["l_knee"].max(), a["r_knee"].max())),
@@ -114,7 +124,7 @@ def cue_values(angles: np.ndarray, positions: np.ndarray | None = None, extra: n
         "hip_min": float(min(a["l_hip"].min(), a["r_hip"].min())),
         "trunk_max": float(a["trunk_lean"].max()),
         "shoulder_max": float(max(a["l_shoulder"].max(), a["r_shoulder"].max())),
-        "elbow_min": float(a[f"{moving}_elbow"].min()),
+        "elbow_min": float(elbow.min()),
         **(position_features(positions) if positions is not None else {}),
         **(extra_point_features(positions, extra, extra_valid)
            if positions is not None and extra is not None else {}),

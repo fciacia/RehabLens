@@ -23,6 +23,7 @@ class AqaVerdict {
     required this.inferenceUs,
     required this.variant,
     this.rulesFailed = const [],
+    this.modelVerdict = true,
   });
 
   final double pIncorrect;
@@ -36,7 +37,11 @@ class AqaVerdict {
   /// Cue features whose spec rule failed (rules.dart); any one makes the rep incorrect.
   final List<String> rulesFailed;
 
-  bool get modelIncorrect => pIncorrect >= threshold;
+  /// False when the exercise is judged by its rules alone (spec model_verdict); the
+  /// model's P is still computed and logged.
+  final bool modelVerdict;
+
+  bool get modelIncorrect => modelVerdict && pIncorrect >= threshold;
   bool get incorrect => modelIncorrect || rulesFailed.isNotEmpty;
 
   AqaVerdict withRules(List<String> failed) => AqaVerdict(
@@ -46,6 +51,7 @@ class AqaVerdict {
         inferenceUs: inferenceUs,
         variant: variant,
         rulesFailed: failed,
+        modelVerdict: modelVerdict,
       );
 }
 
@@ -114,6 +120,7 @@ class AqaClassifier {
         mirrored: mirrored,
         inferenceUs: sw.elapsedMicroseconds,
         variant: ts.variant,
+        modelVerdict: spec.exercises[exercise]!.modelVerdict,
       );
     }
     final interp = _interpreters[exercise];
@@ -129,6 +136,7 @@ class AqaClassifier {
       mirrored: mirrored,
       inferenceUs: sw.elapsedMicroseconds,
       variant: m.variant,
+      modelVerdict: spec.exercises[exercise]!.modelVerdict,
     );
   }
 

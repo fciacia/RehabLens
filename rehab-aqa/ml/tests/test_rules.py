@@ -89,7 +89,7 @@ def test_position_features_match_their_definitions():
     f = position_features(_synthetic_rep())
     assert abs(f["side_tilt"] - math.degrees(math.atan2(0.1, 0.99))) < 1e-6
     assert abs(f["pelvis_tilt"] - math.degrees(math.atan2(0.02, 0.2))) < 1e-6
-    assert abs(f["hands_height"] - 0.3) < 1e-9
+    assert abs(f["hands_height"] - 1.1) < 1e-9  # 10th percentile: the one-frame dip to 0.3 is ignored
     assert abs(f["weight_shift"] - 0.3) < 1e-9
     assert abs(f["hip_below_knee"] - -1.0) < 1e-9
     assert abs(f["trunk_flex"] - math.degrees(math.atan2(0.1, 0.99))) < 1e-6

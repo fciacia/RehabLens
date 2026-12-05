@@ -147,4 +147,28 @@ void main() {
     expect(phantom, 0);
     expect(acc, greaterThanOrEqualTo(0.80));
   }, skip: logs == null ? 'set REHAB_PHONE_LOGS to the folder with the phone logs' : false);
+
+  // Any one session of any exercise, unlabelled: prints each rep's verdict with the
+  // current spec (to compare with what the phone showed).
+  //   REHAB_PHONE_SESSION=<..._<exercise>_signal.csv> flutter test test/core/aqa/phone_replay_test.dart
+  final one = Platform.environment['REHAB_PHONE_SESSION'];
+  test('phone session replay (prints verdicts)', () async {
+    final spec = PreprocessSpec.fromJson(
+        jsonDecode(File('assets/models/preprocess_spec.json').readAsStringSync()) as Map<String, dynamic>);
+    final exercise = spec.exercises.keys.firstWhere((k) => one!.endsWith('_${k}_signal.csv'));
+    final (frames, t0) = _gated(_loadLog(File(one!), spec), spec);
+    final session = AqaSession(spec: spec, classifier: AqaClassifier(spec), exercise: exercise);
+    await session.start();
+    var n = 0;
+    for (final f in frames) {
+      final r = session.addFrame(f);
+      if (r == null) continue;
+      n++;
+      final v = r.verdict;
+      // ignore: avoid_print
+      print('$exercise rep $n ${((r.window.startMs - t0) / 1000).toStringAsFixed(1)}s '
+          '${r.rejected ? 'rejected (${r.pre.rejectReason})' : 'p=${v!.pIncorrect.toStringAsFixed(2)} '
+              'rules=${v.rulesFailed} -> ${v.incorrect ? 'INCORRECT' : 'correct'}'}');
+    }
+  }, skip: one == null ? 'set REHAB_PHONE_SESSION to one phone session signal csv' : false);
 }

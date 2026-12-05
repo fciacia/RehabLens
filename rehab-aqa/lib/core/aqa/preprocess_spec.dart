@@ -180,6 +180,7 @@ class ExerciseSpec {
     this.trees,
     this.deploy = 'tcn',
     this.rules = const [],
+    this.modelVerdict = true,
   });
 
   factory ExerciseSpec.fromJson(Map<String, dynamic> j) => ExerciseSpec(
@@ -197,6 +198,7 @@ class ExerciseSpec {
             : ModelSpec.fromJson(j['model'] as Map<String, dynamic>),
         trees: j['trees'] == null ? null : TreeSpec.fromJson(j['trees'] as Map<String, dynamic>),
         deploy: (j['deploy'] as String?) ?? 'tcn',
+        modelVerdict: (j['model_verdict'] as bool?) ?? true,
         rules: [
           for (final r in (j['rules'] as List?) ?? const []) RuleSpec.fromJson(r as Map<String, dynamic>),
         ],
@@ -229,6 +231,10 @@ class ExerciseSpec {
 
   /// Which model the app runs: 'tcn' (TFLite) or 'trees'.
   final String deploy;
+
+  /// False: the model's P is logged but only the rules decide the verdict (sit to
+  /// stand, whose model was trained on Kinect only and has no camera data).
+  final bool modelVerdict;
 
   /// Quality gating: groups of alternative joint-index sets. A frame is usable when
   /// every group has one alternative whose joints are all visible. Null = all 12 joints.
