@@ -1,0 +1,9 @@
+exercise,threshold,acc_model,acc_model_rules,sens_model,sens_model_rules,spec_model,spec_model_rules,rule_only_fails
+deep_squat,tuned_threshold,0.8667,0.8667,0.9444,0.9444,0.7889,0.7889,0
+deep_squat,threshold_0.5,0.8778,0.8778,0.9111,0.9111,0.8444,0.8444,0
+inline_lunge,tuned_threshold,0.6713,0.6713,0.8039,0.8039,0.5098,0.5098,0
+inline_lunge,threshold_0.5,0.7824,0.7824,0.7843,0.7843,0.7647,0.7647,0
+sit_to_stand,tuned_threshold,0.882,0.882,0.9881,0.9881,0.7738,0.7738,0
+sit_to_stand,threshold_0.5,0.9067,0.9067,0.9048,0.9048,0.9048,0.9048,0
+shoulder_abduction,tuned_threshold,0.9841,0.9841,1.0,1.0,0.9683,0.9683,0
+shoulder_abduction,threshold_0.5,0.9841,0.9921,0.9841,1.0,0.9841,0.9841,1

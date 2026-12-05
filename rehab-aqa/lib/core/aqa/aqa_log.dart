@@ -48,6 +48,8 @@ class AqaLog {
         'signal_deg',
         'state',
         for (final j in joints) ...['${j}_x', '${j}_y', '${j}_z', '${j}_c'],
+        // Extra points for the form rules (pose_frame.dart extraMlkitIndex).
+        for (final j in extraPointNames) ...['${j}_x', '${j}_y', '${j}_z', '${j}_c'],
       ].join(','));
     return AqaLog._(reps, trace, zScale);
   }
@@ -59,6 +61,16 @@ class AqaLog {
         final z = _zScale == 0 ? 0.0 : raw.xyz[j * 3 + 2] / _zScale;
         b.write(',${raw.xyz[j * 3].toStringAsFixed(1)},${raw.xyz[j * 3 + 1].toStringAsFixed(1)}'
             ',${z.toStringAsFixed(1)},${raw.conf[j].toStringAsFixed(3)}');
+      }
+      final ex = raw.extra, ec = raw.extraConf;
+      for (var e = 0; e < extraPointNames.length; e++) {
+        if (ex == null || ec == null) {
+          b.write(',,,,');
+          continue;
+        }
+        final z = _zScale == 0 ? 0.0 : ex[e * 3 + 2] / _zScale;
+        b.write(',${ex[e * 3].toStringAsFixed(1)},${ex[e * 3 + 1].toStringAsFixed(1)}'
+            ',${z.toStringAsFixed(1)},${ec[e].toStringAsFixed(3)}');
       }
     }
     _traceBuf.writeln(b);

@@ -38,6 +38,19 @@ Map<String, double> cueValues(Map<String, (double, double)> peaks) {
     'trunk_max': hi('trunk_lean'),
     'shoulder_max': math.max(hi('l_shoulder'), hi('r_shoulder')),
     'elbow_min': lo('${moving}_elbow'),
+    // UI-PRMD criteria from the positions (preprocess.dart positionPeaks).
+    // Deepest point of the hips relative to the knees (torso lengths; > 0 = past parallel).
+    'hip_below_knee': hi('hip_below_knee'),
+    'side_tilt': hi('side_tilt'),
+    'pelvis_tilt': hi('pelvis_tilt'),
+    'hands_height': lo('hands_height'),
+    'weight_shift': hi('weight_shift'),
+    'trunk_flex': hi('trunk_flex'),
+    // Head and toes (preprocess.dart extraPointFeatures); NaN when not seen.
+    'heel_lift': hi('heel_lift'),
+    'front_foot_sideways': hi('front_foot_sideways'),
+    'head_side': hi('head_side'),
+    'head_fwd': hi('head_fwd'),
   };
 }
 
@@ -50,16 +63,27 @@ const _messages = <String, Map<String, Map<int, (String, String)>>>{
       -1: ('Don\'t squat quite so deep', 'Jangan turun terlalu dalam'),
     },
     'knee_range': {-1: ('Squat deeper: bend your knees more', 'Turun lebih dalam: bengkokkan lutut lagi')},
+    'hip_below_knee': {-1: ('Squat deeper: hips below your knees', 'Turun lebih dalam: pinggul di bawah lutut')},
+    'heel_lift': {1: ('Keep your heels on the floor', 'Pastikan tumit kekal di lantai')},
+    'trunk_flex': {1: ('Keep your chest up: don\'t bend forward so much', 'Tegakkan dada: jangan terlalu membongkok')},
     'hip_min': {1: ('Push your hips back and down', 'Tolak pinggul ke belakang dan ke bawah')},
     'trunk_max': {1: ('Keep your chest up', 'Tegakkan dada anda')},
   },
   'inline_lunge': {
     'knee_min': {1: ('Lower your back knee further', 'Rendahkan lutut belakang lagi')},
     'trunk_max': {1: ('Keep your body upright', 'Pastikan badan anda tegak')},
+    'side_tilt': {1: ('Don\'t lean to the side', 'Jangan condong ke sisi')},
+    'front_foot_sideways': {1: ('Step straight forward, feet in line', 'Langkah lurus ke hadapan, kaki sebaris')},
   },
   'sit_to_stand': {
     'knee_max': {-1: ('Stand up fully', 'Berdiri tegak sepenuhnya')},
     'trunk_max': {1: ('Lean forward less', 'Kurangkan condong ke hadapan')},
+    'pelvis_tilt': {1: ('Keep your hips level', 'Pastikan pinggul anda sama rata')},
+    'hands_height': {
+      -1: ('Cross your arms on your chest; don\'t push off with your hands',
+          'Silangkan tangan di dada; jangan tolak dengan tangan'),
+    },
+    'weight_shift': {1: ('Keep your weight on both legs', 'Agihkan berat badan pada kedua-dua kaki')},
   },
   'shoulder_abduction': {
     'shoulder_max': {
@@ -67,9 +91,15 @@ const _messages = <String, Map<String, Map<int, (String, String)>>>{
       1: ('Don\'t lift your arm so high', 'Jangan angkat lengan terlalu tinggi'),
     },
     'elbow_min': {-1: ('Keep your elbow straight', 'Luruskan siku anda')},
-    'trunk_max': {1: ('Don\'t lean your body sideways', 'Jangan condongkan badan ke sisi')},
+    'trunk_max': {1: ('Keep your body upright', 'Pastikan badan anda tegak')},
+    'side_tilt': {1: ('Don\'t lean your body sideways', 'Jangan condongkan badan ke sisi')},
+    'head_side': {1: ('Keep your head straight', 'Pastikan kepala anda lurus')},
+    'head_fwd': {1: ('Keep your head straight', 'Pastikan kepala anda lurus')},
   },
 };
+
+/// Whether [exercise] has a cue for [feature] in direction [dir] (+1 above, -1 below).
+bool hasCueMessage(String exercise, String feature, int dir) => _messages[exercise]?[feature]?[dir] != null;
 
 const _general = ('Slow down and control the movement', 'Perlahan dan kawal pergerakan anda');
 

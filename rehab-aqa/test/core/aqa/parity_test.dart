@@ -88,6 +88,36 @@ void main() {
         expect(r.peakAngles[e.key]!.$1, closeTo((p[0] as num).toDouble(), tol));
         expect(r.peakAngles[e.key]!.$2, closeTo((p[1] as num).toDouble(), tol));
       }
+
+      // Extra points (head, toes) ride along without changing the model input. Given
+      // copies of joints 0, 10 and 11 they must come out exactly where those joints do
+      // (same gap filling, filter and body frame). Twin: ml/tests/test_rules.py.
+      if (r.rejected) return;
+      final extra = [for (final f in joints) Float64List.fromList([...f.sublist(0, 3), ...f.sublist(30, 36)])];
+      final hidden = [for (var i = 0; i < joints.length; i++) [1.0, 1.0, i < joints.length * 0.6 ? 0.0 : 1.0]];
+      final rx = preprocessRep(
+        joints,
+        spec,
+        conf: conf,
+        tMs: tMs,
+        startMs: (inp['start_ms'] as num?)?.toDouble(),
+        dims: (inp['dims'] as num?)?.toInt(),
+        zscore: inp['zscore'] as bool,
+        extra: extra,
+        extraConf: hidden,
+      );
+      final d = (inp['dims'] as num?)?.toInt() ?? spec.dims;
+      for (var t = 0; t < r.tensor!.length; t++) {
+        for (var k = 0; k < r.tensor![t].length; k++) {
+          expect(rx.tensor![t][k], r.tensor![t][k]);
+        }
+        for (final (e, j) in [(0, 0), (1, 10), (2, 11)]) {
+          for (var k = 0; k < d; k++) {
+            expect(rx.extraFeatures![t][e * d + k], closeTo(r.rawFeatures![t][j * d + k], 1e-9));
+          }
+        }
+      }
+      expect(rx.extraValid, [true, true, false]);
     });
   }
 }

@@ -158,7 +158,7 @@
     "max_rep_ms": 10000,
     "rest_deg": 175.0,
     "shallow_deg": 10.0,
-    "shallow_min_hip_drop": 0.1,
+    "shallow_min_hip_drop": 0.16,
     "shallow_max_sideways": 0.25
    },
    "model": {
@@ -395,23 +395,20 @@
    "deploy": "trees",
    "rules": [
     {
-     "feature": "knee_min",
-     "max": 130.0
+     "feature": "hip_below_knee",
+     "min": 0.0
     },
     {
-     "feature": "knee_range",
-     "min": 55.0
-    },
-    {
-     "feature": "knee_min",
-     "if_shallow": true
+     "feature": "trunk_flex",
+     "max": 65.0
     }
    ],
-   "rules_note": "Too shallow = incorrect, cue 'squat deeper': knee_min above 130 deg; knee range of motion (max - min over the rep, larger leg) below 55 deg; or a shallow rep (never reached bottom_deg). REHAB24-6 correct squats (8 non-hold-out people, app camera) reach knee_min <= 106.5 and range >= 57.9; phone tests 4 Dec 2026: good squats range >= 77, too-shallow ones <= 49; no correct squat was shallow.",
-   "threshold_note": "0.6 not 0.5: with the depth rule in place, the model flags only at high specificity (REHAB24-6 LOSO BlazePose: spec 0.97, sens 0.22 at 0.6; 0.94 / 0.39 at 0.5). Raised after the 4 Dec 2026 phone test."
+   "rules_note": "Depth standard of UI-PRMD (Vakanski et al. 2018, Table 1: 'unable to squat past parallel' is non-optimal): a squat is incorrect, cue 'squat deeper', unless the hips go below the knees (hip_below_knee = max over the rep of mid-knee y minus mid-hip y, torso lengths, normalised frame; > 0 = past parallel). All 90 correct UI-PRMD deep squats pass (0.51-0.94). 'Trunk flexion greater than 30 deg': trunk_flex (from the standing trunk) <= 65 deg, the tightest bound all correct UI-PRMD squats pass (they reach 62.8; the literal 30 deg fails half of them). Not used: knee valgus (a side camera cannot see it; no separation even in UI-PRMD's front view). Replaces the REHAB24-6-based rules of 4 Dec 2026, whose correct squats are moderate (only 6-7% past parallel). Heels are not checked: 'heels on the floor' is in UI-PRMD's description, not its errors, and every landmark measure of heel lift grows with squat depth (phone 5 Dec 2026: ankle above toe 0.13-0.24 on correct deep squats; REHAB24-6 BlazePose heel above toe up to 0.18 on correct and incorrect squats alike).",
+   "threshold_note": "0.6 not 0.5: with the depth rule in place, the model flags only at high specificity (REHAB24-6 LOSO BlazePose: spec 0.97, sens 0.22 at 0.6; 0.94 / 0.39 at 0.5). Raised after the 4 Dec 2026 phone test.",
+   "segmenter_note": "shallow_min_hip_drop 0.16 (was 0.10): a knee dip while turning away (phone 5 Dec 2026, 21:10) dropped the hips 0.14 torso lengths and counted as a rep; real shallow squats in all phone sessions drop >= 0.18, and no annotated REHAB24-6 squat is shallow."
   },
   "inline_lunge": {
-   "threshold": 0.5,
+   "threshold": 0.65,
    "cue_ref": {
     "knee_min": [
      84.86,
@@ -668,7 +665,23 @@
     },
     "training": "pooled"
    },
-   "deploy": "trees"
+   "deploy": "trees",
+   "rules": [
+    {
+     "feature": "trunk_max",
+     "max": 25.0
+    },
+    {
+     "feature": "side_tilt",
+     "max": 15.0
+    },
+    {
+     "feature": "front_foot_sideways",
+     "max": 1.15
+    }
+   ],
+   "rules_note": "UI-PRMD inline lunge (Vakanski et al. 2018, Table 1): 'unable to maintain upright trunk posture' is non-optimal. Trunk lean <= 25 deg (all 51 correct UI-PRMD lunges <= 21.7; REHAB24-6 camera correct 99% pass) and sideways tilt <= 15 deg (correct <= 10.0). 'Lateral deviation in forward step': the front toe moves <= 1.15 torso lengths sideways (correct UI-PRMD <= 0.86, REHAB24-6 camera correct <= 1.13). Not used: rear knee reaching the floor (no separation of correct and incorrect reps).",
+   "threshold_note": "0.65 not 0.5: on UI-PRMD out-of-fold predictions (v7_lopo) with the form rules, lunge accuracy is 78.2% at 0.5 (sens 0.78, spec 0.76) and 83.8% at 0.65 (sens 0.71, spec 0.96). Raised after the 5 Dec 2026 phone test, where 3 of 5 lunges were flagged by the model alone at P = 0.57-0.62 with every form rule passing."
   },
   "sit_to_stand": {
    "threshold": 0.5,
@@ -924,7 +937,22 @@
     },
     "training": "uiprmd"
    },
-   "deploy": "trees"
+   "deploy": "trees",
+   "rules": [
+    {
+     "feature": "trunk_max",
+     "max": 40.0
+    },
+    {
+     "feature": "hands_height",
+     "min": 1.0
+    },
+    {
+     "feature": "weight_shift",
+     "max": 0.55
+    }
+   ],
+   "rules_note": "UI-PRMD sit to stand (Vakanski et al. 2018, Table 1). Upright trunk: lean <= 40 deg (all 84 correct UI-PRMD reps <= 38.9). 'Uses arms': both wrists >= 1 torso length above the pelvis, arms crossed on the chest as in UI-PRMD (correct >= 1.07). 'Shifts weight to one leg': mid-hip within 0.55 torso lengths of mid-ankle sideways (correct <= 0.52; REHAB24-6 side-camera correct squats and lunges <= 0.36). Not used: 'pelvis rises 5 deg or more' (Kinect correct <= 12.2, but from the app's side camera the hip line lies along the noisy depth axis: correct REHAB24-6 squats reach 17 deg at the 95th percentile), knee valgus (no separation)."
   },
   "shoulder_abduction": {
    "threshold": 0.5,
@@ -1182,7 +1210,34 @@
     },
     "training": "rehab_only"
    },
-   "deploy": "trees"
+   "deploy": "trees",
+   "rules": [
+    {
+     "feature": "shoulder_max",
+     "min": 150.0
+    },
+    {
+     "feature": "elbow_min",
+     "min": 135.0
+    },
+    {
+     "feature": "trunk_max",
+     "max": 20.0
+    },
+    {
+     "feature": "side_tilt",
+     "max": 10.0
+    },
+    {
+     "feature": "head_side",
+     "max": 27.0
+    },
+    {
+     "feature": "head_fwd",
+     "max": 21.0
+    }
+   ],
+   "rules_note": "UI-PRMD standing shoulder abduction (Table 1). 'Less than 160 deg of abduction': >= 150 deg by the app's elbow-shoulder-hip angle (all 63 correct UI-PRMD reps >= 150.9, a third below 160). Elbow straight: >= 135 deg (correct >= 138.8). Upright trunk: lean <= 20 deg and sideways tilt <= 10 deg (correct UI-PRMD <= 7.4 / 3.9; set at what REHAB24-6's camera correct reps allow, >= 91% pass). Not used: arm out of the plane of motion (no separation). 'Head in neutral position' is checked with the nose: tilt <= 27 deg sideways and <= 21 deg forward about the shoulders (correct UI-PRMD <= 26.7 / 20.1). REHAB24-6's correct abductions are lower (median 139 deg), so most fail the 150 deg bound."
   }
  },
  "max_pose_jump": 0.2

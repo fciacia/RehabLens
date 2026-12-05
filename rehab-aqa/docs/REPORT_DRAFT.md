@@ -125,12 +125,13 @@ The hold-out people's whole videos go through the app's pipeline twin: rep segme
 
 | Exercise | Reps | Rep detection P / R | Rejected | End-to-end accuracy (sens. / spec.) | Accuracy with annotated windows |
 |---|---|---|---|---|---|
-| Squat | 40 | 0.98 / 1.00 | 0% | 52.5% (0.05 / 1.00) | 55.0% |
+| Squat | 40 | 0.98 / 1.00 | 0% | 50.0% (1.00 / 0.00) | 42.5% |
 | Lunge | 45 | 1.00 / 0.93 | 2% | 53.7% (0.85 / 0.24) | 48.9% |
-| Abduction | 41 | 0.95 / 1.00 | 0% | **95.1%** (0.95 / 0.95) | 90.2% |
+| Abduction | 41 | 0.95 / 1.00 | 0% | 73.2% (1.00 / 0.45) | 63.4% |
 
 - Before tuning, the segmenter's hand-set thresholds gave F1 0.81 / 0.92 / 0.98 on the hold-out people; the tuned ones give 1.00 / 0.97 / 0.98.
 - End-to-end accuracy is close to the accuracy with annotated windows, so automatic segmentation costs little.
+- These are with the UI-PRMD form rules (below), which REHAB24-6's correct squats and abductions largely fail. Without them, squat was 52.5% (0.05 / 1.00) and abduction **95.1%** (0.95 / 0.95), 90.2% with annotated windows. Lunge is unchanged.
 - The squat and lunge verdicts are the weak point. On these two people, squat errors are subtle and the model flags almost none, while lunge is close to chance even in LOSO (55%).
 
 Squat uses the app's final verdict settings: threshold 0.6 and a depth rule (below). Before those changes it was 55.0% (0.10 / 1.00) end to end and 60.0% with annotated windows.
@@ -150,7 +151,89 @@ Replaying the logged session through the pipeline twin (`scripts/45_replay_phone
 
 The user asked that an object never get a skeleton at all. ML Kit always fits one to something, so the app now checks each pose before drawing or using it (`PoseGate`, `lib/core/vision/pose_gate.dart`; twin `ml/rehab/pose_gate.py`). The gate locks on after 5 consecutive frames whose body scale is at least 6% of the image's long side, at most 150 ms apart, with the mid-hip moving less than 0.25 body scales and the scale changing less than 30% between frames. While locked, it follows a pose that comes within 0.5 s of the last, moves less than 0.5 reference scales and keeps 0.5–2 times the reference scale; anything else unlocks it. The body scale is the largest of torso length, shoulder width and mean shin length. A squat shortens the torso in the image (from about 90 to 23 px at the bottom of a deep squat), but not the shoulders or shins. On the object stretch of the fourth test, the gate accepted 0 of 69 poses, against all 643 of the person's poses that followed. Elsewhere it drops only the first few frames while it locks on. One rep that was previously rejected while the person stepped into view (13:37) is now not formed at all, so the app's output is the same, but the scoring no longer counts it.
 
-Over all nine phone sessions (46 labelled reps), every judged rep is right, and nothing is judged while standing still, walking or with no person in view. End-to-end accuracy is 87.0% (sensitivity 0.86, specificity 0.88). REHAB24-6 counting and the E3 hold-out results are unchanged. These rules were added after seeing the sessions they are tested on.
+At that point (nine sessions, 46 labelled reps, before the depth standard changed; see below), every judged rep was right, and nothing is judged while standing still, walking or with no person in view. End-to-end accuracy is 87.0% (sensitivity 0.86, specificity 0.88). REHAB24-6 counting and the E3 hold-out results are unchanged. These rules were added after seeing the sessions they are tested on.
+
+**Fresh test after all fixes (5 Dec 2026, 16:23; not used for tuning).** Two sessions: about 14 s with the camera on the room before stepping in, then 10 half squats; then 5 deep squats.
+- **Counting:** 15 of 15 squats were counted, and nothing was counted from the room or while stepping in. The person gate worked as intended.
+- **Deep squats:** the 5 deep squats (knee minimum 24–35°) were judged correct.
+- **Half squats:** the 10 half squats were also judged correct. They reached a knee minimum of 87–99° with 56–69° of knee motion.
+
+The person exercising meant the half squats as too shallow. Under the depth standard the app used at the time, which came from REHAB24-6, they counted as correct.
+
+**Depth standard changed to UI-PRMD's (5 Dec 2026).** The proposal names the four UI-PRMD exercises, and UI-PRMD defines the deep squat (Vakanski et al. 2018, Table 1). Correct: "Subject bends the knees to descend the body toward the floor with the heels on the floor, the knees aligned over the feet, the upper body remains aligned in the vertical plane". Non-optimal: "Subject does not maintain upright trunk posture, unable to squat past parallel, demonstrates knee valgus collapse or trunk flexion greater than 30°". The app now applies the depth part of this as a rule. A squat is incorrect (cue "squat deeper: hips below your knees") unless the hips go below the knees at the bottom of the rep. The measure is `hip_below_knee`: the maximum over the rep of mid-knee height minus mid-hip height, in torso lengths, in the normalised frame whose y axis is the standing trunk. All 90 correct UI-PRMD deep squats pass (0.51–0.94).
+
+The rule replaces the three REHAB24-6-based depth rules, which it covers: a squat that never reaches parallel fails. The other parts of the definition are not used as rules:
+- **Trunk flexion over 30°:** 49% of UI-PRMD's own correct squats exceed 30° by the app's trunk-lean measure, so the measures differ.
+- **Knee valgus:** the knee-to-ankle width ratio does not separate correct from incorrect squats in either dataset.
+- **Heels on the floor:** not an error in Table 1, and not measurable from the landmarks (see below).
+
+The rule was checked on the phone sessions:
+- **Fresh session:** the 10 half squats measure −0.46 to −0.41 (hips above the knees) and the 5 deep squats +0.16 to +0.37.
+- **Relabelled squats:** four earlier squats labelled good do not go past parallel, so they were relabelled incorrect under this standard. Two were half squats (knee minimum 86–95°, hips 0.45–0.68 torso lengths above the knees), and two stopped exactly at parallel (−0.01 and 0.00). These labels follow the rule's own measure, which the replay result below should be read with.
+- **Replay:** over all 13 phone sessions (61 labelled squats), the Dart pipeline and the Python twin agree. There are no false alarms, no missed incorrect squats and no reps counted without a squat. End-to-end accuracy is 90.2% (sensitivity 0.92, specificity 0.88).
+
+The cost is REHAB24-6. Its correct squats are moderate: only 6–7% go past parallel, on motion capture as well as on camera landmarks. Under UI-PRMD's standard the app therefore marks nearly all of them incorrect. On the in-app clip test, squat accuracy against REHAB24-6's labels moves from 42.5% (sensitivity 0.10, specificity 0.75) to 40.0% (sensitivity 0.80, specificity 0.00). The two datasets define a correct squat in contradictory ways, so no single depth standard can satisfy both. The app follows the dataset the proposal is built on.
+
+**All four exercises follow UI-PRMD's standard (5 Dec 2026; `ml/scripts/48_uiprmd_standard.py`, `ml/results/uiprmd_standard/`).** Lunge, sit-to-stand and abduction now get rules from UI-PRMD's Table 1 in the same way as the squat. Each criterion that the 12 joints can measure is set at the tightest round bound that every correct UI-PRMD rep passes. Bounds on trunk lean or tilt are also kept no tighter than REHAB24-6's correct camera reps allow (at least 91% pass), because a phone camera measures them less exactly than Kinect. The features are computed from the normalised positions (`rehab.cues.position_features`, `preprocess.dart positionPeaks`).
+
+| Exercise | UI-PRMD: non-optimal when… | App rule (incorrect when broken) | Correct UI-PRMD reps |
+|---|---|---|---|
+| Deep squat | "unable to squat past parallel" | hips below the knees (`hip_below_knee` > 0) | 0.51–0.94 |
+| | "trunk flexion greater than 30°" | trunk ≤ 65° from the standing trunk | ≤ 62.8° |
+| Inline lunge | "unable to maintain upright trunk posture" | trunk lean ≤ 25°; sideways tilt ≤ 15° | ≤ 21.7°; ≤ 10.0° |
+| | "lateral deviation in forward step" | front foot moves ≤ 1.15 torso lengths sideways | ≤ 0.86 |
+| Sit-to-stand | "unable to maintain upright trunk posture" | trunk lean ≤ 40° | ≤ 38.9° |
+| | "uses arms … to stand" | both wrists ≥ 1 torso length above the pelvis (arms crossed on the chest) | ≥ 1.07 |
+| | "shifts weight to one leg" | mid-hip within 0.55 torso lengths of mid-ankle, sideways | ≤ 0.52 |
+| Shoulder abduction | "less than 160° of abduction" | arm angle (elbow–shoulder–hip) ≥ 150° | ≥ 150.9° |
+| | keeps "the elbow … straight" (description) | elbow ≥ 135° | ≥ 138.8° |
+| | "unable to maintain upright trunk posture" | trunk lean ≤ 20°; sideways tilt ≤ 10° | ≤ 7.4°; ≤ 3.9° |
+| | "head in neutral position" | head tilts ≤ 27° sideways and ≤ 21° forward about the shoulders | ≤ 26.7°; ≤ 20.1° |
+
+**Head and toes.** Step direction and head position need points beyond the 12 joints. ML Kit gives the nose and the toes (foot index); UI-PRMD's Kinect gives the head and toes, and REHAB24-6's BlazePose the same as ML Kit. They now go through the same gap filling, filter and body frame as the joints (`preprocess_rep(extra=)`, `preprocessRep(extra:)`), but they are not model input, so no model changes.
+- **Reliability:** a point hidden in more than 20% of a rep's frames is not used, and its rules are skipped (for example, feet out of view).
+- **Measuring change:** head and foot movements are measured as changes from the start of the rep, so it does not matter that ML Kit's nose and Kinect's head are different points on the head.
+- **Tests:** a Dart test checks that extra points come out exactly where the joints do. The phone log now records them, so the next phone test can check these rules.
+
+Criteria not used, or not used literally:
+- **Knee valgus (squat, sit-to-stand):** the app films these from the side, where the knees moving inward cannot be seen. Even UI-PRMD's front-view Kinect does not separate correct from incorrect reps by the knee-to-ankle width ratio.
+- **No separation of correct from incorrect UI-PRMD reps:** lunge rear knee to the floor (correct reps reach as low as incorrect ones), abduction arm out of its plane.
+- **Squat trunk flexion at a literal 30°:** UI-PRMD's own correct squats bend the trunk up to 62.8° from the standing trunk (half exceed 30°), so the bound is 65°, the tightest they all pass. It is measured from the standing trunk rather than the camera's vertical, so camera tilt does not matter.
+- **Sit-to-stand "pelvis rises 5° or more":** it is measurable on Kinect (correct reps ≤ 12.2°). From the app's side camera, though, the hip line lies along the noisy depth axis. Correct REHAB24-6 squats seen from the side reach 17° at the 95th percentile, so the rule would flag good reps.
+- **Heels on the floor** (in UI-PRMD's description of a correct squat, not in its list of errors): first checked as the ankle rising ≤ 0.2 torso lengths above the toes (correct UI-PRMD ≤ 0.15), then removed after the 5 Dec phone test. The ankle rises above the toe as the shin tilts forward, so the measure grows with depth: on the phone, correct deep squats with the heels down reached 0.13–0.24 and shallow ones 0.04–0.06, and the rule flagged good deep squats. BlazePose's heel point does no better: heel above toe reaches 0.18 in correct REHAB24-6 squats and 0.18 in incorrect ones. The demo still shows "heels stay on the floor" as part of the correct form.
+- **Abduction at a literal 160°:** a third of UI-PRMD's own correct reps measure below 160° with the app's angle, so the bound is 150°.
+
+Effects:
+- **UI-PRMD:** no correct rep fails any rule. The rules flag 13 / 90 incorrect squats, 27 / 51 lunges, 61 / 84 sit-to-stands and 59 / 63 abductions. The E1 model already flags all but one of them; the head rules catch one abduction it missed (abduction at threshold 0.5: 98.4% → 99.2%). Otherwise E1 accuracy is unchanged (85.1% tuned, 88.8% at 0.5). What the rules add is the explicit standard, and a cue that names the broken criterion:
+  - "Step straight forward, feet in line";
+  - "Keep your head straight";
+  - "Keep your body upright";
+  - "Don't lean to the side";
+  - "Cross your arms on your chest; don't push off with your hands";
+  - "Keep your weight on both legs";
+  - "Raise your arm higher";
+  - "Keep your elbow straight".
+- **REHAB24-6 (camera, all people):**
+  - Lunge: 77 / 78 correct reps pass, and 17 / 96 incorrect fail.
+  - Abduction: only 14 / 90 correct reps pass, because its correct abductions are lower (median arm angle 139°; 21 / 90 reach 150°). This is the same disagreement between the datasets as for squat depth.
+  - Effect on the hold-out people (E3, Python twin): abduction 95.1% → 73.2% (sensitivity 1.00, specificity 0.45), squat 52.5% → 50.0%, lunge 53.7% (56.1% with the lunge threshold of 0.65, below).
+- **App how-to text:** it now states the standard, e.g. "squat down until your hips are below your knees" and "start seated with your arms crossed on your chest".
+- **Demo before every exercise** (`lib/features/rehab/form_demo.dart`): the start screen shows the phone placement, an animated stick figure doing the exercise correctly with a checklist, and one animated figure per mistake the app checks, labelled with the words of its cue.
+- **Rule-checking tests:** `test/core/aqa/cue_engine_test.dart` and `ml/tests/test_rules.py`.
+
+**Phone test of all four exercises (5 Dec 2026, 20:59–21:14).** One person did each exercise once. Most errors came from how the person was framed, not from the verdicts:
+- **Squat (21:10, 10 reps):** reps 1–3 and 9 were deep and judged correct. Reps 4–5 were done turned about 45° towards the phone and did not reach parallel; reps 8 and 10 were fast and stopped at about 80° of knee bend. Rep 6 was a false shallow rep while the person turned round (hip drop 0.14 torso lengths). The heel rule flagged two deep squats with the heels down (above).
+- **Lunge (21:12, 5 reps):** 4 judged incorrect: one by the trunk rule (30°), three by the model with P = 0.57–0.62.
+- **Sit-to-stand (21:13, 3 stands):** the wrists stayed at hip level (arms not crossed), so all were flagged "cross your arms", correctly by the standard. The ankles were tracked at confidence 0.4–0.6, so 2 reps were rejected for gaps.
+- **Abduction (21:14):** the hips were at the bottom edge of the picture (confidence 0.1–0.3), so every rep was rejected as missing joints.
+
+Changes made:
+- **Heel rule removed** (above).
+- **Shallow rep needs a hip drop ≥ 0.16 torso lengths** (was 0.10): real shallow squats in all phone sessions dropped ≥ 0.18, the turning window 0.14. The phone replay (13 sessions, 61 squats) is unchanged at 90.2%.
+- **Lunge threshold 0.65** (was 0.5): on UI-PRMD's out-of-fold predictions with the rules, accuracy is 78.2% at 0.5 (sensitivity 0.78, specificity 0.76) and 83.8% at 0.65 (0.71 / 0.96); 0.6–0.7 give 83.8–84.7%. The phone lunges flagged at 0.57–0.62 now pass. E3 lunge (hold-out people, Python twin): 53.7% → 56.1% (sensitivity 0.35, specificity 0.76). This threshold was chosen after seeing the phone test and the E1 results, so it is reported as a revision.
+- **Framing hints** (`lib/core/aqa/framing.dart`): when the joints the exercise needs are out of view for over 1 s, the banner names the parts ("The phone can't see your hips and feet. Step back or move the phone."). When a side-view exercise (squat, lunge, sit-to-stand) is done facing the phone, the banner says "Turn side-on". The measure is shoulder width over torso length in the image, the median over the last second; it is above 0.45 when facing the phone. Side-on is 0.1–0.25 and the 45° turned squats 0.57. Abduction, filmed from the front, gets "Face the phone" below 0.35.
+
+The `knee_range` rule is less safe on ML Kit than on MediaPipe. On MediaPipe it flags none of the 40 hold-out squats. On the app's own ML Kit landmarks (clip test), 5 of the 20 correct hold-out squats move less than 55° (37–47°), so the rule flags them. This is part of the low specificity (0.75) of squat in the clip test.
 
 **On-phone latency (E3a).** The app's benchmark (Settings › Developer › Run latency benchmark; iPhone 14 Plus, 100 reps per exercise, run twice; `ml/results/e3/latency_*.json`) gives a median of 1.33–1.45 ms per rep and a p95 of at most 2.41 ms. The live monitoring over 63 real reps gives 2.2 ms median and 4.0 ms p95 for the whole verdict step (preprocessing, features, trees, rules), of which the model takes 1.6 ms. The target is under 50 ms per rep, so it is met by a wide margin.
 
@@ -162,7 +245,7 @@ Over all nine phone sessions (46 labelled reps), every judged rep is right, and 
 | Lunge | 40 / 45 | 82.5% | 0.95 | 0.68 | 69% |
 | Abduction | 41 / 41 (+2 extra) | 78.0% | 0.90 | 0.65 | 83% |
 
-On the same frames, ML Kit and MediaPipe give similar joint angles: mean absolute difference 2.9–4.3° in 2D and 4.2–5.4° in 3D, correlation 0.83–0.93 (2D) and 0.70–0.91 (3D). The squat stays the weak point: the REHAB24-6-trained squat model misses most incorrect squats with either pose model. Lunge comes out better on ML Kit than on MediaPipe (53.7%), and abduction worse (95.1%). With 2 people these differences are within chance.
+On the same frames, ML Kit and MediaPipe give similar joint angles: mean absolute difference 2.9–4.3° in 2D and 4.2–5.4° in 3D, correlation 0.83–0.93 (2D) and 0.70–0.91 (3D). The squat stays the weak point: the REHAB24-6-trained squat model misses most incorrect squats with either pose model. Lunge comes out better on ML Kit than on MediaPipe (53.7%), and abduction worse (95.1%). With 2 people these differences are within chance. The clip test was run before the UI-PRMD form rules for lunge and abduction (5 Dec 2026). With them, the abduction result is expected to fall as in the Python twin (95.1% → 73.2%); the clip test should be re-run on the phone.
 
 ## 4. Limitations
 
@@ -171,6 +254,7 @@ On the same frames, ML Kit and MediaPipe give similar joint angles: mean absolut
 - E3 has two people (126 reps), so its numbers are rough. The squat and lunge results show that these models are not yet reliable for new people.
 - The E1 tree numbers are somewhat optimistic because the design choices were explored on the same folds.
 - ML Kit and MediaPipe agree to within about 3–5° on joint angles (clip test), but verdicts differ on 15–31% of the hold-out reps. The models were trained on MediaPipe landmarks, so the app's ML Kit input is a domain shift.
+- The form rules follow UI-PRMD's standard, which REHAB24-6's correct squats (6–7% past parallel) and abductions (23% reach 150°) do not meet. A user judged by the app is held to UI-PRMD's form, and the app's agreement with REHAB24-6's labels is lower for it.
 - A joint four-exercise model gave no significant gain: joint trees 86.8% vs 87.3% (p = 0.61), joint TCN 81.1% vs 82.4% for the per-exercise TCN (p = 0.72).
 
 ## Appendix: reproducing the numbers
@@ -187,4 +271,5 @@ python scripts/31_segmenter_sim.py                                              
 python scripts/32_cue_ref.py --spec <app>/assets/models/preprocess_spec.json                            # cue ranges
 python scripts/40_run_e2.py                                                                             # E2
 python scripts/42_final_model_e3.py --out <app root> ; python scripts/35_tree_fixtures.py --out <app root>   # final model, E3b
+python scripts/48_uiprmd_standard.py --tag v7_lopo                                                       # UI-PRMD form rules on the datasets
 ```

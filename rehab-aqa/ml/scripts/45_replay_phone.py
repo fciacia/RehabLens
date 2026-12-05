@@ -25,6 +25,7 @@ import numpy as np
 from rehab.canonical import canonical_side
 from rehab.config import APP_ROOT, RESULTS_DIR
 from rehab.cues import cue_values
+from rehab.extra_joints import EXTRA
 from rehab.pose_gate import GATE_JOINTS, PoseGate
 from rehab.preprocess import preprocess_rep
 from rehab.rep_features import rep_features
@@ -66,12 +67,18 @@ def load_log(path: Path, joints: list[str], z_scale: float):
                 continue
             xyz[i, j] = [float(r[f"{n}_x"]), float(r[f"{n}_y"]), float(r[f"{n}_z"]) * z_scale]
             conf[i, j] = float(r[f"{n}_c"])
-    return t, xyz, conf, t0
+    # Head and toes, in logs written since 5 Dec 2026 (aqa_log.dart); None before.
+    extra = extra_conf = None
+    if rows and all(r.get("head_x") not in (None, "") for r in rows):
+        extra = np.array([[[float(r[f"{n}_x"]), float(r[f"{n}_y"]), float(r[f"{n}_z"]) * z_scale]
+                           for n in EXTRA] for r in rows])
+        extra_conf = np.array([[float(r[f"{n}_c"]) for n in EXTRA] for r in rows])
+    return t, xyz, conf, t0, extra, extra_conf
 
 
 def replay(path: Path, ex: str, spec: dict, doc: dict) -> list[dict]:
     e = spec["exercises"][ex]
-    t, xyz, conf, t0 = load_log(path, spec["joints"], spec["z_scale"])
+    t, xyz, conf, t0, extra, extra_conf = load_log(path, spec["joints"], spec["z_scale"])
     seg = RepSegmenter(e["segmenter"])
     out = []
     for i in range(len(t)):
@@ -89,13 +96,16 @@ def replay(path: Path, ex: str, spec: dict, doc: dict) -> list[dict]:
             seg.discard_last()
             continue
         pre = preprocess_rep(xyz[a:b], spec, conf=conf[a:b], t_ms=t[a:b], start_ms=float(w.start_ms),
-                             zscore=False, quality=e.get("quality"))
+                             zscore=False, quality=e.get("quality"),
+                             extra=None if extra is None else extra[a:b],
+                             extra_conf=None if extra_conf is None else extra_conf[a:b])
         row = {"start_s": (w.start_ms - t0) / 1000, "end_s": (w.end_ms - t0) / 1000, "shallow": w.shallow,
                "rejected": pre.reject_reason is not None, "reject_reason": pre.reject_reason or ""}
         if pre.reject_reason is None:
             xr = canonical_side(pre.raw_features[None].astype(np.float32), ex, 3)[..., :45]
             p = predict_json(doc, rep_features(xr, doc["features"])[0])
-            vals = cue_values(pre.raw_features[:, 36:45])
+            vals = cue_values(pre.raw_features[:, 36:45], pre.raw_features[:, :36], pre.extra_features,
+                              pre.extra_valid or (True, True, True))
             failed = rule_failures(vals, e.get("rules", []), shallow=w.shallow)
             row.update(p=round(p, 3), knee_min=round(vals["knee_min"], 1), rules_failed=",".join(failed),
                        incorrect=bool(p >= e["threshold"] or failed))

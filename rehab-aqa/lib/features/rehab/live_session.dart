@@ -12,6 +12,7 @@ import 'package:ryo/core/aqa/aqa_classifier.dart';
 import 'package:ryo/core/aqa/aqa_log.dart';
 import 'package:ryo/core/aqa/aqa_session.dart';
 import 'package:ryo/core/aqa/cue_engine.dart';
+import 'package:ryo/core/aqa/framing.dart';
 import 'package:ryo/core/aqa/pose_frame.dart';
 import 'package:ryo/core/aqa/preprocess.dart';
 import 'package:ryo/core/aqa/preprocess_spec.dart';
@@ -31,6 +32,8 @@ class LiveUiState {
     this.lastCue,
     this.liveAngle,
     this.bodyHidden = false,
+    this.hiddenParts = const [],
+    this.wrongFacing = false,
   });
 
   final bool ready;
@@ -43,6 +46,12 @@ class LiveUiState {
   final Cue? lastCue;
   final double? liveAngle;
   final bool bodyHidden;
+
+  /// Body parts out of view while [bodyHidden] (framing.dart bodyParts keys).
+  final List<String> hiddenParts;
+
+  /// The person faces the wrong way for the camera placement (framing.dart).
+  final bool wrongFacing;
 
   static const _keep = Object();
 
@@ -57,6 +66,8 @@ class LiveUiState {
     Object? lastCue = _keep,
     Object? liveAngle = _keep,
     bool? bodyHidden,
+    List<String>? hiddenParts,
+    bool? wrongFacing,
   }) =>
       LiveUiState(
         ready: ready ?? this.ready,
@@ -69,6 +80,8 @@ class LiveUiState {
         lastCue: identical(lastCue, _keep) ? this.lastCue : lastCue as Cue?,
         liveAngle: identical(liveAngle, _keep) ? this.liveAngle : liveAngle as double?,
         bodyHidden: bodyHidden ?? this.bodyHidden,
+        hiddenParts: hiddenParts ?? this.hiddenParts,
+        wrongFacing: wrongFacing ?? this.wrongFacing,
       );
 }
 
@@ -106,6 +119,7 @@ class LiveSessionController extends StateNotifier<LiveUiState> {
   FlutterTts? _tts;
   int _lastUiMs = 0, _lastFlushMs = 0;
   int? _hiddenSinceMs;
+  final _facing = <(int, double)>[];
   bool _ended = false;
 
   Future<void> _init(LocalStore store) async {
@@ -129,12 +143,19 @@ class LiveSessionController extends StateNotifier<LiveUiState> {
     final t = f.timestamp.millisecondsSinceEpoch;
     final raw = RawPoseFrame.fromMlKit(f.landmarks, t, spec.mlkitIndex, zScale: spec.zScale);
     // Are the joints this exercise needs in view? (No pose at all counts as hidden.)
-    final visible = !missingMask([raw.conf.toList()], 1, spec.confThreshold,
-            quality: spec.exercises[exercise]?.quality)
-        .first;
+    final parts = missingParts(raw.conf.toList(), spec.exercises[exercise]?.quality, spec.confThreshold);
+    final visible = parts.isEmpty;
     _hiddenSinceMs = visible ? null : (_hiddenSinceMs ?? t);
     final hidden = _hiddenSinceMs != null && t - _hiddenSinceMs! > 1000;
-    if (hidden != state.bodyHidden) state = state.copyWith(bodyHidden: hidden);
+    if (hidden != state.bodyHidden || (hidden && !listEquals(parts, state.hiddenParts))) {
+      state = state.copyWith(bodyHidden: hidden, hiddenParts: hidden ? parts : const []);
+    }
+    // Facing the way the camera placement asks? Median over the last second.
+    final ratio = facingRatio(raw, spec.confThreshold);
+    if (ratio != null) _facing.add((t, ratio));
+    _facing.removeWhere((e) => t - e.$1 > 1000);
+    final wrong = wrongFacing(exercise, [for (final e in _facing) e.$2]);
+    if (wrong != state.wrongFacing) state = state.copyWith(wrongFacing: wrong);
 
     final r = session.addFrame(raw);
     _log?.frame(t, session.liveSignal, session.segmenter.state.name, raw);

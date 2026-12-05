@@ -152,6 +152,8 @@ class AqaSession {
       tMs: win.tMs,
       startMs: win.startMs,
       quality: spec.exercises[exercise]?.quality,
+      extra: win.extra,
+      extraConf: win.extraConf,
     );
     sw.stop();
     final v = pre.rejected ? null : classifier.classify(exercise, pre);

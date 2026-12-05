@@ -14,9 +14,15 @@ class PoseWindow {
     required this.conf,
     required this.tMs,
     required this.startMs,
+    this.extra,
+    this.extraConf,
   });
 
   final List<Float64List> joints;
+
+  /// Extra points per frame (RawPoseFrame.extra), or null when any frame lacks them.
+  final List<Float64List>? extra;
+  final List<List<double>>? extraConf;
   final List<List<double>> conf;
   final List<double> tMs;
 
@@ -55,7 +61,10 @@ class PoseBuffer {
     if (last < first) return null;
     first = (first - padFrames).clamp(0, first);
     final sel = all.sublist(first, last + 1);
+    final hasExtra = sel.every((f) => f.extra != null && f.extraConf != null);
     return PoseWindow(
+      extra: hasExtra ? [for (final f in sel) f.extra!] : null,
+      extraConf: hasExtra ? [for (final f in sel) f.extraConf!.toList()] : null,
       joints: [for (final f in sel) f.xyz],
       conf: [for (final f in sel) f.conf.toList()],
       tMs: [for (final f in sel) f.tMs.toDouble()],

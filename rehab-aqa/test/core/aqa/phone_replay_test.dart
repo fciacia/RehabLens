@@ -62,7 +62,20 @@ List<RawPoseFrame> _loadLog(File f, PreprocessSpec spec) {
       xyz[j * 3 + 2] = double.parse(c[col('${n}_z')]) * spec.zScale; // logged z is divided by z_scale
       conf[j] = double.parse(c[col('${n}_c')]);
     }
-    out.add(RawPoseFrame(tMs: int.parse(c[col('t_ms')]), xyz: xyz, conf: conf));
+    // Head and toes, in logs written since 5 Dec 2026 (aqa_log.dart).
+    Float64List? extra, extraConf;
+    if (col('head_x') >= 0 && c.length > col('r_toe_c') && c[col('head_x')].isNotEmpty) {
+      extra = Float64List(extraPointNames.length * 3);
+      extraConf = Float64List(extraPointNames.length);
+      for (var e = 0; e < extraPointNames.length; e++) {
+        final n = extraPointNames[e];
+        extra[e * 3] = double.parse(c[col('${n}_x')]);
+        extra[e * 3 + 1] = double.parse(c[col('${n}_y')]);
+        extra[e * 3 + 2] = double.parse(c[col('${n}_z')]) * spec.zScale;
+        extraConf[e] = double.parse(c[col('${n}_c')]);
+      }
+    }
+    out.add(RawPoseFrame(tMs: int.parse(c[col('t_ms')]), xyz: xyz, conf: conf, extra: extra, extraConf: extraConf));
   }
   return out;
 }

@@ -39,6 +39,8 @@ class PreprocessResult {
     required this.missingFrac,
     this.rawFeatures,
     this.peakAngles = const {},
+    this.extraFeatures,
+    this.extraValid,
   });
 
   /// [outFrames][channels], z-scored. Null when rejected.
@@ -51,6 +53,11 @@ class PreprocessResult {
 
   /// Angle name -> (min, max) over the 100-frame repetition, degrees.
   final Map<String, (double, double)> peakAngles;
+
+  /// Extra points (head, left toe, right toe) in the rep's body frame,
+  /// [outFrames][3 * dims], and whether each was visible enough; null without them.
+  final List<Float64List>? extraFeatures;
+  final List<bool>? extraValid;
 
   bool get rejected => rejectReason != null;
 
@@ -416,9 +423,27 @@ PreprocessResult preprocessRep(
   int? dims,
   bool zscore = true,
   List<List<List<int>>>? quality,
+  List<Float64List>? extra,
+  List<List<double>>? extraConf,
 }) {
   final d = dims ?? spec.dims;
-  final nJ = spec.nJoints;
+  final nShared = spec.nJoints;
+  // Extra points ride along as joints nShared.. through gap filling, filter and body
+  // frame, with confidence 1 for the missing-frame mask; they are not model input.
+  // Twin: rehab.preprocess.preprocess_rep(extra=).
+  var nE = 0;
+  List<bool>? extraValid;
+  if (extra != null && extra.length == joints.length && extra.isNotEmpty) {
+    nE = extra.first.length ~/ 3;
+    final ec = extraConf ?? [for (final _ in extra) List.filled(nE, 1.0)];
+    extraValid = [
+      for (var k = 0; k < nE; k++)
+        ec.where((r) => r[k] < spec.confThreshold).length / ec.length <= spec.maxMissingFrac,
+    ];
+    joints = [for (var i = 0; i < joints.length; i++) Float64List.fromList([...joints[i].take(nShared * 3), ...extra[i]])];
+    if (conf != null) conf = [for (final r in conf) [...r, ...List.filled(nE, 1.0)]];
+  }
+  final nJ = nShared + nE;
   if (tMs != null) (joints, conf, tMs) = expandTimeGaps(joints, conf, tMs, spec.targetHz);
   final n = joints.length;
   // Keep only the first d coordinates of each joint.
@@ -461,11 +486,15 @@ PreprocessResult preprocessRep(
   }
 
   final lean = trunkLeanDeg(frames, d);
-  final jn = normalise(frames, d, spec.rotationRefFrames);
-  if (jn == null) {
+  final jnAll = normalise(frames, d, spec.rotationRefFrames);
+  if (jnAll == null) {
     return PreprocessResult(
         tensor: null, rejectReason: rejectDegenerate, missingFrac: frac);
   }
+  final jn = nE == 0 ? jnAll : [for (final f in jnAll) Float64List.sublistView(f, 0, nShared * d)];
+  final ex100 = nE == 0
+      ? null
+      : resampleFrames([for (final f in jnAll) Float64List.sublistView(f, nShared * d)], spec.outFrames);
   final ang = threePointAnglesDeg(jn, d);
 
   final feats = [
@@ -485,6 +514,13 @@ PreprocessResult preprocessRep(
     }
     peaks[spec.angleNames[k]] = (lo, hi);
   }
+  // UI-PRMD criteria measured on the normalised positions (rules in the spec).
+  peaks.addAll(positionPeaks(raw, spec.joints, dims: d));
+  if (ex100 != null) {
+    for (final e in extraPointFeatures(raw, ex100, spec.joints, dims: d, valid: extraValid!).entries) {
+      peaks[e.key] = (e.value, e.value);
+    }
+  }
 
   var out = raw;
   final mean = spec.zMean, std = spec.zStd;
@@ -501,5 +537,123 @@ PreprocessResult preprocessRep(
     missingFrac: frac,
     rawFeatures: raw,
     peakAngles: peaks,
+    extraFeatures: ex100,
+    extraValid: extraValid,
   );
+}
+
+/// UI-PRMD (Vakanski et al. 2018, Table 1) criteria from the normalised positions
+/// (first [dims] * joints columns of each [raw] row; pelvis origin, torso = 1, x = hip
+/// line, y = standing trunk, z = facing; z = 0 in 2D), as (min, max) over the rep. Empty if a
+/// shared joint is missing from [joints]. Twin: ml/rehab/cues.py position_features.
+/// * hip_below_knee: mid-knee y - mid-hip y (> 0 = hips below the knees).
+/// * side_tilt: |sideways lean| of the trunk in the x-y plane, degrees.
+/// * pelvis_tilt: |hip-line elevation - its mean over the first 5 frames|, degrees.
+/// * hands_height: the lower wrist's y (torso lengths above the pelvis).
+/// * weight_shift: |mid-hip x - mid-ankle x|, torso lengths.
+/// * trunk_flex: angle of the trunk from the standing trunk (+y), degrees.
+Map<String, (double, double)> positionPeaks(List<Float64List> raw, List<String> joints, {int dims = 3}) {
+  const names = ['l_shoulder', 'r_shoulder', 'l_wrist', 'r_wrist', 'l_hip', 'r_hip', 'l_knee', 'r_knee', 'l_ankle', 'r_ankle'];
+  final ix = {for (final n in names) n: joints.indexOf(n)};
+  if (ix.values.any((i) => i < 0) || raw.isEmpty) return const {};
+  double c(Float64List row, String j, int d) => d < dims ? row[ix[j]! * dims + d] : 0;
+  double mid(Float64List row, String a, String b, int d) => (c(row, a, d) + c(row, b, d)) / 2;
+  const deg = 180 / math.pi;
+  double obliq(Float64List row) {
+    final dx = c(row, 'l_hip', 0) - c(row, 'r_hip', 0);
+    final dy = c(row, 'l_hip', 1) - c(row, 'r_hip', 1);
+    final dz = c(row, 'l_hip', 2) - c(row, 'r_hip', 2);
+    return math.atan2(dy, math.sqrt(dx * dx + dz * dz)) * deg;
+  }
+
+  final nRef = math.min(5, raw.length);
+  var ref = 0.0;
+  for (var t = 0; t < nRef; t++) {
+    ref += obliq(raw[t]);
+  }
+  ref /= nRef;
+  final series = <String, List<double>>{
+    'hip_below_knee': [],
+    'side_tilt': [],
+    'pelvis_tilt': [],
+    'hands_height': [],
+    'weight_shift': [],
+    'trunk_flex': [],
+  };
+  for (final row in raw) {
+    series['hip_below_knee']!.add(mid(row, 'l_knee', 'r_knee', 1) - mid(row, 'l_hip', 'r_hip', 1));
+    final tx = mid(row, 'l_shoulder', 'r_shoulder', 0) - mid(row, 'l_hip', 'r_hip', 0);
+    final ty = mid(row, 'l_shoulder', 'r_shoulder', 1) - mid(row, 'l_hip', 'r_hip', 1);
+    series['side_tilt']!.add((math.atan2(tx, ty) * deg).abs());
+    series['pelvis_tilt']!.add((obliq(row) - ref).abs());
+    series['hands_height']!.add(math.min(c(row, 'l_wrist', 1), c(row, 'r_wrist', 1)));
+    series['weight_shift']!.add((mid(row, 'l_hip', 'r_hip', 0) - mid(row, 'l_ankle', 'r_ankle', 0)).abs());
+    final tz = mid(row, 'l_shoulder', 'r_shoulder', 2) - mid(row, 'l_hip', 'r_hip', 2);
+    final tn = math.sqrt(tx * tx + ty * ty + tz * tz);
+    series['trunk_flex']!.add(math.acos((ty / math.max(tn, 1e-12)).clamp(-1.0, 1.0)) * deg);
+  }
+  return {
+    for (final e in series.entries) e.key: (e.value.reduce(math.min), e.value.reduce(math.max)),
+  };
+}
+
+/// UI-PRMD criteria that need the head and toes, from the normalised positions [raw]
+/// and the extra points [extra] ([outFrames][3 * dims]: head, left toe, right toe) in
+/// the same body frame. A feature is left out when a point it needs is not [valid].
+/// Changes are measured from the mean of the first 5 frames.
+/// Twin: ml/rehab/cues.py extra_point_features.
+/// * heel_lift: max rise of the ankles above the toes, torso lengths.
+/// * front_foot_sideways: max sideways (x) move of the front toe (further forward in z).
+/// * head_side / head_fwd: max sideways / forward tilt of the head about the
+///   mid-shoulder, degrees.
+Map<String, double> extraPointFeatures(List<Float64List> raw, List<Float64List> extra, List<String> joints,
+    {int dims = 3, List<bool> valid = const [true, true, true]}) {
+  final ix = {for (final n in ['l_shoulder', 'r_shoulder', 'l_ankle', 'r_ankle']) n: joints.indexOf(n)};
+  if (ix.values.any((i) => i < 0) || raw.isEmpty || raw.length != extra.length) return const {};
+  double c(Float64List row, String j, int d) => d < dims ? row[ix[j]! * dims + d] : 0;
+  double e(Float64List row, int p, int d) => d < dims ? row[p * dims + d] : 0;
+  const deg = 180 / math.pi;
+  final n = raw.length, nRef = math.min(5, n);
+  double maxDev(List<double> v) {
+    var ref = 0.0;
+    for (var t = 0; t < nRef; t++) {
+      ref += v[t];
+    }
+    ref /= nRef;
+    return v.map((x) => (x - ref).abs()).reduce(math.max);
+  }
+
+  final out = <String, double>{};
+  if (valid.length > 2 && valid[1] && valid[2]) {
+    final hl = [
+      for (var t = 0; t < n; t++)
+        ((c(raw[t], 'l_ankle', 1) - e(extra[t], 1, 1)) + (c(raw[t], 'r_ankle', 1) - e(extra[t], 2, 1))) / 2,
+    ];
+    var ref = 0.0;
+    for (var t = 0; t < nRef; t++) {
+      ref += hl[t];
+    }
+    ref /= nRef;
+    out['heel_lift'] = hl.map((x) => x - ref).reduce(math.max);
+    var lz = 0.0, rz = 0.0;
+    for (var t = 0; t < n; t++) {
+      lz += e(extra[t], 1, 2);
+      rz += e(extra[t], 2, 2);
+    }
+    final front = lz > rz ? 1 : 2;
+    out['front_foot_sideways'] = maxDev([for (var t = 0; t < n; t++) e(extra[t], front, 0)]);
+  }
+  if (valid.isNotEmpty && valid[0]) {
+    final side = <double>[], fwd = <double>[];
+    for (var t = 0; t < n; t++) {
+      final vx = e(extra[t], 0, 0) - (c(raw[t], 'l_shoulder', 0) + c(raw[t], 'r_shoulder', 0)) / 2;
+      final vy = e(extra[t], 0, 1) - (c(raw[t], 'l_shoulder', 1) + c(raw[t], 'r_shoulder', 1)) / 2;
+      final vz = e(extra[t], 0, 2) - (c(raw[t], 'l_shoulder', 2) + c(raw[t], 'r_shoulder', 2)) / 2;
+      side.add(math.atan2(vx, vy) * deg);
+      fwd.add(math.atan2(vz, vy) * deg);
+    }
+    out['head_side'] = maxDev(side);
+    out['head_fwd'] = maxDev(fwd);
+  }
+  return out;
 }

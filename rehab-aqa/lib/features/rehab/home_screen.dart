@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ryo/data/local_store.dart';
 import 'package:ryo/features/rehab/exercise_info.dart';
 import 'package:ryo/features/rehab/exercise_screen.dart';
+import 'package:ryo/features/rehab/form_demo.dart';
 import 'package:ryo/features/rehab/rehab_settings.dart';
 import 'package:ryo/features/rehab/results_screen.dart';
 
@@ -65,22 +66,11 @@ class RehabHomeScreen extends ConsumerWidget {
   }
 
   Future<void> _start(BuildContext context, ExerciseInfo e, String lang) async {
-    final go = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(e.name(lang)),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(lang == 'ms' ? 'Kedudukan telefon' : 'Phone placement', style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text(e.placement(lang)),
-          const SizedBox(height: 10),
-          Text(lang == 'ms' ? 'Cara' : 'How', style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text(e.how(lang)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(lang == 'ms' ? 'Batal' : 'Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(lang == 'ms' ? 'Mula' : 'Start')),
-        ],
-      ),
+    // Every start shows the phone placement, the correct posture and the mistakes the
+    // app checks (form_demo.dart).
+    final go = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(builder: (_) => FormDemoScreen(info: e, lang: lang)),
     );
     if (go == true && context.mounted) {
       await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ExerciseScreen(exercise: e.id)));

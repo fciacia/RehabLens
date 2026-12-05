@@ -47,6 +47,10 @@ class PreprocessResult:
     missing_frac: float
     raw_features: np.ndarray | None = None  # [out_frames, C] before z-scoring
     peak_angles: dict = field(default_factory=dict)  # name -> (min, max) in degrees
+    # Extra points (rehab.extra_joints.EXTRA: head, l_toe, r_toe) in the same body frame,
+    # [out_frames, 3 * E], and whether each was visible enough to use (form rules only).
+    extra_features: np.ndarray | None = None
+    extra_valid: tuple | None = None
 
 
 # ----------------------------------------------------------------------------- canonical frame
@@ -324,6 +328,8 @@ def preprocess_rep(
     dims: int | None = None,
     zscore: bool = True,
     quality: list | None = None,
+    extra: np.ndarray | None = None,
+    extra_conf: np.ndarray | None = None,
 ) -> PreprocessResult:
     """Turn one repetition window into the model input.
 
@@ -339,8 +345,25 @@ def preprocess_rep(
         zscore: Apply the spec's z-score (off when fitting the z-score itself).
         quality: Per-exercise quality groups (``spec["exercises"][ex]["quality"]``);
             ``None`` = all 12 joints must be visible.
+        extra: ``[T, E, 3]`` extra points (head, l_toe, r_toe) in the canonical frame,
+            or ``None``. They go through the same gap filling, filter and body frame as
+            the joints, but are not model input; they feed the form rules only.
+            Twin: preprocess.dart preprocessRep(extra:).
+        extra_conf: ``[T, E]`` their confidence. A point whose confidence is below
+            ``conf_threshold`` in more than ``max_missing_frac`` of the frames is
+            marked not valid (``extra_valid``).
     """
     dims = dims or spec["dims"]
+    n_e = 0
+    if extra is not None and len(extra) == len(joints):
+        extra = np.asarray(extra, dtype=np.float64)
+        n_e = extra.shape[1]
+        ec = np.ones(extra.shape[:2]) if extra_conf is None else np.asarray(extra_conf, dtype=np.float64)
+        joints = np.concatenate([np.asarray(joints, dtype=np.float64), extra], axis=1)
+        if conf is not None:
+            conf = np.concatenate([np.asarray(conf, dtype=np.float64), np.ones((len(conf), n_e))], axis=1)
+        extra_valid = tuple(bool(np.mean(ec[:, k] < spec["conf_threshold"]) <= spec["max_missing_frac"])
+                            for k in range(n_e))
     if t_ms is not None:
         joints, conf, t_ms = expand_time_gaps(np.asarray(joints, dtype=np.float64), conf, t_ms, spec["target_hz"])
     j = np.asarray(joints, dtype=np.float64)[..., :dims]
@@ -364,11 +387,13 @@ def preprocess_rep(
     if flat.shape[0] < MIN_FRAMES:
         return PreprocessResult(None, REJECT_TOO_SHORT, frac)
 
-    j = flat.reshape(-1, 12, dims)
+    j = flat.reshape(-1, 12 + n_e, dims)
     lean = trunk_lean_deg(j)
     jn = normalise(j, spec["rotation_ref_frames"])
     if jn is None:
         return PreprocessResult(None, REJECT_DEGENERATE, frac)
+    ex100 = resample_frames(jn[:, 12:].reshape(jn.shape[0], -1), spec["out_frames"]) if n_e else None
+    jn = jn[:, :12]
     angles = np.concatenate([three_point_angles(jn), lean[:, None]], axis=1)  # [T, 9]
 
     feats = np.concatenate([jn.reshape(jn.shape[0], -1), angles], axis=1)
@@ -384,7 +409,8 @@ def preprocess_rep(
         mean = np.asarray(zs["mean"], dtype=np.float32)
         std = np.asarray(zs["std"], dtype=np.float32)
         out = (raw - mean) / std
-    return PreprocessResult(out.astype(np.float32), None, frac, raw, peaks)
+    return PreprocessResult(out.astype(np.float32), None, frac, raw, peaks,
+                            ex100, extra_valid if n_e else None)
 
 
 def fit_zscore(raw_features: list[np.ndarray] | np.ndarray, min_std: float = 1e-3) -> dict:

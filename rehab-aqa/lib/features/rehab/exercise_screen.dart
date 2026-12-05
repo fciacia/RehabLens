@@ -6,6 +6,7 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ryo/core/aqa/framing.dart';
 import 'package:ryo/core/vision/camera_service.dart';
 import 'package:ryo/core/vision/vision_engine.dart';
 import 'package:ryo/features/rehab/exercise_info.dart';
@@ -136,7 +137,19 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
       return _Banner(
         color: Colors.orange.shade800,
         icon: Icons.open_in_full,
-        text: info.placement(lang),
+        text: s.hiddenParts.isEmpty ? info.placement(lang) : missingPartsText(s.hiddenParts, lang),
+        sub: s.hiddenParts.isEmpty ? null : info.placement(lang),
+      );
+    }
+    if (s.wrongFacing) {
+      final side = sideViewExercises.contains(info.id);
+      return _Banner(
+        color: Colors.orange.shade800,
+        icon: Icons.screen_rotation_alt,
+        text: side
+            ? (lang == 'ms' ? 'Pusing ke sisi: sisi badan menghadap telefon' : 'Turn side-on: your side should face the phone')
+            : (lang == 'ms' ? 'Hadap telefon' : 'Face the phone'),
+        sub: info.placement(lang),
       );
     }
     final last = s.last;

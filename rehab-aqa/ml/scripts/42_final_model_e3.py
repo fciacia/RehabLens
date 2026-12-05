@@ -127,12 +127,12 @@ def main() -> None:
         thr = app_spec["exercises"][ex].get("threshold", 0.5)
         rules = app_spec["exercises"][ex].get("rules", [])
 
-        def with_rules(p, angles):
-            return 1.0 if rule_failures(cue_values(angles), rules) else float(p)
+        def with_rules(p, raw):
+            return 1.0 if rule_failures(cue_values(raw[:, 36:45], raw[:, :36]), rules) else float(p)
 
         fit = models[ex][0]
         hb = ~dev
-        oracle_p = np.array([with_rules(q, a[:, 36:45]) for q, a in zip(ad.predict(fit, bx[hb]), b.x[hb])])
+        oracle_p = np.array([with_rules(q, a) for q, a in zip(ad.predict(fit, bx[hb]), b.x[hb])])
         om = metrics(b.y[hb], oracle_p, thr)
         rows = [r for r in load_segmentation() if r.exercise == ex and r.subject in E3_HOLDOUT]
         tp = nd = nt = n_rej = 0
@@ -176,7 +176,7 @@ def main() -> None:
                     if pre.reject_reason is None:
                         xr = canonical_side(pre.raw_features[None].astype(np.float32), ex, 3)[..., :45]
                         p_model = float(ad.predict(fit, xr)[0])
-                        failed = rule_failures(cue_values(pre.raw_features[:, 36:45]), rules, shallow=w.shallow)
+                        failed = rule_failures(cue_values(pre.raw_features[:, 36:45], pre.raw_features[:, :36]), rules, shallow=w.shallow)
                         p = 1.0 if failed else p_model
                         row.update(p=p, p_model=p_model, rules_failed=",".join(failed), shallow=w.shallow)
                         y_e2e.append(gt.label)
