@@ -23,13 +23,21 @@ SPEC_VERSION = 1
 # counting survives a depth-scale error or a body that does not fully straighten.
 # Rules (rehab/rules.py): bounds on cue features that make a rep incorrect whatever the
 # model says. Squat: knee_min above 130 deg = too shallow (REHAB24-6 correct squats reach
-# at most 117 deg from the side, 131 at the 99th percentile from the front).
-DEFAULT_RULES = {"deep_squat": [{"feature": "knee_min", "max": 130.0}]}
+# at most 106.5-120.2 deg across the cameras, non-hold-out people). A shallow rep (one
+# that never reached bottom_deg) is also incorrect: no correct squat of the 195 annotated
+# REHAB24-6 reps or of the phone tests was shallow (phone test 2, 4 Dec 2026).
+# knee_range (max - min knee angle in the rep) below 55 deg is also too shallow: correct
+# REHAB24-6 squats (app camera, non-hold-out) move >= 57.9 deg, the phone tests' too-shallow
+# squats <= 49 and good ones >= 77 (phone test 4, 4 Dec 2026).
+DEFAULT_RULES = {"deep_squat": [{"feature": "knee_min", "max": 130.0},
+                                {"feature": "knee_range", "min": 55.0},
+                                {"feature": "knee_min", "if_shallow": True}]}
 
 DEFAULT_SEGMENTER = {
     "deep_squat": {"signal": "mean_knee", "rest_deg": 175.0, "inverted": False, "start": "up",
                    "enter_deg": 155.0, "bottom_deg": 140.0, "exit_deg": 160.0,
-                   "min_rep_ms": 800, "max_rep_ms": 10000,
+                   "min_rep_ms": 800, "max_rep_ms": 10000, "shallow_min_hip_drop": 0.10,
+                   "shallow_max_sideways": 0.25,
                    # A dip of >= shallow_deg below the resting level that never reaches the
                    # bottom is a (too-shallow) rep, judged instead of ignored (phone test,
                    # 4 Dec 2026; rehab/segmenter.py).
@@ -105,6 +113,7 @@ def build_spec(
         "max_missing_frac": 0.2,
         "target_hz": target_hz,
         "pre_pad_frames": 15,
+        "max_pose_jump": 0.2,
         "butter": {"order": order, "cutoff_hz": cutoff_hz, "sos": sos.tolist(), "zi": zi.tolist()},
         "rotation_ref_frames": 10,
         "out_frames": 100,

@@ -142,6 +142,11 @@ class RepSegmenter {
     return (d(_enter), d(_bottom), d(_exit));
   }
 
+  /// Un-counts the window just returned (the session found it was not a rep).
+  void discardLast() {
+    if (count > 0) count--;
+  }
+
   void reset() {
     state = SegState.rest;
     count = 0;

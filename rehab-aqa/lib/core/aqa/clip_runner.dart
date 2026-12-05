@@ -21,6 +21,11 @@ import 'package:ryo/core/aqa/aqa_log.dart';
 import 'package:ryo/core/aqa/aqa_session.dart';
 import 'package:ryo/core/aqa/pose_frame.dart';
 import 'package:ryo/core/aqa/preprocess_spec.dart';
+import 'package:ryo/core/vision/pose_gate.dart';
+import 'package:ryo/core/vision/vision_engine.dart' show gatePointsOf;
+
+/// Long side of the clip frames (46_make_clips.py), for PoseGate's size threshold.
+const double clipLongSide = 640;
 
 class ClipResult {
   const ClipResult(this.clip, this.exercise, this.frames, this.posed, this.reps, this.seconds);
@@ -52,14 +57,17 @@ Future<List<ClipResult>> runClips(PreprocessSpec spec,
     final session = AqaSession(spec: spec, classifier: AqaClassifier(spec), exercise: ex);
     await session.start();
     final log = await AqaLog.open(ex, joints: spec.joints, zScale: spec.zScale, folder: 'clips_out', name: name);
+    final gate = PoseGate(); // as live (VisionEngine): poses it rejects count as none
     var posed = 0, reps = 0;
     try {
       for (var i = 0; i < n; i++) {
         final path = '${d.path}/f_${i.toString().padLeft(6, '0')}.jpg';
         final poses = await detector.processImage(InputImage.fromFilePath(path));
         final t = (i * 1000 / fps).round();
-        final lm = poses.isEmpty ? <PoseLandmarkType, PoseLandmark>{} : poses.first.landmarks;
-        if (poses.isNotEmpty) posed++;
+        final pts = poses.isEmpty ? null : gatePointsOf(poses.first);
+        final person = pts != null && gate.accept(t, pts, clipLongSide);
+        final lm = person ? poses.first.landmarks : <PoseLandmarkType, PoseLandmark>{};
+        if (person) posed++;
         final raw = RawPoseFrame.fromMlKit(lm, t, spec.mlkitIndex, zScale: spec.zScale);
         final r = session.addFrame(raw);
         log.frame(t, session.liveSignal, session.segmenter.state.name, raw);

@@ -288,6 +288,33 @@ def three_point_angles(j: np.ndarray) -> np.ndarray:
 # ----------------------------------------------------------------------------- main entry
 
 
+def expand_time_gaps(joints: np.ndarray, conf: np.ndarray | None, t_ms: np.ndarray, hz: float):
+    """Insert missing frames (confidence 0, previous pose) where consecutive frames are
+    more than 1.5 frame periods apart, so time without a pose counts as missing frames
+    (proposal V-C: gaps up to 5 frames are filled, > 20% missing is rejected). The phone
+    only receives frames in which ML Kit found a pose; a "person" detected on and off on
+    an object leaves gaps that must not be bridged (phone test 4, 4 Dec 2026).
+    Twin of preprocess.dart expandTimeGaps."""
+    t = np.asarray(t_ms, dtype=np.float64)
+    c = np.ones(joints.shape[:2]) if conf is None else np.asarray(conf, dtype=np.float64)
+    period = 1000.0 / hz
+    dt = np.diff(t)
+    if len(t) < 2 or (dt <= 1.5 * period).all():
+        return joints, conf, t_ms
+    jj, cc, tt = [joints[0]], [c[0]], [t[0]]
+    for i in range(1, len(t)):
+        if dt[i - 1] > 1.5 * period:
+            k = int(round(dt[i - 1] / period)) - 1
+            for m in range(1, k + 1):
+                jj.append(joints[i - 1])
+                cc.append(np.zeros_like(c[0]))
+                tt.append(t[i - 1] + dt[i - 1] * m / (k + 1))
+        jj.append(joints[i])
+        cc.append(c[i])
+        tt.append(t[i])
+    return np.stack(jj), np.stack(cc), np.array(tt)
+
+
 def preprocess_rep(
     joints: np.ndarray,
     spec: dict,
@@ -314,6 +341,8 @@ def preprocess_rep(
             ``None`` = all 12 joints must be visible.
     """
     dims = dims or spec["dims"]
+    if t_ms is not None:
+        joints, conf, t_ms = expand_time_gaps(np.asarray(joints, dtype=np.float64), conf, t_ms, spec["target_hz"])
     j = np.asarray(joints, dtype=np.float64)[..., :dims]
     n = j.shape[0]
 

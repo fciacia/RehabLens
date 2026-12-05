@@ -38,6 +38,55 @@ def segmenter_signal(signal: str, xyz: np.ndarray, conf: np.ndarray, min_conf: f
     raise ValueError(signal)
 
 
+def body_motion(xyz: np.ndarray, conf: np.ndarray, t_ms: np.ndarray, move_start_ms: float,
+                min_conf: float = 0.5) -> tuple[float, float] | None:
+    """(drop, sideways) of the mid-hip in a window, in torso lengths (y up): median hip
+    height before ``move_start_ms`` minus its lowest point after, and the range of the
+    hip's x over the window, both over the median hip-to-shoulder height before.
+    ``xyz`` [T, 12, 3] canonical. Twin of aqa_session.dart bodyMotion. A shallow dip
+    whose hips do not go down is landmark jitter, and one whose hips travel sideways is
+    a step; neither is a rep (spec ``shallow_min_hip_drop``, ``shallow_max_sideways``;
+    phone tests, 4 Dec 2026)."""
+    ok = (conf[:, [0, 1, 6, 7]] >= min_conf).all(1)
+    hip = 0.5 * (xyz[:, 6, 1] + xyz[:, 7, 1])
+    sh = 0.5 * (xyz[:, 0, 1] + xyz[:, 1, 1])
+    b = ok & (t_ms < move_start_ms)
+    a = ok & (t_ms >= move_start_ms)
+    if b.sum() < 3 or not a.any():
+        return None
+    torso = sorted(np.abs(sh[b] - hip[b]))[int(b.sum()) // 2]
+    if torso <= 0:
+        return None
+    x = 0.5 * (xyz[ok, 6, 0] + xyz[ok, 7, 0])
+    return (float((sorted(hip[b])[int(b.sum()) // 2] - hip[a].min()) / torso),
+            float((x.max() - x.min()) / torso))
+
+
+def pose_jump(xyz: np.ndarray, conf: np.ndarray, min_conf: float = 0.5) -> float | None:
+    """Median frame-to-frame move of the mid-hip, in torso lengths (x, y only). Twin of
+    aqa_session.dart poseJump; spec ``max_pose_jump`` (phone test 4, 4 Dec 2026: a pose
+    found on and off on an object jumped 0.41 per frame, a person 0.01-0.06)."""
+    ok = (conf[:, [0, 1, 6, 7]] >= min_conf).all(1)
+    if ok.sum() < 6:
+        return None
+    hip = 0.5 * (xyz[ok][:, 6, :2] + xyz[ok][:, 7, :2])
+    sh = 0.5 * (xyz[ok][:, 0, :2] + xyz[ok][:, 1, :2])
+    torso = float(np.sort(np.linalg.norm(sh - hip, axis=1))[ok.sum() // 2])
+    jumps = np.sort(np.linalg.norm(np.diff(hip, axis=0), axis=1))
+    return None if torso <= 0 else float(jumps[len(jumps) // 2] / torso)
+
+
+def shallow_is_rep(seg: dict, motion: tuple[float, float] | None) -> bool:
+    """Whether a shallow window passes the spec's body-motion checks."""
+    if seg.get("shallow_min_hip_drop") is None and seg.get("shallow_max_sideways") is None:
+        return True
+    if motion is None:
+        return False
+    drop, side = motion
+    return not ((seg.get("shallow_min_hip_drop") is not None and drop < seg["shallow_min_hip_drop"])
+                or (seg.get("shallow_max_sideways") is not None and side > seg["shallow_max_sideways"]))
+
+
 @dataclass
 class RepWindow:
     start_ms: int
@@ -125,6 +174,10 @@ class RepSegmenter:
             return None
         self.count += 1
         return RepWindow(start - self.lead_ms, t, self.count, shallow=True)
+
+    def discard_last(self) -> None:
+        """Un-count the window just returned (it was found not to be a rep)."""
+        self.count = max(0, self.count - 1)
 
     def _finish(self, end_ms: int) -> RepWindow | None:
         dur = self._exit_ms - self._start_ms

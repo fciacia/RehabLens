@@ -368,6 +368,40 @@ List<List<double>> threePointAnglesDeg(List<Float64List> frames, int d) => [
 
 // ---------------------------------------------------------------------------- main entry
 
+/// Inserts missing frames (confidence 0, previous pose) where consecutive frames are
+/// more than 1.5 frame periods apart, so time without a pose counts as missing frames
+/// (the camera path only delivers frames in which ML Kit found a pose; a "person"
+/// detected on and off on an object must not be bridged). Twin of
+/// rehab.preprocess.expand_time_gaps.
+(List<Float64List>, List<List<double>>?, List<double>) expandTimeGaps(
+    List<Float64List> joints, List<List<double>>? conf, List<double> tMs, double hz) {
+  final period = 1000.0 / hz;
+  var gaps = false;
+  for (var i = 1; i < tMs.length; i++) {
+    if (tMs[i] - tMs[i - 1] > 1.5 * period) gaps = true;
+  }
+  if (!gaps) return (joints, conf, tMs);
+  final nJ = joints.first.length ~/ 3;
+  List<double> c(int i) => conf?[i] ?? List.filled(nJ, 1.0);
+  final jj = <Float64List>[joints[0]], tt = <double>[tMs[0]];
+  final cc = <List<double>>[c(0)];
+  for (var i = 1; i < tMs.length; i++) {
+    final dt = tMs[i] - tMs[i - 1];
+    if (dt > 1.5 * period) {
+      final k = (dt / period).round() - 1;
+      for (var m = 1; m <= k; m++) {
+        jj.add(joints[i - 1]);
+        cc.add(List.filled(nJ, 0.0));
+        tt.add(tMs[i - 1] + dt * m / (k + 1));
+      }
+    }
+    jj.add(joints[i]);
+    cc.add(c(i));
+    tt.add(tMs[i]);
+  }
+  return (jj, cc, tt);
+}
+
 /// One repetition window -> model input. Mirrors rehab.preprocess.preprocess_rep.
 ///
 /// [joints]: [T][12 * 3] canonical-frame positions (joint-major xyz).
@@ -385,6 +419,7 @@ PreprocessResult preprocessRep(
 }) {
   final d = dims ?? spec.dims;
   final nJ = spec.nJoints;
+  if (tMs != null) (joints, conf, tMs) = expandTimeGaps(joints, conf, tMs, spec.targetHz);
   final n = joints.length;
   // Keep only the first d coordinates of each joint.
   final x = [

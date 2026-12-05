@@ -74,6 +74,9 @@ Accuracy at threshold 0.5, mean over the folds of each exercise:
 | Model | Squat | Lunge | Sit-to-stand | Abduction | Mean | Size |
 |---|---|---|---|---|---|---|
 | LITEMV, published | | 71.3 | | | 78.8 | 78k params |
+| LITEMV, re-run (authors' code) | 75.6 | 55.1 | 83.0 | 92.1 | 76.4 | 78k params |
+| MotionGRU, re-run | 75.0 | 65.3 | 79.6 | 84.1 | 76.0 | – |
+| ST-GCN, re-run (1 run per fold) | 64.4 | 49.1 | 71.1 | 57.1 | 60.4 | – |
 | Rules | 75.0 | 61.1 | 77.0 | 85.7 | 74.7 | – |
 | Random forest (9 angles) | 87.8 | 68.5 | 75.5 | 88.9 | 80.2 | unbounded |
 | TCN v2 | 82.8 | 69.4 | 86.9 | 90.5 | 82.4 | 43k params |
@@ -83,9 +86,20 @@ Accuracy at threshold 0.5, mean over the folds of each exercise:
 
 Distillation helped only on squat (+5.0 points over TCN v2, matching the random forest). On the other three exercises the student did worse than the plain TCN (lunge −6.9, sit-to-stand −3.3, abduction −1.6), and its mean (80.7%) is below TCN v2 (82.4%). It seems to have learned the teacher's mistakes on the hardest exercise. The small trees beat both TCNs on every exercise except squat, so they are what the app ships.
 
-**Uncertainty and significance** (`ml/results/e1/final_compare/`). The shipped trees' mean accuracy is 87.3% (95% bootstrap CI 82.5–93.2), sensitivity 0.902, specificity 0.850, AUROC 0.935. Over all 23 folds (Wilcoxon, Holm-corrected), they are more accurate than rules (p = 0.007), TCN v1 (0.002), TCN v2, the distilled TCN and the random forest (each 0.046). Their sensitivity is higher than rules (0.005), TCN v1 (0.005) and TCN v2 (0.038). The unbounded v3 trees are more accurate than the shipped ones (0.046).
+**Uncertainty and significance** (`ml/results/e1/final_compare/`). The shipped trees' mean accuracy is 87.3% (95% bootstrap CI 82.5–93.2), sensitivity 0.902, specificity 0.850, AUROC 0.935. Over all 23 folds (Wilcoxon, Holm-corrected), they are more accurate than rules (p = 0.007), TCN v1 (0.002), TCN v2, the distilled TCN and the random forest (each 0.046). Their sensitivity is higher than rules (0.005), TCN v1 (0.005) and TCN v2 (0.038). The unbounded v3 trees are more accurate than the shipped ones (0.046). Against the published models re-run with the authors' code (DeepRehabPile, same folds), the shipped trees are more accurate than LITEMV (p = 0.039), MotionGRU (0.023) and ST-GCN (0.001). Their sensitivity (0.902) is above LITEMV's (0.893), the proposal's main measure, but not significantly (p = 0.86); it is significantly higher than ST-GCN's (0.045) but not MotionGRU's (0.085). The re-runs fall short of the published accuracies (LITEMV 76.4% vs 78.8%, lunge 55.1% vs 71.3%). ST-GCN was run once per fold instead of 5 times to save time, so its numbers are weaker than the authors'.
 
-At the nested-CV threshold, chosen to favour sensitivity as the proposal specifies, sensitivity rises to 0.949. Accuracy falls to 79.6% (CI 74.7–88.5), and inline lunge to 51.9%, because almost every lunge is then flagged. So the lunge target (> 71.3%) is met only at threshold 0.5.
+At the nested-CV threshold, chosen to favour sensitivity as the proposal specifies, sensitivity rises to 0.949. Accuracy falls to 79.6% (CI 74.7–88.5), and inline lunge to 51.9%, because almost every lunge is then flagged. So the lunge target (> 71.3%) is met only at threshold 0.5. In 5 of the 6 lunge folds the chosen threshold (0.18–0.23) flagged every test rep (specificity 0). The cause is the threshold rule, not the model, whose lunge AUROC is 0.73–1.0 per fold. On balanced classes, F2 is 0.833 for "everything is incorrect", so noisy inner predictions pick that rule. Lunge has ~5 training people per fold, so each threshold was tuned on inner models trained on ~3 people.
+
+**Revised nested CV (after the first results; `ml/results/e1/v7_lopo/`).** Three changes, fixed before the run and applied to all four exercises:
+1. The F2-best threshold is chosen only among thresholds that let at least half of the correct inner reps pass (`MIN_SPECIFICITY` in `rehab/evaluate.py`).
+2. The inner split leaves one person out (`--inner-k 0`), so inner models are trained on nearly as many people as the final one.
+3. 5 seeds instead of 2.
+
+Results for the shipped small trees:
+- **At the tuned threshold:** mean 85.1% (CI 79.5–91.8), lunge **67.1%** (pooled 65.7%, CI 55.6–77.5), sensitivity 0.935, specificity 0.775.
+- **At 0.5:** mean 88.8% (CI 83.7–93.9), lunge **78.2%** (pooled 77.5%, CI 65.7–89.3).
+
+The configs the nested CV chooses most often are unchanged, so the app's exported trees are the same. The lunge target is therefore met at threshold 0.5, the threshold the app uses for lunge. It is still not met at the sensitivity-favouring threshold, and with 6 lunge people the CIs are wide. The other models in the table above were run with the original protocol, so the comparison table keeps the original small-tree row. Because this revision was made after seeing the first results, it is reported as such.
 
 **Caveat.** The design choices (mirroring, delta features) were explored on these same folds, so the tree results are somewhat optimistic. REHAB24-6 is the independent check.
 
@@ -128,6 +142,16 @@ Squat uses the app's final verdict settings: threshold 0.6 and a depth rule (bel
 
 Replaying the logged session through the pipeline twin (`scripts/45_replay_phone.py`) gives end-to-end accuracy **85%** (17/20; sensitivity 0.80, specificity 0.90). Every counted rep was judged correctly. 2 very small bobs were not counted, and 1 good rep was rejected because the ankles were lost at the bottom. There were 2 extra windows: one walking into place (rejected) and one after the set. Caveat: the threshold and the rule were set after seeing this session, so 85% is optimistic until a fresh session confirms it.
 
+**Second phone test (4 Dec 2026, 13:37).** One session of 5 deep squats, and one in which the person stood still without squatting. The app judged the squats correctly, but it counted 6 "shallow reps" in the still session: landmark jitter bent the knee signal by 10–20° while the body did not move. A shallow rep now counts only if the mid-hip also goes down by at least 0.10 torso lengths (`segmenter.shallow_min_hip_drop`). The real too-shallow squats of the first test lowered the hips by 0.18–0.26 torso lengths, and the jitter windows by −0.13 to +0.01. A shallow squat that passes this check is incorrect (rule `if_shallow`, cue "squat deeper"): none of the 195 annotated REHAB24-6 squats or the 15 good phone squats was shallow. The hip check also improves counting on REHAB24-6, from F1 0.963 to 0.994 on the training people and from 0.988 to 1.000 on the hold-out people, with no real rep lost. A third test (14:46–14:48: standing still, 5 too-shallow squats, 5 deep squats) confirmed these fixes. It also showed a new false count: steps while walking into place bend the knees too, and 4 such windows passed the hip check (hip drop 0.23–2.66). These windows moved sideways by 0.34–1.60 torso lengths, while real shallow squats moved 0.02–0.13. A shallow rep therefore also needs at most 0.25 torso lengths of sideways hip movement (`segmenter.shallow_max_sideways`). Over all seven phone sessions (35 labelled reps), every judged rep is right, nothing is counted while standing still or walking, and end-to-end accuracy is 88.6% (sensitivity 0.87, specificity 0.90). The 4 misses are 2 bobs too small to count and 2 reps rejected while stepping into view. A fourth test (15:11–15:12) found two more problems.
+- **A pose on an object.** Before the person was in view, ML Kit found a "person" on an object, on and off at about 10 frames a second, and the app counted 5 squats. Two fixes:
+  - Time without a pose now counts as missing frames: gaps over 1.5 frame periods are filled with missing frames (`expand_time_gaps`), as the proposal's 20% rule intends. The camera path delivers only frames in which a pose was found.
+  - A window whose skeleton jumps more than 0.2 torso lengths per frame (median mid-hip move; `max_pose_jump`) is not counted. The object's skeleton jumped 0.41 per frame, the person's 0.01–0.06.
+- **Shallow squats counted as full reps.** Some too-shallow squats passed the counter's bottom threshold and the 130° rule (knee minimum 112–125°). A new rule judges a squat incorrect when the knee's range of motion within the rep is under 55° (`knee_range`). Correct REHAB24-6 squats from the app's camera move at least 57.9°, the phone's good squats at least 77°, and its too-shallow ones at most 49°.
+
+The user asked that an object never get a skeleton at all. ML Kit always fits one to something, so the app now checks each pose before drawing or using it (`PoseGate`, `lib/core/vision/pose_gate.dart`; twin `ml/rehab/pose_gate.py`). The gate locks on after 5 consecutive frames whose body scale is at least 6% of the image's long side, at most 150 ms apart, with the mid-hip moving less than 0.25 body scales and the scale changing less than 30% between frames. While locked, it follows a pose that comes within 0.5 s of the last, moves less than 0.5 reference scales and keeps 0.5–2 times the reference scale; anything else unlocks it. The body scale is the largest of torso length, shoulder width and mean shin length. A squat shortens the torso in the image (from about 90 to 23 px at the bottom of a deep squat), but not the shoulders or shins. On the object stretch of the fourth test, the gate accepted 0 of 69 poses, against all 643 of the person's poses that followed. Elsewhere it drops only the first few frames while it locks on. One rep that was previously rejected while the person stepped into view (13:37) is now not formed at all, so the app's output is the same, but the scoring no longer counts it.
+
+Over all nine phone sessions (46 labelled reps), every judged rep is right, and nothing is judged while standing still, walking or with no person in view. End-to-end accuracy is 87.0% (sensitivity 0.86, specificity 0.88). REHAB24-6 counting and the E3 hold-out results are unchanged. These rules were added after seeing the sessions they are tested on.
+
 **On-phone latency (E3a)** comes from the app's benchmark (Settings › Developer › Run latency benchmark) and the live monitoring: ⟨to run on the iPhone⟩. The target is under 50 ms per rep. Tree inference over 100 small trees is expected to take well under 1 ms.
 
 ## 4. Limitations
@@ -137,7 +161,7 @@ Replaying the logged session through the pipeline twin (`scripts/45_replay_phone
 - E3 has two people (126 reps), so its numbers are rough. The squat and lunge results show that these models are not yet reliable for new people.
 - The E1 tree numbers are somewhat optimistic because the design choices were explored on the same folds.
 - The ML Kit vs MediaPipe agreement on the same clips (item 3.10) is not yet measured. The depth scale of 0.25 was fitted on MediaPipe, and the phone's rep segmenter adapts its thresholds to the person to tolerate a different scale.
-- Not done: the DeepRehabPile re-runs (LITEMV, MotionGRU, ST-GCN) needed for the sensitivity comparison, the E1 ablations, and the joint four-exercise TCN.
+- Not done: the joint four-exercise TCN (running).
 
 ## Appendix: reproducing the numbers
 

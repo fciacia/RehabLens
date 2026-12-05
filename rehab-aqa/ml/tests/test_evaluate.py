@@ -33,3 +33,12 @@ def test_holm_and_wilcoxon():
     assert holm([0.01, 0.04, 0.03]) == [0.03, 0.06, 0.06]
     r = paired_wilcoxon(np.linspace(0.7, 0.9, 23), np.linspace(0.6, 0.8, 23))
     assert r["p"] < 0.001 and r["median_diff"] > 0
+
+
+def test_threshold_never_flags_most_correct_reps():
+    # Noisy scores: F2 alone picks "everything incorrect" (F2 = 0.833 on balanced classes).
+    y = np.array([0, 0, 1, 1])
+    p = np.array([0.5, 0.6, 0.1, 0.9])
+    assert choose_threshold(y, p, min_specificity=None) == 0.1
+    t = choose_threshold(y, p)
+    assert ((p < t) & (y == 0)).sum() / (y == 0).sum() >= 0.5

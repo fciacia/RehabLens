@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ryo/core/aqa/aqa_session.dart';
+import 'package:ryo/core/aqa/pose_buffer.dart';
 import 'package:ryo/core/aqa/preprocess.dart';
 import 'package:ryo/core/aqa/preprocess_spec.dart';
 import 'package:ryo/core/aqa/rep_segmenter.dart';
@@ -238,5 +240,29 @@ void main() {
         expect(got, sess['windows'], reason: sess['name'] as String);
       }
     });
+  });
+
+  test('bodyMotion: a bob lowers the hips; jitter does not; walking travels (twin of rehab.segmenter.body_motion)', () {
+    PoseWindow win(double Function(int i) dy, {double Function(int i)? dx, double c = 1}) {
+      final joints = <Float64List>[], conf = <List<double>>[], t = <double>[];
+      for (var i = 0; i < 40; i++) {
+        final j = Float64List(36);
+        for (var k = 0; k < 12; k++) {
+          j[k * 3] = dx?.call(i) ?? 0;
+          j[k * 3 + 1] = (k < 2 ? 1.0 : 0.0) + dy(i);
+        }
+        joints.add(j);
+        conf.add(List.filled(12, c));
+        t.add(i * 33.0);
+      }
+      return PoseWindow(joints: joints, conf: conf, tMs: t, startMs: 0);
+    }
+    double bob(int i) => i >= 20 && i < 30 ? -0.25 : 0;
+    expect(bodyMotion(win((_) => 0), 15 * 33.0, 0.5)!.drop, closeTo(0, 1e-9));
+    final m = bodyMotion(win(bob), 15 * 33.0, 0.5)!;
+    expect(m.drop, closeTo(0.25, 1e-9));
+    expect(m.sideways, closeTo(0, 1e-9));
+    expect(bodyMotion(win(bob, dx: (i) => i / 39), 15 * 33.0, 0.5)!.sideways, closeTo(1, 1e-9));
+    expect(bodyMotion(win((_) => 0, c: 0), 15 * 33.0, 0.5), isNull);
   });
 }

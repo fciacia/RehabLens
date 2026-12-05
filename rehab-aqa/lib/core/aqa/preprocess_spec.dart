@@ -21,6 +21,8 @@ class SegmenterSpec {
     this.shallowDeg,
     this.shallowMinMs = 200,
     this.shallowGapMs = 600,
+    this.shallowMinHipDrop,
+    this.shallowMaxSideways,
   });
 
   factory SegmenterSpec.fromJson(Map<String, dynamic> j) => SegmenterSpec(
@@ -36,6 +38,8 @@ class SegmenterSpec {
         shallowDeg: (j['shallow_deg'] as num?)?.toDouble(),
         shallowMinMs: (j['shallow_min_ms'] as num?)?.toInt() ?? 200,
         shallowGapMs: (j['shallow_gap_ms'] as num?)?.toInt() ?? 600,
+        shallowMinHipDrop: (j['shallow_min_hip_drop'] as num?)?.toDouble(),
+        shallowMaxSideways: (j['shallow_max_sideways'] as num?)?.toDouble(),
       );
 
   /// mean_knee | front_knee | max_shoulder | ...
@@ -64,26 +68,42 @@ class SegmenterSpec {
   /// Shortest shallow dip, and the quiet time after a full rep before one can start.
   final int shallowMinMs;
   final int shallowGapMs;
+
+  /// A shallow dip only counts when the mid-hip also goes down by at least this many
+  /// torso lengths (aqa_session.dart bodyMotion). Standing still, landmark jitter can
+  /// bend the knee signal by 10-20 deg while the hips do not move (phone test, 4 Dec 2026).
+  final double? shallowMinHipDrop;
+
+  /// ... and the mid-hip moves sideways by at most this many torso lengths: a step while
+  /// walking into place also bends the knees (phone test 3, 4 Dec 2026: real shallow
+  /// squats 0.02-0.13, walking 0.34-1.60).
+  final double? shallowMaxSideways;
 }
 
 /// A bound on one cue feature (cue_engine.dart cueValues); failing it makes the rep
-/// incorrect whatever the model says (ml/rehab/rules.py).
+/// incorrect whatever the model says (ml/rehab/rules.py). With [ifShallow] the rule
+/// instead fails when the rep segmenter marked the rep shallow (it never reached the
+/// exercise's bottom threshold); [feature] is then the cue, in the +1 direction
+/// (e.g. knee_min too high = squat deeper).
 class RuleSpec {
-  const RuleSpec({required this.feature, this.min, this.max});
+  const RuleSpec({required this.feature, this.min, this.max, this.ifShallow = false});
 
   factory RuleSpec.fromJson(Map<String, dynamic> j) => RuleSpec(
         feature: j['feature'] as String,
         min: (j['min'] as num?)?.toDouble(),
         max: (j['max'] as num?)?.toDouble(),
+        ifShallow: j['if_shallow'] == true,
       );
 
   final String feature;
   final double? min;
   final double? max;
+  final bool ifShallow;
 
-  /// +1 when the value is above [max], -1 when below [min], 0 when it passes.
+  /// +1 when the value is above [max], -1 when below [min], 0 when it passes
+  /// (always 0 for an [ifShallow] rule, which does not look at the value).
   int check(double v) {
-    if (v.isNaN) return 0;
+    if (v.isNaN || ifShallow) return 0;
     if (max != null && v > max!) return 1;
     if (min != null && v < min!) return -1;
     return 0;
@@ -226,6 +246,7 @@ class PreprocessSpec {
     required this.maxMissingFrac,
     required this.targetHz,
     required this.prePadFrames,
+    this.maxPoseJump,
     required this.sos,
     required this.zi,
     required this.rotationRefFrames,
@@ -254,6 +275,7 @@ class PreprocessSpec {
       maxMissingFrac: (j['max_missing_frac'] as num).toDouble(),
       targetHz: (j['target_hz'] as num).toDouble(),
       prePadFrames: (j['pre_pad_frames'] as num).toInt(),
+      maxPoseJump: (j['max_pose_jump'] as num?)?.toDouble(),
       sos: [for (final r in butter['sos'] as List) doubles(r)!],
       zi: [for (final r in butter['zi'] as List) doubles(r)!],
       rotationRefFrames: (j['rotation_ref_frames'] as num).toInt(),
@@ -292,6 +314,12 @@ class PreprocessSpec {
   final double maxMissingFrac;
   final double targetHz;
   final int prePadFrames;
+
+  /// A window whose skeleton jumps more than this (median mid-hip move between frames,
+  /// in torso lengths; aqa_session.dart poseJump) is not a person and not counted.
+  /// Phone test 4 (4 Dec 2026): a pose found on an object jumped 0.41 per frame, a
+  /// person 0.01-0.06. Null = no check.
+  final double? maxPoseJump;
 
   /// Butterworth second-order sections: [b0, b1, b2, a0, a1, a2] per section.
   final List<List<double>> sos;

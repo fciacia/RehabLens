@@ -41,10 +41,25 @@ def fbeta(y: np.ndarray, p: np.ndarray, threshold: float, beta: float = 2.0) -> 
     return (1 + b2) * prec * rec / (b2 * prec + rec) if (b2 * prec + rec) > 0 else 0.0
 
 
-def choose_threshold(y: np.ndarray, p: np.ndarray, beta: float = 2.0) -> float:
+MIN_SPECIFICITY = 0.5
+
+
+def choose_threshold(y: np.ndarray, p: np.ndarray, beta: float = 2.0,
+                     min_specificity: float | None = MIN_SPECIFICITY) -> float:
     """Threshold maximising F-beta (beta = 2 favours sensitivity) on out-of-fold
-    predictions from the *training* people. Ties -> the threshold closest to 0.5."""
-    cands = np.unique(np.concatenate([np.asarray(p), [0.5]]))
+    predictions from the *training* people. Ties -> the threshold closest to 0.5.
+
+    Only thresholds that keep at least ``min_specificity`` of the correct reps passing
+    are candidates. Without this floor, F2 on balanced classes is 0.833 for "everything
+    is incorrect", so noisy inner predictions pick that useless rule: in the first E1
+    run, 5 of 6 lunge folds flagged every test rep (specificity 0, accuracy 50%).
+    If no threshold meets the floor, the floor is dropped."""
+    y, p = np.asarray(y), np.asarray(p)
+    cands = np.unique(np.concatenate([p, [0.5]]))
+    if min_specificity is not None and (y == 0).any():
+        spec = np.array([((p < t) & (y == 0)).sum() / (y == 0).sum() for t in cands])
+        if (spec >= min_specificity).any():
+            cands = cands[spec >= min_specificity]
     scores = np.array([fbeta(y, p, t, beta) for t in cands])
     best = np.flatnonzero(scores >= scores.max() - 1e-12)
     t = cands[best[np.argmin(np.abs(cands[best] - 0.5))]]

@@ -157,7 +157,9 @@
     "min_rep_ms": 800,
     "max_rep_ms": 10000,
     "rest_deg": 175.0,
-    "shallow_deg": 10.0
+    "shallow_deg": 10.0,
+    "shallow_min_hip_drop": 0.1,
+    "shallow_max_sideways": 0.25
    },
    "model": {
     "variant": "tcn_v2_placeholder",
@@ -395,9 +397,17 @@
     {
      "feature": "knee_min",
      "max": 130.0
+    },
+    {
+     "feature": "knee_range",
+     "min": 55.0
+    },
+    {
+     "feature": "knee_min",
+     "if_shallow": true
     }
    ],
-   "rules_note": "knee_min max 130: REHAB24-6 correct squats reach at most 117 deg (side camera) and 131 (99th pct, front camera); a squat that stays above it is too shallow (UI-PRMD's error).",
+   "rules_note": "Too shallow = incorrect, cue 'squat deeper': knee_min above 130 deg; knee range of motion (max - min over the rep, larger leg) below 55 deg; or a shallow rep (never reached bottom_deg). REHAB24-6 correct squats (8 non-hold-out people, app camera) reach knee_min <= 106.5 and range >= 57.9; phone tests 4 Dec 2026: good squats range >= 77, too-shallow ones <= 49; no correct squat was shallow.",
    "threshold_note": "0.6 not 0.5: with the depth rule in place, the model flags only at high specificity (REHAB24-6 LOSO BlazePose: spec 0.97, sens 0.22 at 0.6; 0.94 / 0.39 at 0.5). Raised after the 4 Dec 2026 phone test."
   },
   "inline_lunge": {
@@ -1174,5 +1184,6 @@
    },
    "deploy": "trees"
   }
- }
+ },
+ "max_pose_jump": 0.2
 }

@@ -41,7 +41,7 @@ from rehab.models.adapters import SmallTreeAdapter, tree_nodes
 from rehab.preprocess import preprocess_rep, to_canonical
 from rehab.cues import cue_values
 from rehab.rules import rule_failures
-from rehab.segmenter import RepSegmenter, segmenter_signal
+from rehab.segmenter import RepSegmenter, body_motion, pose_jump, segmenter_signal, shallow_is_rep
 from rehab.spec import build_spec
 
 SHARED = ("deep_squat", "inline_lunge", "shoulder_abduction")
@@ -61,8 +61,20 @@ def segment_video(spec, ex, lm, t, wh):
     wins = []
     for i in range(len(t)):
         w = s.update(int(t[i]), segmenter_signal(seg["signal"], xyz[i], conf[i], spec["conf_threshold"]))
-        if w is not None:
-            wins.append(w)
+        if w is None:
+            continue
+        a = max(0, int(np.searchsorted(t, w.start_ms)) - spec["pre_pad_frames"])
+        b = int(np.searchsorted(t, w.end_ms, side="right"))
+        jump = pose_jump(xyz[a:b], conf[a:b], spec["conf_threshold"])
+        if spec.get("max_pose_jump") is not None and jump is not None and jump > spec["max_pose_jump"]:
+            s.discard_last()  # not a person, as aqa_session.dart
+            continue
+        if w.shallow:  # body-motion checks, as aqa_session.dart
+            if not shallow_is_rep(seg, body_motion(xyz[a:b], conf[a:b], t[a:b], w.start_ms + LEAD_MS,
+                                                   spec["conf_threshold"])):
+                s.discard_last()
+                continue
+        wins.append(w)
     return xyz, conf, wins
 
 
@@ -164,7 +176,7 @@ def main() -> None:
                     if pre.reject_reason is None:
                         xr = canonical_side(pre.raw_features[None].astype(np.float32), ex, 3)[..., :45]
                         p_model = float(ad.predict(fit, xr)[0])
-                        failed = rule_failures(cue_values(pre.raw_features[:, 36:45]), rules)
+                        failed = rule_failures(cue_values(pre.raw_features[:, 36:45]), rules, shallow=w.shallow)
                         p = 1.0 if failed else p_model
                         row.update(p=p, p_model=p_model, rules_failed=",".join(failed), shallow=w.shallow)
                         y_e2e.append(gt.label)

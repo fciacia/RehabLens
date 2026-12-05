@@ -25,10 +25,11 @@ import numpy as np
 from rehab.canonical import canonical_side
 from rehab.config import APP_ROOT, RESULTS_DIR
 from rehab.cues import cue_values
+from rehab.pose_gate import GATE_JOINTS, PoseGate
 from rehab.preprocess import preprocess_rep
 from rehab.rep_features import rep_features
 from rehab.rules import rule_failures
-from rehab.segmenter import RepSegmenter, segmenter_signal
+from rehab.segmenter import RepSegmenter, body_motion, pose_jump, segmenter_signal, shallow_is_rep
 
 LEAD_MS = 350
 
@@ -44,8 +45,18 @@ def predict_json(doc: dict, f: np.ndarray) -> float:
     return float(np.mean(ps))
 
 
+PHONE_LONG_SIDE = 640  # 480p camera (camera_service.dart ResolutionPreset.medium)
+
+
 def load_log(path: Path, joints: list[str], z_scale: float):
+    """Frames of a phone log the live app would have used: VisionEngine passes on only
+    poses PoseGate takes for the person (logs from before the gate hold all of them).
+    Also returns the first logged time, which the labels count from."""
     rows = list(csv.DictReader(path.open()))
+    t0 = float(rows[0]["t_ms"])
+    gate = PoseGate()
+    rows = [r for r in rows if all(r[f"{n}_x"] != "" for n in GATE_JOINTS) and gate.accept(
+        int(r["t_ms"]), {n: (float(r[f"{n}_x"]), float(r[f"{n}_y"])) for n in GATE_JOINTS}, PHONE_LONG_SIDE)]
     t = np.array([float(r["t_ms"]) for r in rows])
     xyz = np.zeros((len(rows), len(joints), 3))
     conf = np.zeros((len(rows), len(joints)))
@@ -55,12 +66,12 @@ def load_log(path: Path, joints: list[str], z_scale: float):
                 continue
             xyz[i, j] = [float(r[f"{n}_x"]), float(r[f"{n}_y"]), float(r[f"{n}_z"]) * z_scale]
             conf[i, j] = float(r[f"{n}_c"])
-    return t, xyz, conf
+    return t, xyz, conf, t0
 
 
 def replay(path: Path, ex: str, spec: dict, doc: dict) -> list[dict]:
     e = spec["exercises"][ex]
-    t, xyz, conf = load_log(path, spec["joints"], spec["z_scale"])
+    t, xyz, conf, t0 = load_log(path, spec["joints"], spec["z_scale"])
     seg = RepSegmenter(e["segmenter"])
     out = []
     for i in range(len(t)):
@@ -69,15 +80,23 @@ def replay(path: Path, ex: str, spec: dict, doc: dict) -> list[dict]:
             continue
         a = max(0, int(np.searchsorted(t, w.start_ms)) - spec["pre_pad_frames"])
         b = int(np.searchsorted(t, w.end_ms, side="right"))
+        jump = pose_jump(xyz[a:b], conf[a:b], spec["conf_threshold"])
+        if spec.get("max_pose_jump") is not None and jump is not None and jump > spec["max_pose_jump"]:
+            seg.discard_last()  # not a person (aqa_session.dart)
+            continue
+        if w.shallow and not shallow_is_rep(e["segmenter"], body_motion(
+                xyz[a:b], conf[a:b], t[a:b], w.start_ms + seg.lead_ms, spec["conf_threshold"])):
+            seg.discard_last()
+            continue
         pre = preprocess_rep(xyz[a:b], spec, conf=conf[a:b], t_ms=t[a:b], start_ms=float(w.start_ms),
                              zscore=False, quality=e.get("quality"))
-        row = {"start_s": (w.start_ms - t[0]) / 1000, "end_s": (w.end_ms - t[0]) / 1000, "shallow": w.shallow,
+        row = {"start_s": (w.start_ms - t0) / 1000, "end_s": (w.end_ms - t0) / 1000, "shallow": w.shallow,
                "rejected": pre.reject_reason is not None, "reject_reason": pre.reject_reason or ""}
         if pre.reject_reason is None:
             xr = canonical_side(pre.raw_features[None].astype(np.float32), ex, 3)[..., :45]
             p = predict_json(doc, rep_features(xr, doc["features"])[0])
             vals = cue_values(pre.raw_features[:, 36:45])
-            failed = rule_failures(vals, e.get("rules", []))
+            failed = rule_failures(vals, e.get("rules", []), shallow=w.shallow)
             row.update(p=round(p, 3), knee_min=round(vals["knee_min"], 1), rules_failed=",".join(failed),
                        incorrect=bool(p >= e["threshold"] or failed))
         out.append(row)

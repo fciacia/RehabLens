@@ -33,6 +33,7 @@ Map<String, double> cueValues(Map<String, (double, double)> peaks) {
   return {
     'knee_min': math.min(lo('l_knee'), lo('r_knee')),
     'knee_max': math.min(hi('l_knee'), hi('r_knee')),
+    'knee_range': math.max(range('l_knee'), range('r_knee')),
     'hip_min': math.min(lo('l_hip'), lo('r_hip')),
     'trunk_max': hi('trunk_lean'),
     'shoulder_max': math.max(hi('l_shoulder'), hi('r_shoulder')),
@@ -48,6 +49,7 @@ const _messages = <String, Map<String, Map<int, (String, String)>>>{
       1: ('Squat deeper: bend your knees more', 'Turun lebih dalam: bengkokkan lutut lagi'),
       -1: ('Don\'t squat quite so deep', 'Jangan turun terlalu dalam'),
     },
+    'knee_range': {-1: ('Squat deeper: bend your knees more', 'Turun lebih dalam: bengkokkan lutut lagi')},
     'hip_min': {1: ('Push your hips back and down', 'Tolak pinggul ke belakang dan ke bawah')},
     'trunk_max': {1: ('Keep your chest up', 'Tegakkan dada anda')},
   },
@@ -100,8 +102,17 @@ class CueEngine {
     final vals = cueValues(peaks);
     for (final f in rulesFailed) {
       final v = vals[f];
-      final rule = ex?.rules.where((r) => r.feature == f).firstOrNull;
-      final dir = v == null || rule == null ? 0 : rule.check(v);
+      // Direction: the first value rule on this feature that fails; a shallow rep
+      // (an `if_shallow` rule) means the +1 direction (e.g. squat deeper).
+      final rs = ex?.rules.where((r) => r.feature == f).toList() ?? const <RuleSpec>[];
+      var dir = 0;
+      if (v != null) {
+        for (final r in rs) {
+          dir = r.check(v);
+          if (dir != 0) break;
+        }
+      }
+      if (dir == 0 && rs.any((r) => r.ifShallow)) dir = 1;
       final m = msgs[f]?[dir];
       if (m == null) continue;
       final r = ref[f];

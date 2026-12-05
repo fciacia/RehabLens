@@ -47,3 +47,23 @@ def test_shallow_dips_are_reps_only_with_shallow_deg():
     assert run(spec, t, v) == []
     reps = run({**spec, "shallow_deg": 10.0}, t, v)
     assert len(reps) == 4 and all(w.shallow for w in reps)
+
+
+def test_body_motion_separates_a_bob_from_jitter_and_walking():
+    from rehab.segmenter import body_motion, shallow_is_rep
+
+    t = np.arange(40) * 33.0
+    xyz = np.zeros((40, 12, 3))
+    xyz[:, [0, 1], 1] = 1.0  # shoulders one torso length above the hips (y up)
+    conf = np.ones((40, 12))
+    seg = {"shallow_min_hip_drop": 0.10, "shallow_max_sideways": 0.25}
+    still = body_motion(xyz, conf, t, 15 * 33.0)
+    assert abs(still[0]) < 1e-9 and not shallow_is_rep(seg, still)  # standing still
+    bob = xyz.copy()
+    bob[20:30, :, 1] -= 0.25  # whole body down a quarter torso
+    m = body_motion(bob, conf, t, 15 * 33.0)
+    assert abs(m[0] - 0.25) < 1e-9 and abs(m[1]) < 1e-9 and shallow_is_rep(seg, m)
+    walk = bob.copy()
+    walk[:, :, 0] += np.linspace(0, 1, 40)[:, None]  # travels one torso length sideways
+    assert not shallow_is_rep(seg, body_motion(walk, conf, t, 15 * 33.0))
+    assert body_motion(xyz, np.zeros((40, 12)), t, 15 * 33.0) is None  # hips not seen

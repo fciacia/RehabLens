@@ -27,6 +27,7 @@ def cue_values(angles: np.ndarray) -> dict[str, float]:
     return {
         "knee_min": float(min(a["l_knee"].min(), a["r_knee"].min())),
         "knee_max": float(min(a["l_knee"].max(), a["r_knee"].max())),
+        "knee_range": float(max(np.ptp(a["l_knee"]), np.ptp(a["r_knee"]))),
         "hip_min": float(min(a["l_hip"].min(), a["r_hip"].min())),
         "trunk_max": float(a["trunk_lean"].max()),
         "shoulder_max": float(max(a["l_shoulder"].max(), a["r_shoulder"].max())),

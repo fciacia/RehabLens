@@ -1,0 +1,19 @@
+{
+ "models": "small_trees",
+ "exercises": "deep_squat,inline_lunge,sit_to_stand,shoulder_abduction",
+ "dims": 3,
+ "features": "both",
+ "small": false,
+ "inner_k": 0,
+ "seeds": 5,
+ "max_epochs": 150,
+ "patience": 30,
+ "folds": "",
+ "canonical": true,
+ "select": "accuracy",
+ "extra": false,
+ "force_extra": "",
+ "delta": false,
+ "tcn_grid": "v1",
+ "tag": "v7_lopo"
+}

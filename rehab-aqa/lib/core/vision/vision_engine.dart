@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatf
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 import 'package:logger/logger.dart';
+import 'package:ryo/core/vision/pose_gate.dart';
 
 /// True only on platforms where ML Kit pose detection is supported.
 bool get _mlKitSupported =>
@@ -209,6 +210,10 @@ class VisionEngine {
   /// so the UI keeps showing the skeleton (always-on skeleton for aging/physio).
   VisionFrame? _lastFrame;
 
+  /// Only poses the gate takes for the tracked person are shown or used: ML Kit
+  /// also fits skeletons to objects (phone test, 4 Dec 2026).
+  final PoseGate _gate = PoseGate();
+
   Stream<VisionFrame?> get frameStream => _streamController.stream;
 
   // ---------------------------------------------------------------------------
@@ -239,6 +244,16 @@ class VisionEngine {
         if (_lastFrame != null) {
           _streamController.add(_lastFrame!.copyWith(isPersistedFrame: true));
         }
+        return;
+      }
+
+      final pts = gatePointsOf(poses.first);
+      if (pts == null ||
+          !_gate.accept(DateTime.now().millisecondsSinceEpoch, pts,
+              math.max(image.width, image.height).toDouble())) {
+        // Not a person we are tracking (an object, or not yet locked on): no skeleton.
+        _lastFrame = null;
+        _streamController.add(null);
         return;
       }
 
@@ -506,4 +521,21 @@ class VisionEngine {
       return null;
     }
   }
+}
+
+/// The points [PoseGate] needs from an ML Kit pose (null if any is missing).
+GatePoints? gatePointsOf(Pose pose) {
+  math.Point<double>? p(PoseLandmarkType t) {
+    final l = pose.landmarks[t];
+    return l == null ? null : math.Point(l.x, l.y);
+  }
+
+  final ls = p(PoseLandmarkType.leftShoulder), rs = p(PoseLandmarkType.rightShoulder);
+  final lh = p(PoseLandmarkType.leftHip), rh = p(PoseLandmarkType.rightHip);
+  final lk = p(PoseLandmarkType.leftKnee), rk = p(PoseLandmarkType.rightKnee);
+  final la = p(PoseLandmarkType.leftAnkle), ra = p(PoseLandmarkType.rightAnkle);
+  if (ls == null || rs == null || lh == null || rh == null || lk == null || rk == null || la == null || ra == null) {
+    return null;
+  }
+  return GatePoints(lShoulder: ls, rShoulder: rs, lHip: lh, rHip: rh, lKnee: lk, rKnee: rk, lAnkle: la, rAnkle: ra);
 }

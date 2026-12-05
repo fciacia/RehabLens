@@ -7,8 +7,14 @@
 
 import 'package:ryo/core/aqa/preprocess_spec.dart';
 
-/// Features whose rule fails, in rule order.
-List<String> ruleFailures(Map<String, double> values, List<RuleSpec> rules) => [
-      for (final r in rules)
-        if (values[r.feature] case final v? when r.check(v) != 0) r.feature,
-    ];
+/// Features whose rule fails, in rule order, each once. [shallow]: the rep segmenter
+/// marked the rep shallow (RepWindow.shallow), which fails the `if_shallow` rules.
+List<String> ruleFailures(Map<String, double> values, List<RuleSpec> rules, {bool shallow = false}) {
+  final out = <String>[];
+  for (final r in rules) {
+    final v = values[r.feature];
+    final fails = r.ifShallow ? shallow : (v != null && r.check(v) != 0);
+    if (fails && !out.contains(r.feature)) out.add(r.feature);
+  }
+  return out;
+}

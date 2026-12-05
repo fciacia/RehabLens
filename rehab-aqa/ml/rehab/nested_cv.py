@@ -53,13 +53,16 @@ def _select_score(select: str, y, p, thr) -> float:
 
 
 def run_outer_fold(adapter, x, y, subjects, fold, small=False, n_seeds=2, log=print,
-                   select: str = "f2") -> OuterResult:
+                   select: str = "f2", inner_k: int = 3) -> OuterResult:
     """``select``: inner criterion for choosing the config (f2 | auroc | accuracy at 0.5).
-    The threshold is always the F2-optimal one on the inner out-of-fold predictions."""
+    The threshold is always the F2-optimal one on the inner out-of-fold predictions.
+    ``inner_k``: inner folds (0 = leave one person out). With few people (UI-PRMD lunge:
+    ~5 training people) 3 inner folds train on ~3 people, whose scores sit differently
+    from the final model's, so the threshold tuned on them transfers poorly."""
     t0 = time.time()
     tr_idx, te_idx = fold.train_idx, fold.test_idx
     assert not set(subjects[tr_idx]) & set(subjects[te_idx]), "subject leakage"
-    splits = list(inner_splits(tr_idx, subjects))
+    splits = list(inner_splits(tr_idx, subjects, k_max=inner_k or 10**6))
     # Adapters that need the person of each training rep (distillation: the teacher's
     # out-of-fold scores are grouped by person) get it as ``groups``.
     def kw(idx):

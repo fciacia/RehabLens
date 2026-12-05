@@ -56,6 +56,7 @@ def main() -> None:
     ap.add_argument("--dims", type=int, default=3)
     ap.add_argument("--features", default="both", choices=["both", "positions", "angles"])
     ap.add_argument("--small", action="store_true", help="tiny grid for smoke tests")
+    ap.add_argument("--inner-k", type=int, default=3, help="inner CV folds (0 = leave one person out)")
     ap.add_argument("--seeds", type=int, default=2, help="seeds for the final refit (and inner CV)")
     ap.add_argument("--max-epochs", type=int, default=150)
     ap.add_argument("--patience", type=int, default=30)
@@ -105,7 +106,7 @@ def main() -> None:
                     print(f"  fold {fold.k}: resumed from {part.name}")
                     rows.extend(pd.read_csv(part).to_dict("records"))
                     continue
-                r = run_outer_fold(adapter, x, fs.y, fs.subjects, fold, small=args.small, n_seeds=args.seeds,
+                r = run_outer_fold(adapter, x, fs.y, fs.subjects, fold, small=args.small, n_seeds=args.seeds, inner_k=args.inner_k,
                                    select=args.select)
                 fold_rows = [{
                     "model": model_name, "exercise": ex, "fold": r.fold, "rep_id": fs.rep_ids[i],

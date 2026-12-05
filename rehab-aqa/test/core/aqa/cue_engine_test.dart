@@ -29,6 +29,7 @@ PreprocessSpec _spec() => PreprocessSpec.fromJson({
           'cue_ref': {'knee_min': [79.0, 13.0], 'hip_min': [74.0, 16.0], 'trunk_max': [33.0, 10.0]},
           'rules': [
             {'feature': 'knee_min', 'max': 130},
+            {'feature': 'knee_min', 'if_shallow': true},
           ],
         },
       },
@@ -72,6 +73,16 @@ void main() {
 
     test('a failed rule is cued first, even when another feature is further out', () {
       final c = cues.cueFor('deep_squat', _peaks(knee: 140, trunk: 90), incorrect: true, rulesFailed: ['knee_min'])!;
+      expect(c.feature, 'knee_min');
+      expect(c.en, contains('deeper'));
+    });
+
+    test('a shallow rep fails the squat rules even under 130 deg, and is cued "deeper"', () {
+      // Phone test 2 (4 Dec 2026): shallow squats bottomed at 122-130 deg.
+      expect(ruleFailures(cueValues(_peaks(knee: 125)), rules), isEmpty);
+      expect(ruleFailures(cueValues(_peaks(knee: 125)), rules, shallow: true), ['knee_min']);
+      expect(ruleFailures(cueValues(_peaks(knee: 140)), rules, shallow: true), ['knee_min']); // once
+      final c = cues.cueFor('deep_squat', _peaks(knee: 125), incorrect: true, rulesFailed: ['knee_min'])!;
       expect(c.feature, 'knee_min');
       expect(c.en, contains('deeper'));
     });
