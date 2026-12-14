@@ -60,13 +60,20 @@ class RehabSettingsScreen extends ConsumerWidget {
               value: s.useInt8,
               onChanged: n.setUseInt8,
             ),
+            SwitchListTile(
+              title: const Text('Save landmark log'),
+              subtitle: const Text('Raw body points of each session (no video), in Documents/aqa on this phone. '
+                  'Turn on for phone tests.'),
+              value: s.frameLog,
+              onChanged: n.setFrameLog,
+            ),
             const Divider(),
             const ListTile(title: Text('Monitoring', style: TextStyle(fontWeight: FontWeight.bold))),
             const _Monitoring(),
             ListTile(
               leading: const Icon(Icons.timer_outlined),
               title: const Text('Run latency benchmark (E3a)'),
-              subtitle: const Text('Preprocessing + model per rep, 100 runs per exercise'),
+              subtitle: const Text('Preprocessing + model per rep: trees, TCN int8 and TCN float32, 100 runs each'),
               onTap: spec == null ? null : () => _benchmark(context, ref),
             ),
             ListTile(
@@ -129,14 +136,13 @@ class RehabSettingsScreen extends ConsumerWidget {
 
   Future<void> _benchmark(BuildContext context, WidgetRef ref) async {
     final spec = await ref.read(specProvider.future);
-    final useInt8 = ref.read(rehabSettingsProvider).useInt8;
-    final res = await runLatencyBenchmark(spec, useInt8: useInt8);
+    final res = await runLatencyBenchmark(spec);
     final docs = await getApplicationDocumentsDirectory();
     final dir = Directory('${docs.path}/exports')..createSync(recursive: true);
     final stamp = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
     await File('${dir.path}/latency_$stamp.json').writeAsString(jsonEncode([
       for (final r in res)
-        {'exercise': r.exercise, 'variant': r.variant, 'median_ms': r.medianMs, 'p95_ms': r.p95Ms, 'n': r.n},
+        {'exercise': r.exercise, 'model': r.model, 'variant': r.variant, 'median_ms': r.medianMs, 'p95_ms': r.p95Ms, 'n': r.n},
     ]));
     if (!context.mounted) return;
     await showDialog<void>(
@@ -145,7 +151,7 @@ class RehabSettingsScreen extends ConsumerWidget {
         title: const Text('Per-rep latency'),
         content: Text([
           for (final r in res)
-            '${r.exercise}: median ${r.medianMs.toStringAsFixed(2)} ms, p95 ${r.p95Ms.toStringAsFixed(2)} ms',
+            '${r.exercise} · ${r.model}: median ${r.medianMs.toStringAsFixed(2)} ms, p95 ${r.p95Ms.toStringAsFixed(2)} ms',
           '',
           'Saved to exports/latency_$stamp.json',
         ].join('\n')),

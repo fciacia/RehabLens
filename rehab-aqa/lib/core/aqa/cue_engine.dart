@@ -122,15 +122,26 @@ class CueEngine {
 
   /// The cue for one repetition, or null when there is nothing to say.
   /// Only incorrect reps get a cue; a correct rep returns null.
-  /// A failed rule ([rulesFailed]) takes precedence: its feature is cued in the
-  /// direction the rule failed.
+  ///
+  /// When the model decides (spec rules_decide false) the cue names the feature furthest
+  /// outside the correct range, as the proposal words it, and a failed rule
+  /// ([rulesFailed]) is used only when no feature stands out. The rules follow UI-PRMD's
+  /// standard and the camera models REHAB24-6's, so rule-first would tell a person whose
+  /// squat was flagged as too deep to go deeper. When the rules decide, they come first.
   Cue? cueFor(String exercise, Map<String, (double, double)> peaks,
       {required bool incorrect, List<String> rulesFailed = const []}) {
     if (!incorrect) return null;
-    final ex = spec.exercises[exercise];
-    final ref = ex?.cueRef ?? const {};
-    final msgs = _messages[exercise] ?? const {};
     final vals = cueValues(peaks);
+    final rulesFirst = spec.exercises[exercise]?.rulesDecide ?? true;
+    final cue = rulesFirst
+        ? _ruleCue(exercise, vals, rulesFailed) ?? _rangeCue(exercise, vals)
+        : _rangeCue(exercise, vals) ?? _ruleCue(exercise, vals, rulesFailed);
+    return cue ?? Cue(feature: 'general', z: 0, value: double.nan, en: _general.$1, ms: _general.$2);
+  }
+
+  /// The first failed rule with a message, cued in the direction it failed.
+  Cue? _ruleCue(String exercise, Map<String, double> vals, List<String> rulesFailed) {
+    final ex = spec.exercises[exercise];
     for (final f in rulesFailed) {
       final v = vals[f];
       // Direction: the first value rule on this feature that fails; a shallow rep
@@ -144,14 +155,20 @@ class CueEngine {
         }
       }
       if (dir == 0 && rs.any((r) => r.ifShallow)) dir = 1;
-      final m = msgs[f]?[dir];
-      if (m == null) continue;
-      final r = ref[f];
-      final z = r == null || r.length < 2 || r[1] <= 0 ? 0.0 : (v! - r[0]) / r[1];
-      return Cue(feature: f, z: z, value: v!, en: m.$1, ms: m.$2);
+      final m = _messages[exercise]?[f]?[dir];
+      if (m == null || v == null) continue;
+      final r = ex?.cueRef[f];
+      final z = r == null || r.length < 2 || r[1] <= 0 ? 0.0 : (v - r[0]) / r[1];
+      return Cue(feature: f, z: z, value: v, en: m.$1, ms: m.$2);
     }
+    return null;
+  }
+
+  /// The feature furthest outside the range of correct reps, at least [minAbsZ] SDs out.
+  Cue? _rangeCue(String exercise, Map<String, double> vals) {
+    final ref = spec.exercises[exercise]?.cueRef ?? const {};
     Cue? best;
-    for (final e in msgs.entries) {
+    for (final e in (_messages[exercise] ?? const <String, Map<int, (String, String)>>{}).entries) {
       final r = ref[e.key];
       final v = vals[e.key];
       if (r == null || r.length < 2 || v == null || v.isNaN || r[1] <= 0) continue;
@@ -162,6 +179,6 @@ class CueEngine {
         best = Cue(feature: e.key, z: z, value: v, en: m.$1, ms: m.$2);
       }
     }
-    return best ?? Cue(feature: 'general', z: 0, value: double.nan, en: _general.$1, ms: _general.$2);
+    return best;
   }
 }

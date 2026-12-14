@@ -1,10 +1,10 @@
 // aqa_classifier.dart
-// Runs the exported per-exercise TFLite model on one preprocessed repetition
-// (Phase 5.4). Input [1, 100, channels] float32 (z-scored inside
+// Runs the exercise's shipped model (spec `deploy`: trees from JSON, or the TFLite TCN) on
+// one preprocessed repetition. TCN input [1, 100, channels] float32 (z-scored inside
 // buildModelInput), output [1, 1] = P(incorrect). The int8 model keeps float32
 // input/output, so no quantisation code is needed here.
 //
-// The model is ~43k parameters, so inference takes about a millisecond; it runs on
+// The TCNs have 28-43k parameters, so inference takes about a millisecond; it runs on
 // the calling isolate and the time is recorded for E3.
 
 import 'dart:typed_data';
@@ -24,6 +24,7 @@ class AqaVerdict {
     required this.variant,
     this.rulesFailed = const [],
     this.modelVerdict = true,
+    this.rulesDecide = true,
   });
 
   final double pIncorrect;
@@ -34,15 +35,19 @@ class AqaVerdict {
   final int inferenceUs;
   final String variant;
 
-  /// Cue features whose spec rule failed (rules.dart); any one makes the rep incorrect.
+  /// Cue features whose spec rule failed (rules.dart). Any one makes the rep incorrect
+  /// when [rulesDecide]; otherwise they are only logged and can supply the cue.
   final List<String> rulesFailed;
 
   /// False when the exercise is judged by its rules alone (spec model_verdict); the
   /// model's P is still computed and logged.
   final bool modelVerdict;
 
+  /// False when the model alone decides (spec rules_decide).
+  final bool rulesDecide;
+
   bool get modelIncorrect => modelVerdict && pIncorrect >= threshold;
-  bool get incorrect => modelIncorrect || rulesFailed.isNotEmpty;
+  bool get incorrect => modelIncorrect || (rulesDecide && rulesFailed.isNotEmpty);
 
   AqaVerdict withRules(List<String> failed) => AqaVerdict(
         pIncorrect: pIncorrect,
@@ -52,15 +57,19 @@ class AqaVerdict {
         variant: variant,
         rulesFailed: failed,
         modelVerdict: modelVerdict,
+        rulesDecide: rulesDecide,
       );
 }
 
 class AqaClassifier {
-  AqaClassifier(this.spec, {this.useInt8 = true, this.threads = 2});
+  AqaClassifier(this.spec, {this.useInt8 = true, this.threads = 2, this.forceDeploy});
 
   final PreprocessSpec spec;
   final bool useInt8;
   final int threads;
+
+  /// 'trees' or 'tcn' overrides the spec's deploy field (latency benchmark and tests only).
+  final String? forceDeploy;
   final _interpreters = <String, Interpreter>{};
   final _trees = <String, TreeEnsemble>{};
 
@@ -68,7 +77,7 @@ class AqaClassifier {
 
   bool _useTrees(String exercise) {
     final e = spec.exercises[exercise];
-    return e != null && e.trees != null && (e.deploy == 'trees' || e.model == null);
+    return e != null && e.trees != null && ((forceDeploy ?? e.deploy) == 'trees' || e.model == null);
   }
 
   /// Loads the exercise's model and runs a few warm-up calls.
@@ -121,6 +130,7 @@ class AqaClassifier {
         inferenceUs: sw.elapsedMicroseconds,
         variant: ts.variant,
         modelVerdict: spec.exercises[exercise]!.modelVerdict,
+        rulesDecide: spec.exercises[exercise]!.rulesDecide,
       );
     }
     final interp = _interpreters[exercise];
@@ -137,6 +147,7 @@ class AqaClassifier {
       inferenceUs: sw.elapsedMicroseconds,
       variant: m.variant,
       modelVerdict: spec.exercises[exercise]!.modelVerdict,
+      rulesDecide: spec.exercises[exercise]!.rulesDecide,
     );
   }
 

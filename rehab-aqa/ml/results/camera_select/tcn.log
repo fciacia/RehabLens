@@ -1,0 +1,414 @@
+[tcn/inline_lunge/rehab24_p03]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.733 auroc=0.860
+[tcn/inline_lunge/rehab24_p02]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.614 auroc=0.712
+[tcn/deep_squat/rehab24_p01]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.692 auroc=0.777
+[tcn/deep_squat/rehab24_p08]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.681 auroc=0.852
+[tcn/deep_squat/rehab24_p06]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.599 auroc=0.717
+[tcn/deep_squat/rehab24_p09]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.740 auroc=0.849
+[tcn/deep_squat/rehab24_p02]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.785 auroc=0.838
+[tcn/deep_squat/rehab24_p03]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.730 auroc=0.787
+[tcn/deep_squat/rehab24_p04]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.717 auroc=0.831
+[tcn/deep_squat/final]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.770 auroc=0.843
+[tcn/inline_lunge/rehab24_p03]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.710 auroc=0.717
+[tcn/inline_lunge/rehab24_p02]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.722 auroc=0.748
+[tcn/deep_squat/rehab24_p01]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.645 auroc=0.717
+[tcn/deep_squat/final]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.626 auroc=0.761
+[tcn/deep_squat/rehab24_p08]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.717 auroc=0.808
+[tcn/deep_squat/rehab24_p06]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.600 auroc=0.689
+[tcn/deep_squat/rehab24_p02]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.593 auroc=0.691
+[tcn/deep_squat/rehab24_p09]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.668 auroc=0.772
+[tcn/deep_squat/rehab24_p03]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.606 auroc=0.831
+[tcn/deep_squat/rehab24_p04]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.604 auroc=0.804
+[tcn/inline_lunge/rehab24_p03]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.711 auroc=0.767
+[tcn/inline_lunge/rehab24_p02]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.726 auroc=0.760
+[tcn/deep_squat/rehab24_p01]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.637 auroc=0.726
+[tcn/deep_squat/final]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.693 auroc=0.767
+[tcn/deep_squat/rehab24_p08]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.698 auroc=0.830
+[tcn/deep_squat/rehab24_p09]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.708 auroc=0.799
+[tcn/deep_squat/rehab24_p02]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.623 auroc=0.721
+[tcn/deep_squat/rehab24_p06]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.663 auroc=0.737
+[tcn/deep_squat/rehab24_p03]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.733 auroc=0.821
+[tcn/deep_squat/rehab24_p04]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.749 auroc=0.802
+[tcn/inline_lunge/rehab24_p02]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.569 auroc=0.629
+[tcn/inline_lunge/rehab24_p03]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.705 auroc=0.810
+[tcn/deep_squat/rehab24_p01]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.712 auroc=0.752
+[tcn/deep_squat/rehab24_p09]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.778 auroc=0.889
+[tcn/deep_squat/rehab24_p08]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.735 auroc=0.878
+[tcn/deep_squat/rehab24_p02]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.776 auroc=0.879
+[tcn/deep_squat/rehab24_p06]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.615 auroc=0.734
+[tcn/deep_squat/rehab24_p03]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.727 auroc=0.812
+[tcn/deep_squat/rehab24_p04]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.642 auroc=0.779
+[tcn/deep_squat/final]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.746 auroc=0.816
+[tcn/inline_lunge/rehab24_p02]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.520 auroc=0.626
+[tcn/inline_lunge/rehab24_p03]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.644 auroc=0.717
+[tcn/deep_squat/rehab24_p01]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.641 auroc=0.744
+[tcn/deep_squat/rehab24_p09]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.686 auroc=0.821
+[tcn/deep_squat/rehab24_p02]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.653 auroc=0.762
+[tcn/deep_squat/rehab24_p08]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.709 auroc=0.841
+[tcn/deep_squat/rehab24_p06]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.625 auroc=0.740
+[tcn/deep_squat/rehab24_p03]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.778 auroc=0.872
+[tcn/deep_squat/rehab24_p04]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.697 auroc=0.796
+[tcn/deep_squat/final]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.675 auroc=0.803
+[tcn/inline_lunge/rehab24_p02]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.578 auroc=0.658
+[tcn/inline_lunge/rehab24_p03]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.693 auroc=0.777
+[tcn/deep_squat/rehab24_p01]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.639 auroc=0.737
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.724 auroc=0.857
+[tcn/deep_squat/rehab24_p09]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.757 auroc=0.868
+[tcn/deep_squat/rehab24_p02]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.664 auroc=0.742
+[tcn/deep_squat/rehab24_p08]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.740 auroc=0.863
+[tcn/deep_squat/rehab24_p06]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.723 auroc=0.767
+[tcn/deep_squat/rehab24_p03]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.762 auroc=0.820
+[tcn/deep_squat/rehab24_p04]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.708 auroc=0.801
+[tcn/deep_squat/final]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.692 auroc=0.795
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.722 auroc=0.772
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.705 auroc=0.822
+[tcn/deep_squat/rehab24_p02]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.796 auroc=0.854
+[tcn/deep_squat/final]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.743 auroc=0.815
+[tcn/deep_squat/rehab24_p01]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.721 auroc=0.757
+[tcn/deep_squat/rehab24_p09]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.847 auroc=0.899
+[tcn/deep_squat/rehab24_p03]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.777 auroc=0.846
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.705 auroc=0.843
+[tcn/deep_squat/rehab24_p02]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.791 auroc=0.852
+[tcn/deep_squat/rehab24_p04]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.718 auroc=0.803
+[tcn/deep_squat/rehab24_p08]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.720 auroc=0.837
+[tcn/deep_squat/final]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.748 auroc=0.840
+[tcn/deep_squat/rehab24_p06]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.718 auroc=0.762
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.688 auroc=0.738
+[tcn/deep_squat/rehab24_p01]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.716 auroc=0.766
+[tcn/deep_squat/rehab24_p03]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.773 auroc=0.859
+[tcn/deep_squat/rehab24_p09]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.823 auroc=0.908
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.751 auroc=0.870
+[tcn/deep_squat/rehab24_p02]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.780 auroc=0.855
+[tcn/deep_squat/final]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.791 auroc=0.860
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.778 auroc=0.869
+[tcn/deep_squat/rehab24_p04]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.676 auroc=0.731
+[tcn/deep_squat/rehab24_p01]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.682 auroc=0.753
+[tcn/deep_squat/rehab24_p02]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.775 auroc=0.850
+[tcn/deep_squat/rehab24_p03]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.788 auroc=0.867
+[tcn/deep_squat/rehab24_p08]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.740 auroc=0.853
+[tcn/deep_squat/rehab24_p09]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.793 auroc=0.900
+[tcn/deep_squat/final]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.729 auroc=0.805
+[tcn/deep_squat/rehab24_p06]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.642 auroc=0.739
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.743 auroc=0.770
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.760 auroc=0.832
+[tcn/deep_squat/rehab24_p02]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.769 auroc=0.851
+[tcn/deep_squat/final]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.750 auroc=0.819
+[tcn/deep_squat/rehab24_p01]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.687 auroc=0.736
+[tcn/deep_squat/rehab24_p03]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.769 auroc=0.823
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.734 auroc=0.846
+[tcn/deep_squat/rehab24_p09]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.760 auroc=0.884
+[tcn/deep_squat/rehab24_p04]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.720 auroc=0.816
+[tcn/deep_squat/rehab24_p02]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.784 auroc=0.876
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.714 auroc=0.720
+[tcn/deep_squat/final]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.744 auroc=0.810
+[tcn/deep_squat/rehab24_p08]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.712 auroc=0.848
+[tcn/deep_squat/rehab24_p06]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.663 auroc=0.734
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.779 auroc=0.862
+[tcn/deep_squat/rehab24_p01]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.680 auroc=0.717
+[tcn/deep_squat/rehab24_p03]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.788 auroc=0.858
+[tcn/deep_squat/rehab24_p02]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.794 auroc=0.872
+[tcn/deep_squat/rehab24_p09]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.819 auroc=0.904
+[tcn/deep_squat/final]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.736 auroc=0.810
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.733 auroc=0.857
+[tcn/deep_squat/rehab24_p04]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.710 auroc=0.743
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.744 auroc=0.761
+[tcn/deep_squat/rehab24_p02]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.794 auroc=0.849
+[tcn/deep_squat/final]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.731 auroc=0.809
+[tcn/deep_squat/rehab24_p03]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.766 auroc=0.894
+[tcn/deep_squat/rehab24_p01]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.664 auroc=0.764
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.743 auroc=0.868
+[tcn/deep_squat/rehab24_p08]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.745 auroc=0.882
+[tcn/deep_squat/rehab24_p06]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.678 auroc=0.763
+[tcn/deep_squat/rehab24_p09]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.795 auroc=0.890
+[tcn/deep_squat/rehab24_p02]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.791 auroc=0.854
+[tcn/deep_squat/final]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.727 auroc=0.818
+[tcn/inline_lunge/rehab24_p03]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.724 auroc=0.859
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.710 auroc=0.743
+[tcn/deep_squat/rehab24_p03]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.756 auroc=0.863
+[tcn/deep_squat/rehab24_p04]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.725 auroc=0.799
+[tcn/deep_squat/rehab24_p01]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.653 auroc=0.724
+[tcn/deep_squat/rehab24_p09]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.837 auroc=0.896
+[tcn/deep_squat/rehab24_p02]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.784 auroc=0.835
+[tcn/inline_lunge/rehab24_p03] done {'recipe': {'views': 'app', 'source': 'camera'}, 'config': {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.4796396493911743, 'inner': (0.779074, 0.862093), 'seconds': 847}
+[tcn/deep_squat/final]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.748 auroc=0.825
+[tcn/deep_squat/rehab24_p08]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.745 auroc=0.863
+[tcn/deep_squat/rehab24_p06]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.694 auroc=0.776
+[tcn/deep_squat/rehab24_p03]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.724 auroc=0.866
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.674 auroc=0.749
+[tcn/deep_squat/rehab24_p02]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.801 auroc=0.850
+[tcn/deep_squat/rehab24_p01]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.678 auroc=0.735
+[tcn/deep_squat/rehab24_p04]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.665 auroc=0.731
+[tcn/deep_squat/rehab24_p09]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.800 auroc=0.887
+[tcn/deep_squat/final]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.723 auroc=0.817
+[tcn/deep_squat/final] done {'recipe': {'views': 'app', 'source': 'camera'}, 'config': {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}, 'threshold': 0.1433626413345337, 'inner': (0.791292, 0.859649), 'seconds': 907}
+[tcn/inline_lunge/rehab24_p04]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.670 auroc=0.785
+[tcn/deep_squat/rehab24_p02] done {'recipe': {'views': 'app', 'source': 'camera'}, 'config': {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}, 'threshold': 0.5722962617874146, 'inner': (0.801478, 0.85), 'seconds': 945}
+[tcn/deep_squat/rehab24_p03]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.766 auroc=0.856
+[tcn/inline_lunge/rehab24_p04]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.697 auroc=0.733
+[tcn/deep_squat/rehab24_p08]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.709 auroc=0.821
+[tcn/deep_squat/rehab24_p06]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.687 auroc=0.747
+[tcn/deep_squat/rehab24_p01]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.669 auroc=0.729
+[tcn/inline_lunge/rehab24_p06]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.489 auroc=0.485
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.727 auroc=0.750
+[tcn/deep_squat/rehab24_p09]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.795 auroc=0.891
+[tcn/deep_squat/rehab24_p04]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.645 auroc=0.708
+[tcn/inline_lunge/rehab24_p08]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.505 auroc=0.470
+[tcn/inline_lunge/rehab24_p06]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.577 auroc=0.590
+[tcn/inline_lunge/rehab24_p04]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.688 auroc=0.777
+[tcn/deep_squat/rehab24_p03]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.769 auroc=0.847
+[tcn/deep_squat/rehab24_p01]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.639 auroc=0.727
+[tcn/inline_lunge/rehab24_p08]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.631 auroc=0.597
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.646 auroc=0.739
+[tcn/deep_squat/rehab24_p09]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.792 auroc=0.888
+[tcn/deep_squat/rehab24_p08]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.735 auroc=0.835
+[tcn/deep_squat/rehab24_p06]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.665 auroc=0.723
+[tcn/inline_lunge/rehab24_p04]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.715 auroc=0.827
+[tcn/inline_lunge/rehab24_p06]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.545 auroc=0.606
+[tcn/deep_squat/rehab24_p04]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.702 auroc=0.769
+[tcn/deep_squat/rehab24_p03]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.743 auroc=0.836
+[tcn/inline_lunge/rehab24_p08]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.624 auroc=0.659
+[tcn/inline_lunge/rehab24_p04]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.721 auroc=0.767
+[tcn/deep_squat/rehab24_p01]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.680 auroc=0.748
+[tcn/inline_lunge/rehab24_p06]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.538 auroc=0.506
+[tcn/deep_squat/rehab24_p09]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.812 auroc=0.899
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.756 auroc=0.769
+[tcn/deep_squat/rehab24_p08]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.766 auroc=0.839
+[tcn/inline_lunge/rehab24_p08]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.457 auroc=0.452
+[tcn/deep_squat/rehab24_p06]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.672 auroc=0.736
+[tcn/inline_lunge/rehab24_p06]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.548 auroc=0.584
+[tcn/deep_squat/rehab24_p03] done {'recipe': {'views': 'both', 'source': 'ui>camera'}, 'config': {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}, 'threshold': 0.6769598126411438, 'inner': (0.787841, 0.867246), 'seconds': 1175}
+[tcn/deep_squat/rehab24_p01] done {'recipe': {'views': 'both', 'source': 'camera'}, 'config': {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.3580475449562073, 'inner': (0.721045, 0.756989), 'seconds': 1177}
+[tcn/deep_squat/rehab24_p04]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.655 auroc=0.727
+[tcn/inline_lunge/rehab24_p04]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.707 auroc=0.806
+[tcn/deep_squat/rehab24_p09] done {'recipe': {'views': 'both', 'source': 'camera'}, 'config': {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.191877543926239, 'inner': (0.847222, 0.899306), 'seconds': 1206}
+[tcn/inline_lunge/rehab24_p08]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.484 auroc=0.523
+[tcn/inline_lunge/rehab24_p02]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.699 auroc=0.769
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.737 auroc=0.785
+[tcn/inline_lunge/rehab24_p06]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.618 auroc=0.593
+[tcn/inline_lunge/rehab24_p09]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.541 auroc=0.538
+[tcn/inline_lunge/final]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.590 auroc=0.603
+[tcn/shoulder_abduction/rehab24_p01]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.832 auroc=0.900
+[tcn/deep_squat/rehab24_p08]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.749 auroc=0.862
+[tcn/deep_squat/rehab24_p06]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.692 auroc=0.748
+[tcn/deep_squat/rehab24_p04]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.665 auroc=0.725
+[tcn/inline_lunge/rehab24_p08]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.532 auroc=0.540
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.748 auroc=0.794
+[tcn/inline_lunge/rehab24_p09]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.610 auroc=0.639
+[tcn/inline_lunge/final]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.681 auroc=0.737
+[tcn/shoulder_abduction/rehab24_p01]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.680 auroc=0.822
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.623 auroc=0.611
+[tcn/inline_lunge/rehab24_p02] done {'recipe': {'views': 'app', 'source': 'ui>mocap>camera'}, 'config': {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.22794848680496216, 'inner': (0.756076, 0.769444), 'seconds': 1321}
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.678 auroc=0.645
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.767 auroc=0.811
+[tcn/inline_lunge/rehab24_p09]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.654 auroc=0.738
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.695 auroc=0.634
+[tcn/inline_lunge/final]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.708 auroc=0.771
+[tcn/deep_squat/rehab24_p04]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.671 auroc=0.728
+[tcn/deep_squat/rehab24_p08]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.768 auroc=0.855
+[tcn/deep_squat/rehab24_p06]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.718 auroc=0.769
+[tcn/shoulder_abduction/rehab24_p01]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.680 auroc=0.847
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.740 auroc=0.798
+[tcn/shoulder_abduction/rehab24_p02]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.641 auroc=0.719
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.603 auroc=0.623
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.567 auroc=0.581
+[tcn/inline_lunge/rehab24_p09]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.491 auroc=0.512
+[tcn/inline_lunge/final]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.583 auroc=0.598
+[tcn/shoulder_abduction/rehab24_p01]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.876 auroc=0.906
+[tcn/inline_lunge/rehab24_p09]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.574 auroc=0.581
+[tcn/shoulder_abduction/rehab24_p02]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.642 auroc=0.632
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.784 auroc=0.824
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.696 auroc=0.623
+[tcn/inline_lunge/final]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.575 auroc=0.616
+[tcn/deep_squat/rehab24_p04] done {'recipe': {'views': 'app', 'source': 'ui>mocap>camera'}, 'config': {'filters': 24, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.2801792621612549, 'inner': (0.749322, 0.801953), 'seconds': 1471}
+[tcn/deep_squat/rehab24_p08]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.735 auroc=0.833
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.601 auroc=0.609
+[tcn/shoulder_abduction/rehab24_p01]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.707 auroc=0.812
+[tcn/deep_squat/rehab24_p06]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.692 auroc=0.751
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.652 auroc=0.667
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.644 auroc=0.761
+[tcn/shoulder_abduction/rehab24_p02]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.599 auroc=0.671
+[tcn/inline_lunge/rehab24_p09]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.621 auroc=0.672
+[tcn/inline_lunge/final]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.658 auroc=0.680
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.591 auroc=0.586
+[tcn/shoulder_abduction/rehab24_p03]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.685 auroc=0.725
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.690 auroc=0.749
+[tcn/shoulder_abduction/rehab24_p01]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.716 auroc=0.837
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.656 auroc=0.627
+[tcn/shoulder_abduction/rehab24_p02]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.631 auroc=0.706
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.606 auroc=0.590
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.704 auroc=0.740
+[tcn/shoulder_abduction/rehab24_p03]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.575 auroc=0.616
+[tcn/deep_squat/rehab24_p06] done {'recipe': {'views': 'both', 'source': 'ui>mocap>camera'}, 'config': {'filters': 24, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.25248104333877563, 'inner': (0.722756, 0.766667), 'seconds': 1604}
+[tcn/deep_squat/rehab24_p08] done {'recipe': {'views': 'both', 'source': 'ui>mocap>camera'}, 'config': {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.12058533728122711, 'inner': (0.767898, 0.855097), 'seconds': 1616}
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.734 auroc=0.800
+[tcn/inline_lunge/final]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.760 auroc=0.795
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.806 auroc=0.892
+[tcn/shoulder_abduction/rehab24_p02]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.606 auroc=0.629
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.655 auroc=0.652
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.665 auroc=0.634
+[tcn/shoulder_abduction/rehab24_p03]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.575 auroc=0.673
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.692 auroc=0.779
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.788 auroc=0.856
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.613 auroc=0.696
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.647 auroc=0.659
+[tcn/shoulder_abduction/rehab24_p04]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.758 auroc=0.880
+[tcn/shoulder_abduction/rehab24_p06]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.659 auroc=0.758
+[tcn/shoulder_abduction/rehab24_p02]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.617 auroc=0.632
+[tcn/inline_lunge/final]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.724 auroc=0.778
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.619 auroc=0.632
+[tcn/shoulder_abduction/rehab24_p03]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.683 auroc=0.730
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.725 auroc=0.779
+[tcn/shoulder_abduction/rehab24_p04]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.704 auroc=0.804
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.832 auroc=0.900
+[tcn/shoulder_abduction/rehab24_p06]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.665 auroc=0.737
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.525 auroc=0.587
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.619 auroc=0.549
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.657 auroc=0.707
+[tcn/shoulder_abduction/rehab24_p03]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.582 auroc=0.651
+[tcn/inline_lunge/rehab24_p08]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.639 auroc=0.649
+[tcn/inline_lunge/final]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.722 auroc=0.778
+[tcn/inline_lunge/rehab24_p04]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.834 auroc=0.833
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.573 auroc=0.585
+[tcn/shoulder_abduction/rehab24_p04]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.685 auroc=0.806
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.850 auroc=0.908
+[tcn/shoulder_abduction/rehab24_p06]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.647 auroc=0.729
+[tcn/inline_lunge/rehab24_p08] done {'recipe': {'views': 'app', 'source': 'ui>camera'}, 'config': {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.3750625252723694, 'inner': (0.696237, 0.622504), 'seconds': 863}
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.599 auroc=0.578
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.685 auroc=0.734
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.633 auroc=0.630
+[tcn/shoulder_abduction/rehab24_p03]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.618 auroc=0.683
+[tcn/inline_lunge/rehab24_p04] done {'recipe': {'views': 'both', 'source': 'ui>camera'}, 'config': {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}, 'threshold': 0.16072320938110352, 'inner': (0.833854, 0.833333), 'seconds': 983}
+[tcn/shoulder_abduction/rehab24_p04]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.634 auroc=0.798
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.832 auroc=0.904
+[tcn/inline_lunge/final]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.690 auroc=0.759
+[tcn/shoulder_abduction/rehab24_p06]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.658 auroc=0.764
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.651 auroc=0.708
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.632 auroc=0.621
+[tcn/shoulder_abduction/rehab24_p08]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.706 auroc=0.760
+[tcn/shoulder_abduction/rehab24_p04]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.630 auroc=0.738
+[tcn/shoulder_abduction/rehab24_p09]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.730 auroc=0.758
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.642 auroc=0.615
+[tcn/shoulder_abduction/rehab24_p06]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.628 auroc=0.705
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.786 auroc=0.814
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.833 auroc=0.896
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.675 auroc=0.694
+[tcn/shoulder_abduction/rehab24_p08]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.671 auroc=0.805
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.548 auroc=0.597
+[tcn/inline_lunge/final]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.754 auroc=0.811
+[tcn/shoulder_abduction/rehab24_p09]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.664 auroc=0.723
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.658 auroc=0.710
+[tcn/shoulder_abduction/rehab24_p04]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.672 auroc=0.760
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.806 auroc=0.889
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.526 auroc=0.610
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.582 auroc=0.686
+[tcn/shoulder_abduction/rehab24_p06]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.637 auroc=0.714
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.633 auroc=0.614
+[tcn/shoulder_abduction/rehab24_p08]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.685 auroc=0.792
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.652 auroc=0.754
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.774 auroc=0.880
+[tcn/shoulder_abduction/rehab24_p09]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.654 auroc=0.776
+[tcn/inline_lunge/final]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.722 auroc=0.807
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.485 auroc=0.560
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.675 auroc=0.719
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.859 auroc=0.914
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.784 auroc=0.863
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.658 auroc=0.714
+[tcn/shoulder_abduction/rehab24_p08]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.733 auroc=0.797
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.575 auroc=0.628
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.462 auroc=0.614
+[tcn/shoulder_abduction/rehab24_p09]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.721 auroc=0.808
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.562 auroc=0.636
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.654 auroc=0.606
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.749 auroc=0.851
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.660 auroc=0.721
+[tcn/shoulder_abduction/rehab24_p08]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.675 auroc=0.759
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.814 auroc=0.895
+[tcn/inline_lunge/final]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.724 auroc=0.781
+[tcn/shoulder_abduction/rehab24_p09]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.609 auroc=0.701
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.511 auroc=0.648
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.641 auroc=0.729
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.733 auroc=0.858
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.660 auroc=0.706
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.685 auroc=0.746
+[tcn/shoulder_abduction/rehab24_p08]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.650 auroc=0.756
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.859 auroc=0.914
+[tcn/inline_lunge/rehab24_p06]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.698 auroc=0.678
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.555 auroc=0.706
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.732 auroc=0.859
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.627 auroc=0.716
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.781 auroc=0.798
+[tcn/inline_lunge/final]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.733 auroc=0.817
+[tcn/shoulder_abduction/rehab24_p09]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.583 auroc=0.724
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.733 auroc=0.843
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.708 auroc=0.800
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.593 auroc=0.724
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.597 auroc=0.698
+[tcn/shoulder_abduction/rehab24_p02]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.536 auroc=0.640
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.712 auroc=0.742
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.738 auroc=0.752
+[tcn/shoulder_abduction/rehab24_p01]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.868 auroc=0.898
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.724 auroc=0.851
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.618 auroc=0.733
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.691 auroc=0.789
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.704 auroc=0.747
+[tcn/inline_lunge/rehab24_p06] done {'recipe': {'views': 'both', 'source': 'ui>mocap>camera'}, 'config': {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}, 'threshold': 0.34511256217956543, 'inner': (0.698438, 0.678472), 'seconds': 1377}
+[tcn/inline_lunge/final]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.751 auroc=0.798
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.603 auroc=0.702
+[tcn/shoulder_abduction/rehab24_p02] done {'recipe': {'views': 'app', 'source': 'ui>camera'}, 'config': {'filters': 24, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.4668850302696228, 'inner': (0.642105, 0.632164), 'seconds': 956}
+[tcn/shoulder_abduction/rehab24_p01] done {'recipe': {'views': 'both', 'source': 'camera'}, 'config': {'filters': 24, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.10043348371982574, 'inner': (0.87641, 0.905702), 'seconds': 1103}
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.733 auroc=0.856
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.689 auroc=0.743
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.713 auroc=0.744
+[tcn/shoulder_abduction/rehab24_p03]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.643 auroc=0.699
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.504 auroc=0.600
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.689 auroc=0.763
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.777 auroc=0.878
+[tcn/shoulder_abduction/final]     recipe {'views': 'app', 'source': 'camera'}: bal_acc=0.751 auroc=0.812
+[tcn/shoulder_abduction/rehab24_p03] done {'recipe': {'views': 'app', 'source': 'camera'}, 'config': {'filters': 24, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.49945926666259766, 'inner': (0.684649, 0.724854), 'seconds': 879}
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.704 auroc=0.766
+[tcn/inline_lunge/final]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.724 auroc=0.798
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.546 auroc=0.746
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.707 auroc=0.810
+[tcn/inline_lunge/rehab24_p09]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.653 auroc=0.758
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.742 auroc=0.864
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.677 auroc=0.746
+[tcn/shoulder_abduction/final]     recipe {'views': 'app', 'source': 'ui>camera'}: bal_acc=0.710 auroc=0.799
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.568 auroc=0.682
+[tcn/shoulder_abduction/rehab24_p04]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.749 auroc=0.865
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.677 auroc=0.762
+[tcn/inline_lunge/final]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.699 auroc=0.825
+[tcn/inline_lunge/final] done {'recipe': {'views': 'app', 'source': 'ui>mocap>camera'}, 'config': {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.3073011636734009, 'inner': (0.760442, 0.794595), 'seconds': 1274}
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.647 auroc=0.765
+[tcn/shoulder_abduction/final]     recipe {'views': 'app', 'source': 'ui>mocap>camera'}: bal_acc=0.739 auroc=0.836
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.730 auroc=0.805
+[tcn/inline_lunge/rehab24_p09] done {'recipe': {'views': 'app', 'source': 'ui>mocap>camera'}, 'config': {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}, 'threshold': 0.15152478218078613, 'inner': (0.786268, 0.813584), 'seconds': 1302}
+[tcn/shoulder_abduction/rehab24_p04] done {'recipe': {'views': 'app', 'source': 'camera'}, 'config': {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}, 'threshold': 0.40491923689842224, 'inner': (0.783929, 0.863095), 'seconds': 864}
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.703 auroc=0.768
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.679 auroc=0.776
+[tcn/shoulder_abduction/rehab24_p06]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.607 auroc=0.763
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.711 auroc=0.781
+[tcn/shoulder_abduction/final]     recipe {'views': 'both', 'source': 'camera'}: bal_acc=0.728 auroc=0.810
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.656 auroc=0.739
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.712 auroc=0.768
+[tcn/shoulder_abduction/final]     recipe {'views': 'both', 'source': 'ui>camera'}: bal_acc=0.650 auroc=0.765
+[tcn/shoulder_abduction/rehab24_p06] done {'recipe': {'views': 'app', 'source': 'ui>camera'}, 'config': {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.45143362879753113, 'inner': (0.780521, 0.798015), 'seconds': 951}
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.685 auroc=0.757
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.681 auroc=0.783
+[tcn/shoulder_abduction/final]     recipe {'views': 'both', 'source': 'ui>mocap>camera'}: bal_acc=0.622 auroc=0.765
+[tcn/shoulder_abduction/rehab24_p09]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.702 auroc=0.763
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.665 auroc=0.771
+[tcn/shoulder_abduction/final]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.758 auroc=0.804
+[tcn/shoulder_abduction/rehab24_p09] done {'recipe': {'views': 'app', 'source': 'camera'}, 'config': {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.36416587233543396, 'inner': (0.738499, 0.752119), 'seconds': 831}
+[tcn/shoulder_abduction/final]     config {'filters': 24, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.736 auroc=0.790
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.732 auroc=0.810
+[tcn/shoulder_abduction/final]     config {'filters': 24, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.743 auroc=0.796
+[tcn/shoulder_abduction/rehab24_p08]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.724 auroc=0.777
+[tcn/shoulder_abduction/final]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.728 auroc=0.820
+[tcn/shoulder_abduction/final]     config {'filters': 24, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.714 auroc=0.802
+[tcn/shoulder_abduction/rehab24_p08] done {'recipe': {'views': 'both', 'source': 'camera'}, 'config': {'filters': 24, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.07436761260032654, 'inner': (0.732895, 0.797076), 'seconds': 1012}
+[tcn/shoulder_abduction/final]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.708 auroc=0.805
+[tcn/shoulder_abduction/final]     config {'filters': 48, 'kernel_size': 5, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.714 auroc=0.797
+[tcn/shoulder_abduction/final]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.729 auroc=0.809
+[tcn/shoulder_abduction/final]     config {'filters': 48, 'kernel_size': 7, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.722 auroc=0.807
+[tcn/shoulder_abduction/final]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.3, 'lr': 0.001}: bal_acc=0.692 auroc=0.794
+[tcn/shoulder_abduction/final]     config {'filters': 48, 'kernel_size': 9, 'dropout': 0.5, 'lr': 0.001}: bal_acc=0.707 auroc=0.804
+[tcn/shoulder_abduction/final] done {'recipe': {'views': 'app', 'source': 'camera'}, 'config': {'filters': 24, 'kernel_size': 5, 'dropout': 0.3, 'lr': 0.001}, 'threshold': 0.11484330892562866, 'inner': (0.758209, 0.804478), 'seconds': 762}

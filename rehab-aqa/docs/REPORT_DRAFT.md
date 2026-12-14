@@ -1,16 +1,16 @@
 # On-device action quality assessment for rehabilitation exercises: draft report
 
-*Draft for the final-year project report (Felicia Sia Xin Rou; supervisor Wai Lam Hoo, UM). Numbers come from the files named in each section; the commands to reproduce them are in the appendix. Last updated 4 Dec 2026.*
+*Draft for the final-year project report (Felicia Sia Xin Rou; supervisor Wai Lam Hoo, UM). Numbers come from the files named in each section; the commands to reproduce them are in the appendix. Last updated 14 Dec 2026. The models in the app changed on 14 Dec 2026: section 3.4 describes them, and sections 3.1–3.3 describe the earlier rounds.*
 
 ## Abstract
 
 The project builds a phone app that watches a rehabilitation exercise through the camera and says, after each repetition, whether it was done correctly and what to fix. All processing stays on the phone. A shared preprocessing pipeline turns Kinect, motion-capture and camera (BlazePose / ML Kit) skeletons into one 100-frame representation per repetition.
 
-On UI-PRMD's 23 published cross-subject folds (E1), a size-capped tree model that runs on the phone reaches **87.3%** mean accuracy and **72.2%** on inline lunge. Both are above the best published result (LITEMV, 78.8% / 71.3%). A larger tree model reaches 90.1% but does not fit the 80k size budget.
+On UI-PRMD's 23 published cross-subject folds (E1), a size-capped tree model small enough for the phone reaches **87.3%** mean accuracy and **72.2%** on inline lunge at threshold 0.5. Both are above the best published result (LITEMV, 78.8% / 71.3%). At the sensitivity-favouring threshold the lunge target is not met, and the gain in sensitivity over a re-run of LITEMV (0.902 vs 0.893) is not significant. This is a benchmark score on Kinect data; the models in the app are trained and scored separately on camera data.
 
 On REHAB24-6 (E2), going from motion capture to camera landmarks costs 1–5 points for squat and abduction. A model trained only on UI-PRMD does not transfer to REHAB24-6's definition of an incorrect repetition.
 
-End to end on two held-out people (E3), the app pipeline counts repetitions almost perfectly (F1 0.97–1.00). It judges shoulder abduction correctly 95% of the time, but squat and lunge only 54–55%.
+For each exercise, trees and a temporal convolutional network (TCN) were compared by leave-one-person-out tests on camera data. End to end on two held-out people (E3), the app pipeline counts repetitions almost perfectly (F1 0.97–1.00) and judges abduction correctly 95.1% of the time (trees) and lunge 85.4% (TCN). These two people had been looked at in earlier rounds, so the scores are not a first look. Squat is the exception: the camera dataset labels deeper squats as the incorrect ones, the opposite of UI-PRMD's standard, and the camera-trained model (60.0% on the held-out people) marked every good deep squat in the author's phone recordings as incorrect. The app therefore judges squat by form rules taken from UI-PRMD's standard. They agree with 90.2% of the author's recorded squats, on which they were also set, but with only 50.0% of the held-out people's labels. Sit-to-stand has no camera data, so its accuracy on a camera is not known.
 
 ## 1. Data
 
@@ -43,7 +43,7 @@ Two camera-specific fixes were found on REHAB24-6 (`scripts/22_blazepose_quality
 
 - **Canonical side.** Lunges are mirrored so the front leg is always the right one, and abduction so the moving arm is always on the same side.
 - **Per-rep features.** 10 statistics (min, max, range, mean, SD, time of max and min, 10th, 50th and 90th percentiles) for each channel and its velocity. They are taken from the raw signal ("stats") or from the change relative to the rep's own start pose ("delta").
-- **Shipped model: size-capped trees.** 100 extra-trees or random-forest trees of depth ≤ 8, so at most 51,100 nodes, within the 80k budget. They run in Dart from JSON (`lib/core/aqa/tree_model.dart`, matching sklearn to within 1e-4).
+- **Size-capped trees** (the E1 model; in the app for abduction and sit-to-stand). 100 extra-trees or random-forest trees of depth ≤ 8, so at most 51,100 nodes, within the 80k budget. They run in Dart from JSON (`lib/core/aqa/tree_model.dart`, matching sklearn to within 1e-4).
 - **Compared models:**
   - rules;
   - random forest on 9 angles;
@@ -54,13 +54,13 @@ Two camera-specific fixes were found on REHAB24-6 (`scripts/22_blazepose_quality
 
 ### 2.3 App (`rehab-aqa/lib`)
 
-- **Pipeline.** Camera → ML Kit pose (about 24 fps) → rep segmenter → preprocessing → tree model → verdict and cue.
+- **Pipeline.** Camera → ML Kit pose (about 24 fps) → rep segmenter → preprocessing → the exercise's model (trees or int8 TCN) → verdict and cue. The model alone decides correct or incorrect, and joint angles choose the cue; squat is the exception and is judged by its form rules (since 14 Dec 2026, section 3.4).
 - **Rep segmenter.** A hysteresis state machine on the exercise's driving angle. It uses the visible side's knee or shoulder, a median-of-3 filter, and thresholds that adapt to the person's resting angle. The thresholds were tuned on REHAB24-6 with a Python twin (`scripts/31_segmenter_sim.py`).
 - **Cues.** Each cue names the peak-angle feature furthest outside the range of correct reps (mean ± SD from REHAB24-6 BlazePose, or UI-PRMD for sit-to-stand), in English or Malay, and can be spoken.
 - **Screens.**
   - Home: the exercise picker with camera placement and how-to text.
   - Live exercise: rep count, verdict and cue, and a "step back" hint when the needed joints are out of view.
-  - Results: the reps with skeleton replay and "this verdict is wrong" feedback.
+  - Results: the reps with skeleton replay, "this verdict is wrong" feedback, and a PDF report the user can choose to share with a therapist.
   - Progress: range-of-motion and correct-rate charts.
   - Settings: English / Malay, monitoring, JSON export and a latency benchmark.
 - **Storage.** Everything is kept in on-device SQLite; no video is stored or sent.
@@ -84,7 +84,7 @@ Accuracy at threshold 0.5, mean over the folds of each exercise:
 | **Small trees (shipped)** | **87.2** | **72.2** | **91.3** | **98.4** | **87.3** | ≤ 51k nodes (1.4–4.5k used) |
 | v3 trees | 90.0 | 79.2 | 91.3 | 100.0 | 90.1 | unbounded |
 
-Distillation helped only on squat (+5.0 points over TCN v2, matching the random forest). On the other three exercises the student did worse than the plain TCN (lunge −6.9, sit-to-stand −3.3, abduction −1.6), and its mean (80.7%) is below TCN v2 (82.4%). It seems to have learned the teacher's mistakes on the hardest exercise. The small trees beat both TCNs on every exercise except squat, so they are what the app ships.
+Distillation helped only on squat (+5.0 points over TCN v2, matching the random forest). On the other three exercises the student did worse than the plain TCN (lunge −6.9, sit-to-stand −3.3, abduction −1.6), and its mean (80.7%) is below TCN v2 (82.4%). It seems to have learned the teacher's mistakes on the hardest exercise. The small trees beat both TCNs on every exercise except squat, so they were what the app shipped at that point (section 3.4 has the current models).
 
 **Uncertainty and significance** (`ml/results/e1/final_compare/`). The shipped trees' mean accuracy is 87.3% (95% bootstrap CI 82.5–93.2), sensitivity 0.902, specificity 0.850, AUROC 0.935. Over all 23 folds (Wilcoxon, Holm-corrected), they are more accurate than rules (p = 0.007), TCN v1 (0.002), TCN v2, the distilled TCN and the random forest (each 0.046). Their sensitivity is higher than rules (0.005), TCN v1 (0.005) and TCN v2 (0.038). The unbounded v3 trees are more accurate than the shipped ones (0.046). Against the published models re-run with the authors' code (DeepRehabPile, same folds), the shipped trees are more accurate than LITEMV (p = 0.039), MotionGRU (0.023) and ST-GCN (0.001). Their sensitivity (0.902) is above LITEMV's (0.893), the proposal's main measure, but not significantly (p = 0.86); it is significantly higher than ST-GCN's (0.045) but not MotionGRU's (0.085). The re-runs fall short of the published accuracies (LITEMV 76.4% vs 78.8%, lunge 55.1% vs 71.3%). ST-GCN was run once per fold instead of 5 times to save time, so its numbers are weaker than the authors'.
 
@@ -105,7 +105,7 @@ The configs the nested CV chooses most often are unchanged, so the app's exporte
 
 ### 3.2 E2: from depth sensor to camera, REHAB24-6 (`ml/results/e2/e2_summary.csv`)
 
-These are leave-one-person-out accuracies over the 8 non-hold-out people at threshold 0.5. The tree rows use extra-trees on "stats" features.
+These are leave-one-person-out accuracies over the 8 non-hold-out people at threshold 0.5. The tree rows use extra-trees on "stats" features. The summary file also gives subject-bootstrap 95% CIs; with 6–7 people they are wide (for example 49.6–80.5% for the lunge TCN on BlazePose 3D).
 
 | Condition | Squat | Lunge | Abduction |
 |---|---|---|---|
@@ -119,7 +119,9 @@ These are leave-one-person-out accuracies over the 8 non-hold-out people at thre
 - **2D vs 3D:** similar for squat; 3D is better for abduction once the depth scale is fixed.
 - **Zero-shot transfer fails.** On squat it is far below chance (26.5%), so a UI-PRMD-trained model's verdicts are largely the reverse of REHAB24-6's labels. The two datasets define "incorrect" differently (UI-PRMD: one scripted error style per exercise; REHAB24-6: several error types), so the phone model is trained on REHAB24-6 camera data where it exists.
 
-### 3.3 E3: end to end on the hold-out people (`ml/results/e3/e3_summary.csv`, `segmenter_sim_grid.csv`)
+### 3.3 E3, earlier rounds: end to end on the hold-out people (`ml/results/e3/round_2026-12-06/`, `segmenter_sim_grid.csv`)
+
+*This section records the rounds up to 6 Dec 2026. The current models and scores are in section 3.4.*
 
 The hold-out people's whole videos go through the app's pipeline twin: rep segmenter, quality gating, preprocessing and the final shipped trees. The shipped model's training set was chosen by LOSO on the other people (`training_choice.csv`): REHAB-only for squat and abduction, UI-PRMD + REHAB for lunge.
 
@@ -269,14 +271,76 @@ The `knee_range` rule is less safe on ML Kit than on MediaPipe. On MediaPipe it 
 
 On the same frames, ML Kit and MediaPipe give similar joint angles: mean absolute difference 2.9–4.3° in 2D and 4.2–5.4° in 3D, correlation 0.83–0.93 (2D) and 0.70–0.91 (3D). The squat stays the weak point: the REHAB24-6-trained squat model misses most incorrect squats with either pose model. Lunge comes out better on ML Kit than on MediaPipe (53.7%), and abduction worse (95.1%). With 2 people these differences are within chance. The clip test was run before the UI-PRMD form rules for lunge and abduction (5 Dec 2026). With them, the abduction result is expected to fall as in the Python twin (95.1% → 73.2%); the clip test should be re-run on the phone.
 
+### 3.4 Models chosen on camera data (14 Dec 2026)
+
+**What changed and why.** Until 6 Dec the app's settings were chosen on Kinect data, its thresholds were set by hand after phone tests, and hand-written rules could overrule the model. In the E3 pipeline the rules lowered abduction from 95.1% to 73.2%. In this round the model alone decides the verdict (squat was changed back to its rules at the end, below), and the model is chosen for each exercise on camera data. The change to "the model decides" was made after seeing those hold-out results.
+
+**Method** (`ml/scripts/50_camera_select.py`, `ml/results/camera_select/`). The tree and TCN candidates were compared by nested leave-one-person-out cross-validation on the REHAB24-6 development people (7, 6 and 7 people for squat, lunge and abduction). Settings, training source and threshold were chosen in the inner folds. The criterion was fixed beforehand: balanced accuracy at 0.5, replacing the model in the app only if it improves. The sensitivity-favouring threshold is used only if it costs at most 2 points of accuracy; it cost more for every exercise, so all thresholds are 0.5. The TCN grid covered 24 and 48 filters, kernels 5, 7 and 9, and dropout 0.3 and 0.5. Scores are averages over 5 single models, because the app runs one model, not an average of five.
+
+| Exercise | Model | Accuracy (95% CI) | Balanced accuracy | Sensitivity | Specificity | AUROC |
+|---|---|---|---|---|---|---|
+| Squat | Previous trees | 80.0% (67.0–91.9) | 68.0% | 0.42 | 0.94 | 0.77 |
+| | Re-tuned trees | 76.0% (58.6–89.2) | 66.2% | 0.45 | 0.87 | 0.77 |
+| | **TCN (chosen)** | 73.9% (64.7–82.6) | **69.2%** | 0.59 | 0.79 | 0.83 |
+| Lunge | Previous trees | 55.4% (46.2–66.2) | 52.3% | 0.73 | 0.32 | 0.55 |
+| | Re-tuned trees | 52.9% (48.4–58.0) | 48.6% | 0.78 | 0.20 | 0.52 |
+| | **TCN (chosen)** | 70.4% (56.3–83.6) | **72.2%** | 0.60 | 0.84 | 0.74 |
+| Abduction | **Previous trees (kept)** | 80.2% (59.6–98.1) | **80.2%** | 0.81 | 0.80 | 0.86 |
+| | Re-tuned trees | 78.1% (61.6–94.1) | 78.0% | 0.75 | 0.81 | 0.84 |
+| | TCN | 71.4% (60.3–83.4) | 71.2% | 0.62 | 0.80 | 0.77 |
+
+- **Lunge** gains 15 points of accuracy. The previous trees were below always answering "incorrect", the majority class (57.4%).
+- **Squat** is close. The TCN wins by 1.2 points of balanced accuracy, far inside the confidence intervals, and has 6 points less accuracy. Always answering "correct" already scores 73.5%.
+- **The lunge TCN** was trained on UI-PRMD, then REHAB24-6 motion capture, then camera landmarks, as the proposal describes. The squat TCN did best on camera data alone.
+- The final TCNs have 36,521 (squat) and 27,641 (lunge) parameters, and 62 and 53 KB as int8 files.
+
+**Sit-to-stand** (`ml/scripts/51_sit_to_stand.py`). REHAB24-6 has no sit-to-stand, so camera error was simulated: the difference between motion capture and BlazePose on the other exercises was added to UI-PRMD reps. The previous model scores 90.7% on clean UI-PRMD but 50.1% on simulated camera reps, no better than chance. A model that uses only the 9 joint angles and is trained with simulated error scores 88.1% clean and 83.2% simulated (sensitivity 0.80, specificity 0.86). The limit fixed beforehand was 88.7% clean; it was relaxed by 0.6 points after seeing these results, because the only models above it failed on simulated camera data. The 83.2% has not been checked on real camera data.
+
+**E3 with the new models** (`ml/scripts/53_score_e3.py`, `ml/results/e3/e3_summary.csv`). The models and settings were frozen (`frozen_models_2026-12-14.sha256`) and scored once on hold-out people 5 and 7 with the Python twin of the app:
+
+| Exercise | Reps scored | Accuracy | Sensitivity | Specificity | 6 Dec round, with rules | Earlier models without rules, at 0.5 |
+|---|---|---|---|---|---|---|
+| Squat | 40 of 40 | 60.0% | 0.20 | 1.00 | 50.0% | 52.5% |
+| Lunge | 41 of 45 | 85.4% | 0.90 | 0.81 | 56.1% | 53.7% |
+| Abduction | 41 of 41 | 95.1% | 0.95 | 0.95 | 73.2% | 95.1% |
+
+- The abduction model is the same as before; its gain comes only from removing the rules and returning the threshold to 0.5. Because that decision drew on these same people, 95.1% is not independent evidence. The lunge gain comes from the new model.
+- Squat catches only 4 of 20 incorrect reps.
+- With 2 people who had been viewed in earlier rounds, these numbers are rough and not a first look.
+
+**Squat on the phone recordings** (`ml/scripts/54_squat_phone_check.py`, `ml/results/phone/squat_check_2026-12-14.txt`). As a sanity check, not for tuning, the 61 labelled phone squats were replayed. 55 were judged: 33 incorrect and 22 correct.
+
+| What decides | Incorrect squats caught | Correct squats passed | End-to-end accuracy |
+|---|---|---|---|
+| TCN (chosen above) | 33 / 33 | 0 / 22 | 54.1% |
+| Previous trees, 0.5 | 0 / 33 | 13 / 22 | 21.3% |
+| Depth and trunk rules alone | 33 / 33 | 22 / 22 | 90.2% |
+
+The TCN marks every squat incorrect. The likely cause is the label conflict described in section 3.3. In the REHAB24-6 development data the incorrect squats are the deeper ones (median smallest knee angle 64°, against 75° for correct ones), while UI-PRMD and the app require the hips to go below the knees. A model trained on these camera labels therefore treats a good deep squat as an error, and more training on the same labels cannot fix that. The 90.2% of the rules is optimistic, because the rules were set on these recordings.
+
+**Squat is judged by its form rules.** One alternative was tested: a model that follows the right standard, trained on UI-PRMD with the sit-to-stand recipe unchanged (`ml/scripts/55_squat_standard.py`).
+
+| What decides | UI-PRMD, clean | UI-PRMD, simulated camera | Phone recordings (end to end) | Hold-out people (E3) |
+|---|---|---|---|---|
+| Form rules | 57.2% (0.14 / 1.00) | 57.4% (0.16 / 0.99) | **90.2%** (22 of 22 correct passed) | 50.0% (1.00 / 0.00) |
+| UI-PRMD angle model | 87.8% (0.91 / 0.84) | 83.9% (0.92 / 0.76) | 54.1% (0 of 22 correct passed) | not scored |
+| Camera-trained TCN | not scored | not scored | 54.1% (0 of 22 correct passed) | 60.0% (0.20 / 1.00) |
+
+Sensitivity and specificity are in brackets. Both models reject every good squat on the phone, so the app uses the rules, and the TCN's score is only logged. This choice was made after seeing the phone recordings and departs from the criterion fixed beforehand, which chose the TCN. The rules check two things, depth and trunk flexion. They catch only 14% of UI-PRMD's scripted incorrect squats, so a "correct" verdict means "deep enough and not bent too far forward", not "free of every error".
+
+The UI-PRMD angle model is also a warning for sit-to-stand, which uses the same recipe: 83.9% with simulated camera error did not carry over to the phone. The sit-to-stand score of 83.2% may not either.
+
 ## 4. Limitations
 
+- Squat is judged by depth and trunk rules, not by a learned model, and its 90.2% comes from one person's recordings on which the rules were set. Against REHAB24-6's labels, which follow the opposite depth standard, the rules score 50.0% (section 3.4).
+- The phone recordings are the author's own sessions with the app. They were used in early December to set rules and thresholds, and on 14 Dec only as a check. They are not a study with participants.
+
 - UI-PRMD and REHAB24-6 errors are deliberate errors by healthy volunteers, not patients.
-- E2 and E3 cover 3 exercises; sit-to-stand is evaluated only on UI-PRMD.
-- E3 has two people (126 reps), so its numbers are rough. The squat and lunge results show that these models are not yet reliable for new people.
+- E2 and E3 cover 3 exercises; sit-to-stand is evaluated only on UI-PRMD, clean and with simulated camera error.
+- E3 has two people (126 reps), already viewed in earlier rounds, so its numbers are rough. The squat result shows that this model is not reliable for new people.
 - The E1 tree numbers are somewhat optimistic because the design choices were explored on the same folds.
 - ML Kit and MediaPipe agree to within about 3–5° on joint angles (clip test), but verdicts differ on 15–31% of the hold-out reps. The models were trained on MediaPipe landmarks, so the app's ML Kit input is a domain shift.
-- The form rules follow UI-PRMD's standard, which REHAB24-6's correct squats (6–7% past parallel) and abductions (23% reach 150°) do not meet. A user judged by the app is held to UI-PRMD's form, and the app's agreement with REHAB24-6's labels is lower for it.
+- The form rules, which decide the squat verdict and can supply the cue elsewhere, follow UI-PRMD's standard, which REHAB24-6's correct squats (6–7% past parallel) and abductions (23% reach 150°) do not meet. The app's instructions teach UI-PRMD's form, so for lunge and abduction a cue and a verdict can follow different standards.
 - A joint four-exercise model gave no significant gain: joint trees 86.8% vs 87.3% (p = 0.61), joint TCN 81.1% vs 82.4% for the per-exercise TCN (p = 0.72).
 
 ## Appendix: reproducing the numbers
@@ -294,4 +358,10 @@ python scripts/32_cue_ref.py --spec <app>/assets/models/preprocess_spec.json    
 python scripts/40_run_e2.py                                                                             # E2
 python scripts/42_final_model_e3.py --out <app root> ; python scripts/35_tree_fixtures.py --out <app root>   # final model, E3b
 python scripts/48_uiprmd_standard.py --tag v7_lopo                                                       # UI-PRMD form rules on the datasets
+python scripts/50_camera_select.py run --family shipped,trees,tcn ; python scripts/50_camera_select.py seeds --family shipped,trees,tcn ; python scripts/50_camera_select.py summary   # model choice (3.4)
+python scripts/51_sit_to_stand.py --export <app root>                                                    # sit-to-stand (3.4)
+python scripts/52_export_camera.py --out <app root> ; python scripts/35_tree_fixtures.py --out <app root>   # export the chosen models
+python scripts/53_score_e3.py --app <app root>                                                           # E3 (3.4)
+python scripts/54_squat_phone_check.py --app <app root> --logs <logs> --labels <labels.json>             # squat check (3.4)
+python scripts/55_squat_standard.py --app <app root> --logs <logs> --labels <labels.json>                # squat: rules or a UI-PRMD model (3.4)
 ```

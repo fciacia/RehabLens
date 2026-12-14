@@ -61,6 +61,8 @@ class TCNAdapter:
         if self.grid_name == "v2":
             # Smaller, more regularised nets: the 102-180 reps per exercise overfit the v1 grid.
             return grid(filters=(24, 48), kernel_size=(7,), dropout=(0.3, 0.5), lr=(1e-3,))
+        if self.grid_name == "v3":  # v2 with the kernel size tuned too (proposal V-D model selection)
+            return grid(filters=(24, 48), kernel_size=(5, 7, 9), dropout=(0.3, 0.5), lr=(1e-3,))
         # 8 configs: kernel fixed at 7 (receptive field 97 covers the whole repetition).
         return grid(filters=(32, 64), kernel_size=(7,), dropout=(0.1, 0.3), lr=(1e-3, 3e-3))
 

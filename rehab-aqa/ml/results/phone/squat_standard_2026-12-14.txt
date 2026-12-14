@@ -1,0 +1,9 @@
+clean UI-PRMD rules {'accuracy': 0.572, 'sensitivity': 0.144, 'specificity': 1.0}
+clean UI-PRMD model {'accuracy': 0.878, 'sensitivity': 0.911, 'specificity': 0.844}
+clean UI-PRMD model or rules {'accuracy': 0.878, 'sensitivity': 0.911, 'specificity': 0.844}
+simulated camera rules {'accuracy': 0.574, 'sensitivity': 0.158, 'specificity': 0.991}
+simulated camera model {'accuracy': 0.839, 'sensitivity': 0.918, 'specificity': 0.76}
+simulated camera model or rules {'accuracy': 0.839, 'sensitivity': 0.918, 'specificity': 0.76}
+phone rules incorrect caught 33/33 correct passed 22/22 end to end 90.2%
+phone model incorrect caught 33/33 correct passed 0/22 end to end 54.1%
+phone model or rules incorrect caught 33/33 correct passed 0/22 end to end 54.1%

@@ -11,7 +11,7 @@ import 'package:ryo/core/aqa/preprocess_spec.dart';
 import 'package:ryo/core/aqa/rules.dart';
 import 'package:ryo/data/local_store.dart';
 
-PreprocessSpec _spec() => PreprocessSpec.fromJson({
+PreprocessSpec _spec({bool rulesDecide = true}) => PreprocessSpec.fromJson({
       'version': 1,
       'joints': List.generate(12, (i) => 'j$i'),
       'mlkit_index': List.generate(12, (i) => i),
@@ -28,6 +28,7 @@ PreprocessSpec _spec() => PreprocessSpec.fromJson({
       'exercises': {
         'deep_squat': {
           'threshold': 0.5,
+          'rules_decide': rulesDecide,
           'segmenter': {
             'signal': 'mean_knee', 'inverted': false, 'start': 'up', 'enter_deg': 155, 'bottom_deg': 140,
             'exit_deg': 160, 'min_rep_ms': 800, 'max_rep_ms': 10000,
@@ -92,6 +93,16 @@ void main() {
       expect(c.feature, 'knee_min');
       expect(c.en, contains('deeper'));
     });
+  });
+
+  test('where the model decides, the angle furthest from the correct range is cued before a failed rule', () {
+    final c = CueEngine(_spec(rulesDecide: false));
+    // z: trunk (90 - 33) / 10 = 5.7, knee (140 - 79) / 13 = 4.7
+    expect(c.cueFor('deep_squat', _peaks(knee: 140, trunk: 90), incorrect: true, rulesFailed: ['knee_min'])!.feature, 'trunk_max');
+    // Nothing stands out: the failed rule is the fallback, not the general cue.
+    expect(c.cueFor('deep_squat', _peaks(), incorrect: true, rulesFailed: ['knee_min'])!.feature, isNot('trunk_max'));
+    // A correct rep is never cued, whatever the rules say.
+    expect(c.cueFor('deep_squat', _peaks(knee: 140), incorrect: false, rulesFailed: ['knee_min']), isNull);
   });
 
   test('cue values match ml/rehab/cues.py definitions', () {

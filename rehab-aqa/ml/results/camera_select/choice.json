@@ -1,0 +1,49 @@
+{
+ "deep_squat": {
+  "replace_shipped": true,
+  "family": "tcn",
+  "recipe": {
+   "views": "app",
+   "source": "camera"
+  },
+  "config": {
+   "filters": 24,
+   "kernel_size": 7,
+   "dropout": 0.5,
+   "lr": 0.001
+  },
+  "threshold": 0.5,
+  "threshold_source": "0.5: the tuned threshold cost more than 2 points of accuracy"
+ },
+ "inline_lunge": {
+  "replace_shipped": true,
+  "family": "tcn",
+  "recipe": {
+   "views": "app",
+   "source": "ui>mocap>camera"
+  },
+  "config": {
+   "filters": 24,
+   "kernel_size": 5,
+   "dropout": 0.3,
+   "lr": 0.001
+  },
+  "threshold": 0.5,
+  "threshold_source": "0.5: the tuned threshold cost more than 2 points of accuracy"
+ },
+ "shoulder_abduction": {
+  "replace_shipped": false,
+  "family": "trees",
+  "recipe": {
+   "views": "app",
+   "source": "camera"
+  },
+  "config": {
+   "features": "stats+delta",
+   "model": "et_s",
+   "extra": "none"
+  },
+  "threshold": 0.5,
+  "threshold_source": "0.5: the tuned threshold cost more than 2 points of accuracy"
+ }
+}

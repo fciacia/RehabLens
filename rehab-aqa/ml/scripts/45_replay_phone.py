@@ -3,7 +3,7 @@
 Each `<stamp>_<exercise>_signal.csv` written by lib/core/aqa/aqa_log.dart holds every
 camera frame's 12 joints (z divided back by z_scale) and confidences. This script runs
 them through the same steps as the app: rep segmenter (with shallow reps), quality
-gating and preprocessing, the shipped tree model (JSON, canonical side) and the
+gating and preprocessing, the shipped model (trees JSON or int8 TCN, per the spec) and the
 exercise's rules, and scores the verdicts against hand-labelled events.
 
 Labels: a JSON file {"<stamp>": [[t_seconds, "good"|"bad"], ...]} with the time of the
@@ -29,7 +29,7 @@ from rehab.extra_joints import EXTRA
 from rehab.pose_gate import GATE_JOINTS, PoseGate
 from rehab.preprocess import preprocess_rep
 from rehab.rep_features import rep_features
-from rehab.rules import rule_failures
+from rehab.rules import rule_failures, verdict
 from rehab.segmenter import RepSegmenter, body_motion, pose_jump, segmenter_signal, shallow_is_rep
 
 LEAD_MS = 350
@@ -44,6 +44,28 @@ def predict_json(doc: dict, f: np.ndarray) -> float:
             n = t["left"][n] if f[t["feature"][n]] <= t["threshold"][n] else t["right"][n]
         ps.append(t["p"][n])
     return float(np.mean(ps))
+
+
+def predictor(root: Path, e: dict, ex: str):
+    """P(incorrect) of one rep's raw features [100, 45], as AqaClassifier.classify."""
+    if e["deploy"] == "trees":
+        doc = json.loads((root / e["trees"]["file"]).read_text())
+        return lambda raw: predict_json(
+            doc, rep_features(canonical_side(raw[None].astype(np.float32), ex, 3)[..., :45], doc["features"])[0])
+    from rehab.export import run_tflite  # noqa: PLC0415
+    from rehab.train import add_delta  # noqa: PLC0415
+
+    m = e["model"]
+    blob = (root / m["file_int8"]).read_bytes()
+    mean, std = np.array(m["zscore"]["mean"], np.float32), np.array(m["zscore"]["std"], np.float32)
+
+    def p(raw):
+        x = raw[None].astype(np.float32)
+        if m["canonical_side"]:
+            x = canonical_side(x, ex, 3)
+        return float(run_tflite(blob, ((add_delta(x, m["delta_frames"]) - mean) / std).astype(np.float32))[0])
+
+    return p
 
 
 PHONE_LONG_SIDE = 640  # 480p camera (camera_service.dart ResolutionPreset.medium)
@@ -76,7 +98,7 @@ def load_log(path: Path, joints: list[str], z_scale: float):
     return t, xyz, conf, t0, extra, extra_conf
 
 
-def replay(path: Path, ex: str, spec: dict, doc: dict) -> list[dict]:
+def replay(path: Path, ex: str, spec: dict, predict) -> list[dict]:
     e = spec["exercises"][ex]
     t, xyz, conf, t0, extra, extra_conf = load_log(path, spec["joints"], spec["z_scale"])
     seg = RepSegmenter(e["segmenter"])
@@ -102,13 +124,12 @@ def replay(path: Path, ex: str, spec: dict, doc: dict) -> list[dict]:
         row = {"start_s": (w.start_ms - t0) / 1000, "end_s": (w.end_ms - t0) / 1000, "shallow": w.shallow,
                "rejected": pre.reject_reason is not None, "reject_reason": pre.reject_reason or ""}
         if pre.reject_reason is None:
-            xr = canonical_side(pre.raw_features[None].astype(np.float32), ex, 3)[..., :45]
-            p = predict_json(doc, rep_features(xr, doc["features"])[0])
+            p = predict(pre.raw_features)
             vals = cue_values(pre.raw_features[:, 36:45], pre.raw_features[:, :36], pre.extra_features,
                               pre.extra_valid or (True, True, True))
             failed = rule_failures(vals, e.get("rules", []), shallow=w.shallow)
             row.update(p=round(p, 3), knee_min=round(vals["knee_min"], 1), rules_failed=",".join(failed),
-                       incorrect=bool((e.get("model_verdict", True) and p >= e["threshold"]) or failed))
+                       incorrect=verdict(p, e, failed))
         out.append(row)
     return out
 
@@ -120,16 +141,16 @@ def main() -> None:
     ap.add_argument("--exercise", default="deep_squat")
     ap.add_argument("--spec", default=str(APP_ROOT / "assets" / "models" / "preprocess_spec.json"))
     ap.add_argument("--out", default=str(RESULTS_DIR / "phone"))
-    ap.add_argument("--app-root", default=str(APP_ROOT), help="folder holding assets/models/trees_*.json")
+    ap.add_argument("--app-root", default=str(APP_ROOT), help="folder holding assets/models/")
     args = ap.parse_args()
     spec = json.loads(Path(args.spec).read_text())
     e = spec["exercises"][args.exercise]
-    doc = json.loads((Path(args.app_root) / e["trees"]["file"]).read_text())
+    predict = predictor(Path(args.app_root), e, args.exercise)
     labels = json.loads(Path(args.labels).read_text())
     rows, n_events, hits = [], 0, {"tp": 0, "tn": 0, "fp": 0, "fn": 0, "missed_good": 0, "missed_bad": 0}
     extra = 0
     for stamp, events in labels.items():
-        wins = replay(Path(args.logs) / f"{stamp}_{args.exercise}_signal.csv", args.exercise, spec, doc)
+        wins = replay(Path(args.logs) / f"{stamp}_{args.exercise}_signal.csv", args.exercise, spec, predict)
         used = set()
         for w in wins:
             w["session"] = stamp

@@ -1,4 +1,4 @@
-from rehab.rules import rule_failures
+from rehab.rules import rule_failures, verdict
 
 
 def test_rule_failures():
@@ -141,3 +141,11 @@ def test_extra_points_go_through_the_same_body_frame():
     assert b.extra_features.shape == (100, 9)
     assert abs(b.extra_features[0, 1] - 1.4) < 1e-6        # head 1.4 torso lengths above the pelvis
     assert b.extra_valid == (True, True, False)
+
+
+def test_rules_decide_only_where_the_spec_says_so():
+    ex = {"threshold": 0.5}
+    assert verdict(0.2, ex, ["knee_min"])  # default: a failed rule decides
+    assert not verdict(0.2, {**ex, "rules_decide": False}, ["knee_min"])
+    assert verdict(0.7, {**ex, "rules_decide": False}, [])
+    assert not verdict(0.9, {**ex, "model_verdict": False}, [])  # rules alone

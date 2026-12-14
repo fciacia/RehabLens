@@ -27,6 +27,12 @@ def test_grid_under_budget(filters, kernel, dropout):
             assert trainable_params(build_tcn(cfg)) < PARAM_BUDGET
 
 
+@pytest.mark.parametrize("filters,kernel", list(itertools.product((24, 48), (5, 7, 9))))
+def test_camera_grid_under_budget(filters, kernel):
+    """Grid v3 and rehab.camera_select, with the start-relative channels (90)."""
+    assert trainable_params(build_tcn(TCNConfig(n_channels=90, filters=filters, kernel_size=kernel))) < PARAM_BUDGET
+
+
 def test_output_is_probability():
     m = build_tcn(TCNConfig())
     p = np.asarray(m(np.random.default_rng(0).normal(size=(3, 100, 45)).astype("float32")))

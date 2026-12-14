@@ -13,9 +13,12 @@ import 'package:ryo/core/aqa/preprocess.dart';
 import 'package:ryo/core/aqa/preprocess_spec.dart';
 
 class LatencyResult {
-  const LatencyResult(this.exercise, this.variant, this.medianMs, this.p95Ms, this.n);
+  const LatencyResult(this.exercise, this.model, this.variant, this.medianMs, this.p95Ms, this.n);
 
   final String exercise;
+
+  /// 'trees', 'tcn_int8' or 'tcn_fp32'.
+  final String model;
   final String variant;
   final double medianMs;
   final double p95Ms;
@@ -50,32 +53,41 @@ List<RawPoseFrame> syntheticRep({int frames = 105}) {
   return out;
 }
 
-Future<List<LatencyResult>> runLatencyBenchmark(PreprocessSpec spec, {bool useInt8 = true, int n = 100}) async {
+/// Times every model exported for each exercise, whichever one the spec deploys, so the
+/// report can give the proposed TCN's latency next to the trees'.
+Future<List<LatencyResult>> runLatencyBenchmark(PreprocessSpec spec, {int n = 100}) async {
   final frames = syntheticRep();
   final joints = [for (final f in frames) f.xyz];
   final conf = [for (final f in frames) f.conf.toList()];
   final tMs = [for (final f in frames) f.tMs.toDouble()];
-  final clf = AqaClassifier(spec, useInt8: useInt8);
   final out = <LatencyResult>[];
-  for (final ex in spec.exercises.keys) {
-    await clf.load(ex);
-    final times = <double>[];
-    var variant = '';
-    for (var i = 0; i < n + 5; i++) {
-      final sw = Stopwatch()..start();
-      final pre = preprocessRep(joints, spec, conf: conf, tMs: tMs, startMs: 15 * 33.0,
-          quality: spec.exercises[ex]?.quality);
-      if (pre.rejected) break;
-      final v = clf.classify(ex, pre);
-      sw.stop();
-      variant = v.variant;
-      if (i >= 5) times.add(sw.elapsedMicroseconds / 1000); // first 5 = warm-up
+  for (final (model, deploy, int8) in const [
+    ('trees', 'trees', true),
+    ('tcn_int8', 'tcn', true),
+    ('tcn_fp32', 'tcn', false),
+  ]) {
+    final clf = AqaClassifier(spec, useInt8: int8, forceDeploy: deploy);
+    for (final ex in spec.exercises.keys) {
+      final e = spec.exercises[ex]!;
+      if (deploy == 'trees' ? e.trees == null : e.model == null) continue;
+      await clf.load(ex);
+      final times = <double>[];
+      var variant = '';
+      for (var i = 0; i < n + 5; i++) {
+        final sw = Stopwatch()..start();
+        final pre = preprocessRep(joints, spec, conf: conf, tMs: tMs, startMs: 15 * 33.0, quality: e.quality);
+        if (pre.rejected) break;
+        final v = clf.classify(ex, pre);
+        sw.stop();
+        variant = v.variant;
+        if (i >= 5) times.add(sw.elapsedMicroseconds / 1000); // first 5 = warm-up
+      }
+      if (times.isEmpty) continue;
+      times.sort();
+      double q(double p) => times[((times.length - 1) * p).round()];
+      out.add(LatencyResult(ex, model, variant, q(0.5), q(0.95), times.length));
     }
-    if (times.isEmpty) continue;
-    times.sort();
-    double q(double p) => times[((times.length - 1) * p).round()];
-    out.add(LatencyResult(ex, variant, q(0.5), q(0.95), times.length));
+    clf.close();
   }
-  clf.close();
   return out;
 }

@@ -16,12 +16,21 @@ void main() {
     expect(m.incorrect, isTrue);
   });
 
-  test('shipped spec: sit to stand is judged by rules alone', () {
+  test('where the model decides, a failed rule does not change the verdict', () {
+    const ok = AqaVerdict(pIncorrect: 0.2, threshold: 0.5, mirrored: false, inferenceUs: 0, variant: 'x', rulesDecide: false);
+    final v = ok.withRules(['hip_below_knee']);
+    expect(v.incorrect, isFalse);
+    expect(v.rulesFailed, ['hip_below_knee']); // still logged
+    const bad = AqaVerdict(pIncorrect: 0.7, threshold: 0.5, mirrored: false, inferenceUs: 0, variant: 'x', rulesDecide: false);
+    expect(bad.withRules(const []).incorrect, isTrue);
+  });
+
+  test('shipped spec: the rules alone decide squat, the model alone the other three', () {
     final spec = PreprocessSpec.fromJson(
         jsonDecode(File('assets/models/preprocess_spec.json').readAsStringSync()) as Map<String, dynamic>);
-    expect(spec.exercises['sit_to_stand']!.modelVerdict, isFalse);
-    for (final e in ['deep_squat', 'inline_lunge', 'shoulder_abduction']) {
-      expect(spec.exercises[e]!.modelVerdict, isTrue, reason: e);
+    for (final e in ['deep_squat', 'inline_lunge', 'sit_to_stand', 'shoulder_abduction']) {
+      expect(spec.exercises[e]!.modelVerdict, e != 'deep_squat', reason: e);
+      expect(spec.exercises[e]!.rulesDecide, e == 'deep_squat', reason: e);
     }
   });
 

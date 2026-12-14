@@ -9,7 +9,7 @@ import 'package:ryo/domain/services/settings_service.dart' show sharedPreference
 import 'package:shared_preferences/shared_preferences.dart';
 
 class RehabSettings {
-  const RehabSettings({this.language = 'en', this.voiceCues = true, this.useInt8 = true, this.developer = false});
+  const RehabSettings({this.language = 'en', this.voiceCues = true, this.useInt8 = true, this.developer = false, this.frameLog = false});
 
   /// 'en' | 'ms' (cue text and spoken cues).
   final String language;
@@ -21,11 +21,17 @@ class RehabSettings {
   /// Shows timings and P(incorrect) on the live screen.
   final bool developer;
 
-  RehabSettings copyWith({String? language, bool? voiceCues, bool? useInt8, bool? developer}) => RehabSettings(
+  /// Writes every session's raw landmarks (no video) to the app's Documents folder
+  /// (aqa_log.dart). Off unless a developer turns it on.
+  final bool frameLog;
+
+  RehabSettings copyWith({String? language, bool? voiceCues, bool? useInt8, bool? developer, bool? frameLog}) =>
+      RehabSettings(
         language: language ?? this.language,
         voiceCues: voiceCues ?? this.voiceCues,
         useInt8: useInt8 ?? this.useInt8,
         developer: developer ?? this.developer,
+        frameLog: frameLog ?? this.frameLog,
       );
 }
 
@@ -36,9 +42,10 @@ class RehabSettingsNotifier extends StateNotifier<RehabSettings> {
           voiceCues: _prefs.getBool(_kVoice) ?? true,
           useInt8: _prefs.getBool(_kInt8) ?? true,
           developer: _prefs.getBool(_kDev) ?? false,
+          frameLog: _prefs.getBool(_kLog) ?? false,
         ));
 
-  static const _kLang = 'rehab_language', _kVoice = 'rehab_voice_cues', _kInt8 = 'rehab_int8', _kDev = 'rehab_dev';
+  static const _kLang = 'rehab_language', _kVoice = 'rehab_voice_cues', _kInt8 = 'rehab_int8', _kDev = 'rehab_dev', _kLog = 'rehab_frame_log';
   final SharedPreferences _prefs;
 
   Future<void> setLanguage(String v) async {
@@ -54,6 +61,11 @@ class RehabSettingsNotifier extends StateNotifier<RehabSettings> {
   Future<void> setUseInt8(bool v) async {
     await _prefs.setBool(_kInt8, v);
     state = state.copyWith(useInt8: v);
+  }
+
+  Future<void> setFrameLog(bool v) async {
+    await _prefs.setBool(_kLog, v);
+    state = state.copyWith(frameLog: v);
   }
 
   Future<void> setDeveloper(bool v) async {

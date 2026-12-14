@@ -21,8 +21,8 @@ SPEC_VERSION = 1
 # angle the thresholds were set for. The app tracks the person's own resting angle and
 # lowers the thresholds by the same margins when it reads lower (rep_segmenter.dart), so
 # counting survives a depth-scale error or a body that does not fully straighten.
-# Rules (rehab/rules.py): bounds on cue features (rehab.cues) that make a rep incorrect
-# whatever the model says. All four exercises follow UI-PRMD's definition of
+# Rules (rehab/rules.py): bounds on cue features (rehab.cues). They make a rep incorrect
+# only for RULES_DECIDE exercises; elsewhere they are logged and can supply the cue. All four exercises follow UI-PRMD's definition of
 # non-optimal movement (Vakanski et al. 2018, Table 1), each criterion that the app's 12
 # joints can measure, at the tightest round bound that every correct UI-PRMD rep passes
 # (316 correct reps, Kinect; results/uiprmd_standard.md). Rules on trunk lean or tilt are
@@ -123,6 +123,12 @@ def quality_indices(names_groups: list) -> list:
     return [[[SHARED_JOINTS.index(n) for n in alt] for alt in group] for group in names_groups]
 
 
+# Exercises judged by their rules alone (the model's P is only logged). Elsewhere the model
+# alone decides and the rules can supply the cue. Squat: its camera labels contradict the
+# UI-PRMD standard the app teaches (scripts/54_squat_phone_check.py, 55_squat_standard.py).
+RULES_DECIDE: tuple[str, ...] = ("deep_squat",)
+
+
 def butter_sos(order: int, cutoff_hz: float, fs: float) -> tuple[np.ndarray, np.ndarray]:
     sos = butter(order, cutoff_hz, btype="low", fs=fs, output="sos")
     return sos, sosfilt_zi(sos)
@@ -142,7 +148,8 @@ def build_spec(
     angles.append({"name": "trunk_lean", "type": "vertical", "from": "mid_hip", "to": "mid_shoulder"})
     assert [a["name"] for a in angles] == list(ANGLE_NAMES)
     ex = {k: {"threshold": 0.5, "cue_ref": {}, "segmenter": dict(v),
-              "quality": quality_indices(DEFAULT_QUALITY[k]), "rules": list(DEFAULT_RULES.get(k, []))}
+              "quality": quality_indices(DEFAULT_QUALITY[k]), "rules": list(DEFAULT_RULES.get(k, [])),
+              "rules_decide": k in RULES_DECIDE, "model_verdict": k not in RULES_DECIDE}
           for k, v in DEFAULT_SEGMENTER.items()}
     if exercises:
         for k, v in exercises.items():

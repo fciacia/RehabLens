@@ -7,9 +7,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:printing/printing.dart';
 import 'package:ryo/data/local_store.dart';
 import 'package:ryo/features/rehab/exercise_info.dart';
+import 'package:ryo/features/rehab/progress_screen.dart';
 import 'package:ryo/features/rehab/rehab_settings.dart';
+import 'package:ryo/features/rehab/report_pdf.dart';
 import 'package:ryo/features/rehab/skeleton_painter.dart';
 
 final _sessionDetailProvider = FutureProvider.autoDispose.family<(SessionRow?, List<RepRow>), int>((ref, id) async {
@@ -65,6 +68,14 @@ class ResultsScreen extends ConsumerWidget {
                   ),
                 if (best != null) _Stat(label: info.romLabel(lang), value: '${best.toStringAsFixed(0)}°'),
               ]),
+              if (reps.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => _shareReport(context, ref, session, reps, lang),
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: Text(lang == 'ms' ? 'Kongsi laporan dengan ahli terapi' : 'Share report with therapist'),
+                ),
+              ],
               const SizedBox(height: 16),
               if (reps.isEmpty)
                 Text(lang == 'ms'
@@ -76,6 +87,26 @@ class ResultsScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+}
+
+/// Builds the PDF on the phone and opens the iOS share sheet; nothing is sent unless the
+/// user picks where to send it.
+Future<void> _shareReport(
+    BuildContext context, WidgetRef ref, SessionRow session, List<RepRow> reps, String lang) async {
+  try {
+    final trend = await ref.read(progressProvider(session.exercise).future);
+    final bytes = await buildSessionReport(
+      session: session,
+      reps: reps,
+      trend: [for (final p in trend) if (p.session.startedMs <= session.startedMs) p],
+      lang: lang,
+    );
+    await Printing.sharePdf(bytes: bytes, filename: 'rehablens_${session.exercise}_${session.id}.pdf');
+  } catch (e) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(lang == 'ms' ? 'Laporan tidak dapat dibuat: $e' : 'Could not create the report: $e')));
   }
 }
 

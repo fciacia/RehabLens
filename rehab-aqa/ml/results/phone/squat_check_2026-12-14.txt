@@ -1,0 +1,8 @@
+{'deploy': 'tcn', 'model_verdict': True, 'rules_decide': False, 'threshold': 0.5} {'tp': 33, 'tn': 0, 'fp': 22, 'fn': 0} judged 60.0% end to end 54.1%
+{'deploy': 'trees', 'model_verdict': True, 'rules_decide': False, 'threshold': 0.5} {'tp': 0, 'tn': 13, 'fp': 9, 'fn': 33} judged 23.6% end to end 21.3%
+{'deploy': 'tcn', 'model_verdict': True, 'rules_decide': True, 'threshold': 0.5} {'tp': 33, 'tn': 0, 'fp': 22, 'fn': 0} judged 60.0% end to end 54.1%
+{'deploy': 'trees', 'model_verdict': True, 'rules_decide': True, 'threshold': 0.5} {'tp': 33, 'tn': 13, 'fp': 9, 'fn': 0} judged 83.6% end to end 75.4%
+{'deploy': 'trees', 'model_verdict': True, 'rules_decide': True, 'threshold': 0.6} {'tp': 33, 'tn': 22, 'fp': 0, 'fn': 0} judged 100.0% end to end 90.2%
+{'deploy': 'trees', 'model_verdict': False, 'rules_decide': True, 'threshold': 0.5} {'tp': 33, 'tn': 22, 'fp': 0, 'fn': 0} judged 100.0% end to end 90.2%
+REHAB24-6 development squats, correct: smallest knee angle 5/50/95th percentile [ 61.  75. 102.]
+REHAB24-6 development squats, incorrect: smallest knee angle 5/50/95th percentile [48. 64. 88.]

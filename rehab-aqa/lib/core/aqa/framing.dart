@@ -89,3 +89,17 @@ String missingPartsText(List<String> parts, String lang) {
   return 'The phone can\'t see your ${join([for (final p in parts) en[p]!], 'and')}. '
       'Step back or move the phone.';
 }
+
+/// Trunk lean from vertical in one live frame, degrees (hips -> shoulders, as the
+/// pipeline's trunk_lean). Uses whichever side is seen; null when neither is.
+double? liveTrunkLean(RawPoseFrame f, double threshold) {
+  final sides = [
+    for (final s in [0, 1])
+      if (f.conf[s] >= threshold && f.conf[6 + s] >= threshold) s,
+  ];
+  if (sides.isEmpty) return null;
+  double d(int k) => sides.fold(0.0, (a, s) => a + f.xyz[s * 3 + k] - f.xyz[(6 + s) * 3 + k]) / sides.length;
+  final x = d(0), y = d(1), z = d(2);
+  final n = math.sqrt(x * x + y * y + z * z);
+  return n < 1e-6 ? null : math.acos((y / n).clamp(-1.0, 1.0)) * 180 / math.pi;
+}

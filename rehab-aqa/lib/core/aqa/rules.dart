@@ -1,7 +1,8 @@
 // rules.dart
 // Per-exercise rules (spec exercises.<ex>.rules; twin of ml/rehab/rules.py): bounds
-// on cue features (cue_engine.dart cueValues). A failed rule makes the rep incorrect
-// whatever the model says. Rules cover errors the training data does not label the way
+// on cue features (cue_engine.dart cueValues). Where the
+// spec's rules_decide is true a failed rule makes the rep incorrect whatever the model
+// says; otherwise the model decides and the rule can only supply the cue. Rules cover errors the training data does not label the way
 // a physiotherapist would: REHAB24-6's incorrect squats are deeper than its correct
 // ones, so its model cannot flag a too-shallow squat (phone test, 4 Dec 2026).
 

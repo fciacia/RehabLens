@@ -1,0 +1,12 @@
+{
+ "inputs": "all",
+ "camera_aug": false,
+ "config": {
+  "features": "delta",
+  "model": "rf_s",
+  "extra": "none"
+ },
+ "clean_acc": 0.9067,
+ "camera_like_acc": 0.5012,
+ "camera_like_bal": 0.5012
+}

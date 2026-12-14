@@ -11,7 +11,8 @@
 3. E3b: each hold-out video (app camera, MediaPipe landmarks) goes through the app's
    pipeline twin: rep segmenter (rehab.segmenter, tuned thresholds) -> window with
    pre-pad -> quality gating / preprocessing -> canonical side -> trees -> verdict
-   (the app spec's threshold; a failed rule, rehab.rules, makes the rep incorrect).
+   (the app spec's threshold; a failed rule, rehab.rules, makes the rep incorrect only
+   where the spec's rules_decide is true).
    Detected reps are matched to the annotated ones (IoU >= 0.3): rep-detection
    precision / recall, reject rate and end-to-end accuracy on matched reps; plus the
    accuracy with the annotated windows (oracle segmentation).
@@ -126,9 +127,10 @@ def main() -> None:
         # E3b on the hold-out people, with the app's threshold and rules (a failed rule = incorrect).
         thr = app_spec["exercises"][ex].get("threshold", 0.5)
         rules = app_spec["exercises"][ex].get("rules", [])
+        rules_decide = app_spec["exercises"][ex].get("rules_decide", True)
 
         def with_rules(p, raw):
-            return 1.0 if rule_failures(cue_values(raw[:, 36:45], raw[:, :36]), rules) else float(p)
+            return 1.0 if rules_decide and rule_failures(cue_values(raw[:, 36:45], raw[:, :36]), rules) else float(p)
 
         fit = models[ex][0]
         hb = ~dev
@@ -177,7 +179,7 @@ def main() -> None:
                         xr = canonical_side(pre.raw_features[None].astype(np.float32), ex, 3)[..., :45]
                         p_model = float(ad.predict(fit, xr)[0])
                         failed = rule_failures(cue_values(pre.raw_features[:, 36:45], pre.raw_features[:, :36]), rules, shallow=w.shallow)
-                        p = 1.0 if failed else p_model
+                        p = 1.0 if rules_decide and failed else p_model
                         row.update(p=p, p_model=p_model, rules_failed=",".join(failed), shallow=w.shallow)
                         y_e2e.append(gt.label)
                         p_e2e.append(p)
@@ -185,7 +187,7 @@ def main() -> None:
                         n_rej += 1
                 rep_rows.append(row)
         em = metrics(np.array(y_e2e), np.array(p_e2e), thr) if y_e2e else {"accuracy": np.nan}
-        summ.append({"exercise": ex, "training": best, "threshold": thr, "rules": json.dumps(rules),
+        summ.append({"exercise": ex, "training": best, "threshold": thr, "rules": json.dumps(rules) if rules_decide else "[]",
                      "holdout_reps": nt, "detected": nd, "matched": tp,
                      "det_precision": tp / nd if nd else np.nan, "det_recall": tp / nt if nt else np.nan,
                      "rejected_of_matched": n_rej / tp if tp else np.nan, "scored": len(y_e2e),

@@ -30,7 +30,7 @@ import pandas as pd
 from rehab.canonical import canonical_side
 from rehab.config import E3_HOLDOUT, FIG_DIR, RESULTS_DIR
 from rehab.dataset import loso_folds, rehab24_blazepose_features, rehab24_mocap_features, uiprmd_features
-from rehab.evaluate import metrics
+from rehab.evaluate import metrics, subject_bootstrap_ci
 from rehab.models.adapters import FeatureTreeAdapter
 
 E2_EXERCISES = ("deep_squat", "inline_lunge", "shoulder_abduction")
@@ -149,9 +149,11 @@ def main() -> None:
     for (m, e, c), g in d.groupby(["model", "exercise", "condition"]):
         mt = metrics(g.y.values, g.p.values, 0.5)
         per_person = g.groupby("subject").apply(lambda h: ((h.p >= 0.5) == h.y).mean(), include_groups=False)
+        lo, hi = subject_bootstrap_ci(g.y, g.p, 0.5, g.subject)  # resamples people
         summ.append({"model": m, "exercise": e, "condition": c, "n": len(g), "people": g.subject.nunique(),
                      "accuracy": mt["accuracy"], "acc_person_mean": per_person.mean(),
-                     "sensitivity": mt["sensitivity"], "specificity": mt["specificity"], "auroc": mt["auroc"]})
+                     "sensitivity": mt["sensitivity"], "specificity": mt["specificity"], "auroc": mt["auroc"],
+                     "acc_ci_lo": lo, "acc_ci_hi": hi})
     s = pd.DataFrame(summ)
     s.to_csv(out / "e2_summary.csv", index=False)
     pd.set_option("display.width", 200)

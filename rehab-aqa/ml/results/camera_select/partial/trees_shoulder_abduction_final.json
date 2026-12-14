@@ -1,0 +1,1 @@
+{"recipe": {"views": "app", "source": "camera"}, "config": {"features": "stats+delta", "model": "et_s", "extra": "none"}, "threshold": 0.33, "inner": [0.815672, 0.851279], "seconds": 7}

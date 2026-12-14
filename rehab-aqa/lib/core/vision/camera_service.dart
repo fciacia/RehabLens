@@ -30,10 +30,8 @@ class CameraService {
   List<CameraDescription> _cameras = [];
   String? _error;
   int _currentIndex = 0;
-  bool _isRecordingFormFeedback = false;
 
   CameraController? get controller => _controller;
-  bool get isRecordingFormFeedback => _isRecordingFormFeedback;
   String? get error => _error;
   bool get isReady => _controller != null && _controller!.value.isInitialized;
 
@@ -77,43 +75,6 @@ class CameraService {
     } catch (e) {
       _error = 'Camera error: $e';
       _log.e('[CameraService] Init failed: $e');
-    }
-  }
-
-  /// Records video for [length] while streaming frames to the vision engine
-  /// (so pose detection keeps running). Returns the recorded file, or null on failure.
-  /// Only one recording at a time; returns null if already recording.
-  Future<XFile?> startFormFeedbackRecording(Duration length) async {
-    final c = _controller;
-    if (c == null || !c.value.isInitialized || _isRecordingFormFeedback) return null;
-    if (_cameras.isEmpty || _currentIndex < 0 || _currentIndex >= _cameras.length) return null;
-
-    _isRecordingFormFeedback = true;
-    try {
-      await c.stopImageStream();
-    } catch (_) {}
-
-    try {
-      final sensorOrientation = _cameras[_currentIndex].sensorOrientation;
-      await c.startVideoRecording(
-        onAvailable: (image) => _engine.process(image, sensorOrientation),
-      );
-      await Future<void>.delayed(length);
-      final file = await c.stopVideoRecording();
-      await c.startImageStream((image) {
-        _engine.process(image, sensorOrientation);
-      });
-      return file;
-    } catch (e) {
-      _log.e('[CameraService] Form feedback recording failed: $e');
-      try {
-        await c.startImageStream((image) {
-          _engine.process(image, _cameras[_currentIndex].sensorOrientation);
-        });
-      } catch (_) {}
-      return null;
-    } finally {
-      _isRecordingFormFeedback = false;
     }
   }
 

@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ryo/core/aqa/framing.dart';
+import 'package:ryo/core/aqa/pose_frame.dart';
 
 void main() {
   // deep_squat quality: one leg chain (shoulder, hip, knee, ankle) of either side.
@@ -43,5 +46,17 @@ void main() {
     expect(missingPartsText(['hips', 'feet'], 'en'), contains('hips and feet'));
     expect(missingPartsText(['knees', 'hips', 'feet'], 'en'), contains('knees, hips and feet'));
     expect(missingPartsText(['hips'], 'ms'), contains('pinggul'));
+  });
+
+  test('liveTrunkLean: degrees from vertical, from the side that is seen', () {
+    final xyz = Float64List(36);
+    final conf = Float64List(12);
+    // Left side only: hip at the origin, shoulder 1 forward and 1 up = 45 deg.
+    xyz[0] = 1;
+    xyz[1] = 1;
+    conf[0] = conf[6] = 0.9;
+    final f = RawPoseFrame(tMs: 0, xyz: xyz, conf: conf);
+    expect(liveTrunkLean(f, 0.5), closeTo(45, 1e-9));
+    expect(liveTrunkLean(f, 0.95), isNull);
   });
 }

@@ -1,6 +1,6 @@
 # Validation against the proposal
 
-Checks every requirement of the project proposal (*Biomechanical Action Quality Assessment for Physical Rehabilitation Using Sequence Classification*, F. Sia, 15 Nov 2026) against the repository as of 4 Dec 2026. Each row gives the status, the evidence (file or command) and, where needed, the gap.
+Checks every requirement of the project proposal (*Biomechanical Action Quality Assessment for Physical Rehabilitation Using Sequence Classification*, F. Sia, 15 Nov 2026) against the repository as of 14 Dec 2026. Each row gives the status, the evidence (file or command) and, where needed, the gap.
 
 Status key:
 - **Met**: done as proposed, with evidence.
@@ -9,16 +9,38 @@ Status key:
 - **Open**: not done yet.
 - **Pending**: running now, or waiting for a run on the phone.
 
+## 0. Current state in brief (14 Dec 2026)
+
+The model alone decides the verdict for lunge, abduction and sit-to-stand, and squat is judged by its form rules. For lunge and abduction the model is the one that did best on camera data (report §3.4). E1 below is a benchmark score on Kinect data, not the score of the models in the app.
+
+| Exercise | Model in the app | Camera, leave-one-person-out: accuracy / balanced | Hold-out people 5 and 7 (E3) |
+|---|---|---|---|
+| Squat | form rules (TCN score logged only) | TCN: 73.9% / 69.2%; previous trees: 80.0% / 68.0% | rules 50.0% (sens 1.00, spec 0.00); TCN 60.0% (0.20 / 1.00) |
+| Lunge | TCN, int8 | 70.4% / 72.2% (previous trees 55.4% / 52.3%) | 85.4% (0.90 / 0.81) |
+| Abduction | trees, unchanged | 80.2% / 80.2% | 95.1% (0.95 / 0.95) |
+| Sit-to-stand | trees on joint angles only | no camera data; simulated camera error 83.2% | not possible |
+
+**Squat is judged by its form rules**, the one exception to "the model decides". The camera-trained TCN and a UI-PRMD-trained angle model both marked all 22 judged correct phone squats as incorrect. The rules score 90.2% on the 61 phone squats (optimistic: set on them), 50.0% on hold-out people 5 and 7 and 57.2% on UI-PRMD. REHAB24-6 labels deeper squats as incorrect, the opposite of the UI-PRMD standard the app teaches.
+
+**Risk, sit-to-stand:** the same recipe used for its model scored 83.9% on simulated camera squats but failed on real phone squats. Test sit-to-stand on the phone before relying on it.
+
+To be declared in the report:
+- People 5 and 7 had been viewed in earlier rounds, and "the model decides" was chosen after seeing the rules lower their abduction score.
+- The squat verdict was moved to the rules after seeing the phone recordings, against the criterion fixed beforehand, which chose the TCN.
+- The sit-to-stand limit was relaxed after seeing results (88.1% accepted against a limit of 88.7%).
+- The gain in sensitivity over LITEMV is not significant, and the lunge target is not met at the sensitivity-favouring threshold.
+- The author's own phone recordings set rules and thresholds in early December. In this round they were only a check.
+
 ## 1. Success criteria (proposal Table 2)
 
 E1 numbers are from `ml/results/e1/final_compare/` (`scripts/11_summarise_e1.py --tag final_compare --reference small_trees`), 23 released UI-PRMD folds, mean over each exercise's folds.
 
-| Criterion | Target | Shipped model (small trees) | Status |
+| Criterion | Target | Best phone-sized model on the benchmark (small trees) | Status |
 |---|---|---|---|
 | Mean accuracy, 4 exercises | > 78.8% | **87.3%** at threshold 0.5 (95% bootstrap CI 82.5–93.2). 79.6% at the nested-CV threshold (CI 74.7–88.5). Revised nested CV (`results/e1/v7_lopo`): 88.8% at 0.5 (CI 83.7–93.9), 85.1% tuned (CI 79.5–91.8) | Met at 0.5 and, with the revised nested CV, at the tuned threshold |
-| Inline lunge accuracy | > 71.3% | **72.2%** at 0.5. 51.9% at the nested-CV threshold. Revised nested CV: **78.2%** at 0.5 (pooled CI 65.7–89.3), 67.1% tuned. With the rules: 78.2% at 0.5, 83.8% at 0.65 (the app's lunge threshold since 5 Dec) | Met at 0.5 and at the app's 0.65. Not met at the sensitivity-favouring threshold: the first rule flagged every lunge in 5 of 6 folds. A specificity floor, leave-one-person-out inner CV and 5 seeds raise it from 51.9% to 67.1%, still short |
-| Trainable parameters | < 80,000 | Trees: at most 51,100 nodes by construction, 1,410–5,068 used (`assets/models/trees_*.json`, 43–145 KB). TCN v2: 43k parameters | Met (changed): the shipped model is trees, not a TCN; see 3.1 |
-| Classifier latency per rep on the phone | < 50 ms | iPhone 14 Plus benchmark (`ml/results/e3/latency_*.json`, 100 reps per exercise, 2 runs): median **1.33–1.45 ms**, p95 1.40–2.41 ms. Live monitoring over 63 real reps: whole verdict step median 2.2 ms, p95 4.0 ms (model 1.6 ms) | Met, with a wide margin |
+| Inline lunge accuracy | > 71.3% | **72.2%** at 0.5. 51.9% at the nested-CV threshold. Revised nested CV: **78.2%** at 0.5 (pooled CI 65.7–89.3), 67.1% tuned. | Met at 0.5. Not met at the sensitivity-favouring threshold: the first rule flagged every lunge in 5 of 6 folds. A specificity floor, leave-one-person-out inner CV and 5 seeds raise it from 51.9% to 67.1%, still short |
+| Trainable parameters | < 80,000 | Trees: at most 51,100 nodes by construction, 1,410–5,068 used (`assets/models/trees_*.json`, 43–145 KB). TCNs in the app: 36,521 (squat) and 27,641 (lunge) parameters | Met |
+| Classifier latency per rep on the phone | < 50 ms | iPhone 14 Plus benchmark (`ml/results/e3/latency_*.json`, 100 reps per exercise, 2 runs): median **1.33–1.45 ms**, p95 1.40–2.41 ms. Live monitoring over 63 real reps: whole verdict step median 2.2 ms, p95 4.0 ms (model 1.6 ms). These are the trees; the TCNs have not been timed on the phone yet | Met for the trees; pending for the TCNs |
 | Sensitivity vs a re-run of LITEMV (main measure) | > re-run | Small trees: sensitivity **0.902** at 0.5 (0.949 tuned). LITEMV re-run with the authors' code (`scripts/17_rerun_litemv.py`, 5 runs × 1500 epochs, 23 folds): **0.893**, accuracy 76.4% (lunge 55.1%). Wilcoxon over 23 folds: accuracy higher (p_holm 0.039), sensitivity not significantly different (median fold difference 0, p_holm 0.86) | Met on the point estimate (0.902 > 0.893), but the difference is not significant. The shipped model is significantly more accurate |
 
 Statistical comparison of the shipped model with the other models (Wilcoxon signed-rank over all 23 folds, Holm-corrected, `wilcoxon_small_trees_threshold_0.5.csv`):
@@ -38,7 +60,7 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 |---|---|---|---|
 | O1: lightweight classifier (< 80k) vs published results on UI-PRMD | Met (changed) | E1 table above; `docs/REPORT_DRAFT.md` §3.1 | The published reference models still need to be re-run (section 3) |
 | O2: depth sensor → BlazePose, before and after fine-tuning | Met | E2 (`ml/results/e2/e2_summary.csv`, report §3.2): the same REHAB24-6 reps as motion capture and as BlazePose; zero-shot and fine-tuned UI-PRMD models | – |
-| O3: Flutter app, feedback after each rep, ROM tracking, speed and size measured | Met | App: `lib/features/rehab/` (live verdict and cue, results with skeleton replay, ROM / progress charts). Size: model JSON 43–145 KB, app 69.7 MB. Speed: 1.33–1.45 ms median per rep on the iPhone 14 Plus. Phone test: 90.2% end to end over 61 labelled squats (UI-PRMD depth standard) (`ml/results/phone/`) | – |
+| O3: Flutter app, feedback after each rep, ROM tracking, speed and size measured | Met | App: `lib/features/rehab/` (live verdict and cue, results with skeleton replay, ROM / progress charts). Size: model files 53–223 KB, app 70.2 MB. Speed: 1.33–1.45 ms median per rep on the iPhone 14 Plus. Phone test: 90.2% end to end over 61 labelled squats (UI-PRMD depth standard) (`ml/results/phone/`) | – |
 
 ## 3. Methodology, item by item
 
@@ -75,11 +97,12 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 | Random Forest on angle summary statistics | Met | `random_forest` in E1 |
 | LITEMV, MotionGRU, ST-GCN re-run with the authors' code | Met | `ml/results/e1/final_compare/*_rerun_predictions.csv` (merged by `scripts/19_merge_reruns.py`). Mean accuracy / sensitivity: LITEMV 76.4% / 0.893, MotionGRU 76.0% / 0.811, ST-GCN 60.4% / 0.691 (1 run per fold, not 5, to save time). All below the published numbers (78.8%, lunge 71.3%). Shipped trees vs each, Wilcoxon (Holm): accuracy p = 0.039, 0.023, 0.001; sensitivity p = 0.86, 0.085, 0.045 |
 | Proposed lightweight TCN (stem + 4 dilated depthwise-separable blocks, < 80k) | Met | TCN v1 / v2, 43k parameters (`ml/rehab/models/tcn.py`), int8 TFLite exported (`ml/results/export/tcn_v2_placeholder`) |
-| TCN as the deployed model | Met (changed) | The app ships size-capped trees. On the same folds they beat TCN v2 (87.3% vs 82.4%, Wilcoxon p_holm 0.046), and TCN v2 misses the lunge target (69.4%). The TFLite TCN path is still in the app as a fallback (`deploy` in the spec) |
+| TCN as the deployed model | Met (changed) | Best model per exercise on camera data: TCN for lunge, trees for abduction and sit-to-stand (`ml/results/camera_select/`). The TCN also won for squat, but the app judges squat by its rules (section 0). On the Kinect benchmark the trees are better (87.3% vs 82.4% for TCN v2, Wilcoxon p_holm 0.046) |
+| TCN tuning, including kernel size | Met on camera data; running on E1 | Filters 24/48, kernel 5/7/9, dropout 0.3/0.5 in `50_camera_select.py`. The E1 re-run with the same grid is in progress |
 | Joint four-exercise model (exercise name as input) | Met | `scripts/18_run_joint.py`; each fold's test people are removed from all four exercises' training data. Joint trees (`ml/results/e1/joint_compare/`): 86.8% mean, lunge 72.2%, vs 87.3% / 72.2% per exercise (Wilcoxon p = 0.61). At the nested-CV threshold the joint model is a little better: 81.8% (lunge 60.2%) vs 79.6% (51.9%). Joint TCN (exercise one-hot joined after pooling; `ml/results/e1/joint_tcn_compare/`): 81.1% mean, lunge 66.7%, sensitivity 0.736, vs per-exercise TCN v2 82.4% / 69.4% / 0.806 at 0.5 (Wilcoxon accuracy p = 0.72, sensitivity p = 0.15). No significant gain from one joint model. Its tuned-threshold numbers (74.8%) mix threshold rules: 22 of 23 folds ran after the specificity floor was added |
-| Fine-tuning on BlazePose | Met | E2 "UI-PRMD model + REHAB fine-tune" |
+| Fine-tuning on BlazePose | Met | E2 "UI-PRMD model + REHAB fine-tune"; the lunge TCN in the app is trained on UI-PRMD, then motion capture, then camera landmarks |
 | Nested CV for settings and a sensitivity-favouring threshold; test people never used | Met (revised) | Inner person split, F2-optimal threshold (`ml/rehab/nested_cv.py`). Revised after the first results: the threshold must keep inner specificity ≥ 0.5, and `--inner-k 0` (leave one person out) |
-| Squat threshold in the app | Met (changed) | The shipped squat threshold is 0.6, set after the phone test of 4 Dec, not by nested CV. Recorded in the spec's `threshold_note` |
+| Thresholds in the app | Met (changed) | 0.5 for all four. The sensitivity-favouring threshold cost more than 2 points of accuracy on every camera exercise, so the default is used, by a rule fixed beforehand. Recorded in the spec's `threshold_note` |
 | Squat depth rule limit from training people only | Met | Recomputed without hold-out people 5 and 7: correct squats reach at most 106.5° (app camera), 120.2° (camera 17) and 116.3° (camera 18) knee minimum. The rule's 130° is above all of them, so the limit does not depend on the hold-out people |
 | Feature-set ablation (positions only / angles only / both) | Met | `ml/results/e1/ablations/` (shipped trees, 23 folds, threshold 0.5): both 87.3%, positions only 86.5%, angles only 80.9% (Wilcoxon vs both p = 0.013, Holm 0.064). 2D only 84.4% (lunge 62.0%), not significantly worse. Angles alone lose most on lunge (67.1%) and sit-to-stand |
 
@@ -95,23 +118,24 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 | E3: latency on the iPhone | Met | See section 1: median 1.33–1.45 ms per rep, p95 at most 2.41 ms |
 | E3: model size | Met | Trees 43–145 KB JSON; TCN 72 KB int8 / 186 KB float |
 | E3: float vs int8 accuracy | Met | `scripts/36_int8_folds.py` → `ml/results/e3/int8_summary.json`: TCN v2 re-fitted on each of the 23 folds and converted to TFLite, int8 calibrated on training people only. Mean accuracy float32 80.6%, int8 80.8% (Wilcoxon p = 0.85); 5 of 576 test reps change verdict; largest probability change 0.027. Size 181.7 KB → 70.5 KB. The shipped trees are not quantised |
-| E3: REHAB24-6 test videos through the full app | Met (changed) | Run through the Python twin of the app's pipeline (`scripts/42_final_model_e3.py`), not the Flutter app itself. Python and Dart give identical results on the phone logs (`test/core/aqa/phone_replay_test.dart`). Results: squat 52.5%, lunge 53.7%, abduction 95.1% |
-| E3 in the app itself (clip test) | Met | The same 6 hold-out videos through the Flutter app on the iPhone (ML Kit → app pipeline; `ml/results/e3/clip_e3_summary.csv`). Rep counting: squat 40/40, lunge 40/45, abduction 41/41 with 2 extra. Verdict accuracy: squat 42.5% (sens 0.10, spec 0.75), lunge 82.5% (0.95 / 0.68), abduction 78.0% (0.90 / 0.65). Agreement with the Python twin on MediaPipe: 85%, 69%, 83% of reps. Only 2 people (126 reps), so these are rough |
+| E3: REHAB24-6 test videos through the full app | Met (changed) | Run through the Python twin of the app's pipeline (`scripts/42_final_model_e3.py`), not the Flutter app itself. Python and Dart give identical results on the phone logs (`test/core/aqa/phone_replay_test.dart`). Results on 14 Dec (`scripts/53_score_e3.py`): lunge 85.4%, abduction 95.1%, squat 60.0% with the TCN and 50.0% with the rules the app uses (from the same scored reps) |
+| E3 in the app itself (clip test) | Pending for the new models | Earlier models: the same 6 hold-out videos through the Flutter app on the iPhone (ML Kit → app pipeline; `ml/results/e3/clip_e3_summary.csv`). Rep counting: squat 40/40, lunge 40/45, abduction 41/41 with 2 extra. Verdict accuracy: squat 42.5% (sens 0.10, spec 0.75), lunge 82.5% (0.95 / 0.68), abduction 78.0% (0.90 / 0.65). Agreement with the Python twin on MediaPipe: 85%, 69%, 83% of reps. Only 2 people (126 reps), so these are rough |
 
 ### 3.5 Deployment (proposal V-F)
 
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| Quantised TensorFlow Lite model in a Flutter iOS app | Met (changed) | Trees in JSON are shipped (see 3.3). The int8 TFLite TCN is bundled and loads |
+| Quantised TensorFlow Lite model in a Flutter iOS app | Met | int8 TFLite TCN for lunge (and for squat, logged only); trees in JSON for the other two. Compiles; not yet run on the phone with the new models |
 | ML Kit pose (BlazePose) on the phone | Met | `google_mlkit_pose_detection` in `pubspec.yaml` |
 | Rep start and end from the exercise's main joint angle | Met | `lib/core/aqa/rep_segmenter.dart`. Counting F1 on the hold-out people: 1.00 / 0.97 / 0.98 |
-| Correct / incorrect verdict and a cue naming the angle furthest from the correct range | Met | `lib/core/aqa/cue_engine.dart`; the depth rule's cue comes first |
+| Correct / incorrect verdict and a cue naming the angle furthest from the correct range | Met | `lib/core/aqa/cue_engine.dart`; the angle furthest from the correct range, and a failed rule only as a fallback |
 | Range-of-motion dashboard across sessions | Met | Progress screen |
 | ML Kit vs MediaPipe agreement on the same clips | Met | Clip test on the iPhone (`lib/core/aqa/clip_runner.dart`; `ml/results/e3/clip_mlkit_vs_mediapipe.csv`): same frames of 6 hold-out videos. Mean absolute angle difference **2D 2.9–4.3°**, 3D 4.2–5.4° (median 2.0–3.8°); correlation 0.83–0.93 in 2D, 0.70–0.91 in 3D. Depth (z) agrees least, as expected for ML Kit's relative depth |
-| No video saved | Met, with a cleanup | Nothing records video. `CameraService.startFormFeedbackRecording` (`lib/core/vision/camera_service.dart`) is unused code left from the base app and should be removed |
+| No video saved | Met | Nothing records video; the unused recording method was removed |
+| Therapist report | Met | PDF from a saved session, shared only when the user taps it (`lib/features/rehab/report_pdf.dart`); not yet tried on the phone |
 | Data leaves the phone only if the user agrees | Met | No network code in `lib/`. Export happens only when the user taps it in Settings, to the phone's own Files |
 | 3 monitoring indicators: rejected share, spread of P(incorrect), share marked wrong | Met | `lib/core/aqa/monitoring.dart`, Settings › Developer |
-| Reps marked wrong kept as landmarks only | Met, with a note | Kept in SQLite as landmarks. Note: the developer frame log (`lib/core/aqa/aqa_log.dart`) also writes every session's raw landmarks to the app's Documents folder. That is still landmarks only and stays on the phone, but it should be turned off by default before a release |
+| Reps marked wrong kept as landmarks only | Met | Kept in SQLite as landmarks. The developer landmark log is off by default (Settings › Developer › Save landmark log) |
 
 ### 3.6 Scope and ethics
 
@@ -122,7 +146,7 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 
 ## 4. Phone tests (beyond the proposal's E3)
 
-Squat, 4–5 Dec 2026: 13 sessions, 61 labelled squats (25 good, 36 incorrect under UI-PRMD's depth standard), plus stretches with no reps (standing still, walking in, a pose found on an object). They were replayed through the Dart pipeline and the Python twin, which agree. Results:
+Squat, 4–5 Dec 2026: 13 sessions, 61 labelled squats (25 good, 36 incorrect under UI-PRMD's depth standard), plus stretches with no reps (standing still, walking in, a pose found on an object). They were replayed through the Dart pipeline and the Python twin, which agree. Results with the settings of 6 Dec, when the rules could decide the verdict (the settings of 14 Dec are in section 0):
 - every judged rep is right;
 - nothing is judged without a real rep;
 - end-to-end accuracy is 90.2% (sensitivity 0.92, specificity 0.88);
@@ -154,25 +178,17 @@ These thresholds were set after seeing these sessions, so another fresh session 
 
 ## 5. To do, in order of importance
 
-1. Report lunge honestly: it passes at threshold 0.5 (78.2% with the revised nested CV), not at the sensitivity-favouring threshold (67.1%, up from 51.9%). Say that the revision was made after seeing the first results.
-2. State the form standard: all four exercises now follow UI-PRMD (Vakanski et al. 2018, Table 1), with each criterion the 12 joints can measure as a rule (report §3.3).
-   - **Squat:** past parallel (hips below knees). Phone replay over 13 sessions / 61 squats: 90.2%, no false alarms or misses.
-   - **Lunge, sit-to-stand, abduction:** the rules are listed in report §3.3.
-   - **Head and lunge step:** now checked, using ML Kit's nose and toe points. Heels: tried and removed (confounded with depth).
-   - **Not checked:** knee valgus (not visible from the side camera), lunge rear knee to the floor and arm plane (no separation), sit-to-stand pelvis tilt (too noisy from the side). Squat trunk flexion uses 65°, not the literal 30°. The reasons are given in report §3.3.
-   - **Cost:** REHAB24-6's correct squats and abductions fall short of this standard. Against REHAB24-6's labels:
-     - in-app squat E3 is 40.0% (spec 0.00);
-     - Python E3 abduction is 73.2% (was 95.1%), squat 50.0%.
-3. Re-run the clip test on the phone (Settings › Developer), so the in-app E3 table includes the new lunge and abduction rules. Then pull `Documents/clips_out` and score it with `ml/scripts/47_clip_results.py`.
-4. Test lunge, sit-to-stand and abduction on the phone, the way squat was tested: a few correct reps and a few with each error.
-5. Cleanup: remove the unused video-recording method; make the frame log a developer setting that is off by default.
+1. Run the clip test and the latency benchmark (Settings › Developer), so E3 in the app covers the new models and the TCNs are timed.
+2. Record one fresh session per exercise, with about 5 correct and 5 deliberately wrong reps and "Save landmark log" on. Sit-to-stand needs it most, because its camera score is only simulated.
+3. Add the E1 re-runs when they finish: TCN with the kernel grid, random forest and rules under the revised nested CV (`results/e1/v8_lopo_all`), and ST-GCN with 5 runs per fold.
+4. Write the report's introduction, literature review, discussion, conclusion and references.
 
 ## Re-running these checks
 
 ```
-flutter test                                   # 70 Dart tests + 4 skipped (phone replay is skipped without REHAB_PHONE_LOGS)
+flutter test                                   # 75 Dart tests + 4 skipped (phone replay is skipped without REHAB_PHONE_LOGS)
 REHAB_PHONE_LOGS=<logs> flutter test test/core/aqa/phone_replay_test.dart
-cd ml && python -m pytest -q tests             # 69 Python tests (1 skipped outside the repo)
+cd ml && python -m pytest -q tests             # 81 Python tests (1 skipped); export and TCN tests need TensorFlow
 python scripts/11_summarise_e1.py --tag final_compare --reference small_trees
 python scripts/48_uiprmd_standard.py --tag v7_lopo   # UI-PRMD form rules on the datasets
 ```

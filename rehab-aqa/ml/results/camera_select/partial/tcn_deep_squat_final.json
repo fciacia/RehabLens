@@ -1,0 +1,1 @@
+{"recipe": {"views": "app", "source": "camera"}, "config": {"filters": 24, "kernel_size": 7, "dropout": 0.5, "lr": 0.001}, "threshold": 0.1433626413345337, "inner": [0.791292, 0.859649], "seconds": 907}

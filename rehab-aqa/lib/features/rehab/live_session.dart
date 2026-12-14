@@ -31,6 +31,7 @@ class LiveUiState {
     this.last,
     this.lastCue,
     this.liveAngle,
+    this.liveTrunk,
     this.bodyHidden = false,
     this.hiddenParts = const [],
     this.wrongFacing = false,
@@ -45,6 +46,9 @@ class LiveUiState {
   final RepResult? last;
   final Cue? lastCue;
   final double? liveAngle;
+
+  /// Trunk lean from vertical now, degrees (framing.dart liveTrunkLean).
+  final double? liveTrunk;
   final bool bodyHidden;
 
   /// Body parts out of view while [bodyHidden] (framing.dart bodyParts keys).
@@ -65,6 +69,7 @@ class LiveUiState {
     RepResult? last,
     Object? lastCue = _keep,
     Object? liveAngle = _keep,
+    Object? liveTrunk = _keep,
     bool? bodyHidden,
     List<String>? hiddenParts,
     bool? wrongFacing,
@@ -79,6 +84,7 @@ class LiveUiState {
         last: last ?? this.last,
         lastCue: identical(lastCue, _keep) ? this.lastCue : lastCue as Cue?,
         liveAngle: identical(liveAngle, _keep) ? this.liveAngle : liveAngle as double?,
+        liveTrunk: identical(liveTrunk, _keep) ? this.liveTrunk : liveTrunk as double?,
         bodyHidden: bodyHidden ?? this.bodyHidden,
         hiddenParts: hiddenParts ?? this.hiddenParts,
         wrongFacing: wrongFacing ?? this.wrongFacing,
@@ -103,7 +109,9 @@ class LiveSessionController extends StateNotifier<LiveUiState> {
     _classifier = AqaClassifier(spec, useInt8: settings.useInt8);
     _session = AqaSession(spec: spec, classifier: _classifier!, exercise: exercise);
     _cues = CueEngine(spec);
-    AqaLog.open(exercise, joints: spec.joints, zScale: spec.zScale).then((l) => _log = l);
+    if (settings.frameLog) {
+      AqaLog.open(exercise, joints: spec.joints, zScale: spec.zScale).then((l) => _log = l);
+    }
     _init(store);
   }
 
@@ -166,7 +174,7 @@ class LiveSessionController extends StateNotifier<LiveUiState> {
     }
     if (r == null && t - _lastUiMs > 200) {
       _lastUiMs = t; // refresh the live angle ~5x per second
-      state = state.copyWith(liveAngle: session.liveSignal);
+      state = state.copyWith(liveAngle: session.liveSignal, liveTrunk: liveTrunkLean(raw, spec.confThreshold));
     }
   }
 

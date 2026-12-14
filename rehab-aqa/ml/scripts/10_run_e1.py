@@ -69,7 +69,7 @@ def main() -> None:
     ap.add_argument("--force-extra", default="", choices=["", "head", "toes", "head+toes"],
                     help="small_trees: always use these extra landmarks (feet ablation)")
     ap.add_argument("--delta", action="store_true", help="TCN: append start-relative channels")
-    ap.add_argument("--tcn-grid", default="v1", choices=["v1", "v2"])
+    ap.add_argument("--tcn-grid", default="v1", choices=["v1", "v2", "v3"])
     ap.add_argument("--tag", default="main")
     args = ap.parse_args()
 

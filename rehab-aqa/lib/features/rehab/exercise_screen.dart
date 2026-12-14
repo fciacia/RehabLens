@@ -74,7 +74,9 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
           else
             const Center(child: CircularProgressIndicator()),
           if (cam.isReady && frame != null)
-            CustomPaint(painter: LiveSkeletonPainter(frame.landmarks, frame.imageSize)),
+            CustomPaint(
+              painter: LiveSkeletonPainter(frame.landmarks, frame.imageSize, highlight: cueLandmarks(s.lastCue?.feature)),
+            ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -92,7 +94,8 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                         child: _Pill(
                           child: Text(
                             '${info.name(lang)}  ·  ${lang == 'ms' ? 'ulangan' : 'reps'} ${s.repCount}'
-                            '${s.liveAngle != null ? '  ·  ${s.liveAngle!.toStringAsFixed(0)}°' : ''}',
+                            '${s.liveAngle != null ? '\n${info.angleLabel(lang)} ${s.liveAngle!.toStringAsFixed(0)}°' : ''}'
+                            '${s.liveTrunk != null ? '${s.liveAngle != null ? '  ·  ' : '\n'}${lang == 'ms' ? 'badan' : 'trunk'} ${s.liveTrunk!.toStringAsFixed(0)}°' : ''}',
                             style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
                           ),
                         ),

@@ -38,6 +38,9 @@ class ExerciseInfo {
   String name(String lang) => lang == 'ms' ? ms : en;
   String placement(String lang) => lang == 'ms' ? placementMs : placementEn;
   String how(String lang) => lang == 'ms' ? howMs : howEn;
+  /// Name of the live angle that drives the rep counter (spec segmenter signal).
+  String angleLabel(String lang) =>
+      id == 'shoulder_abduction' ? (lang == 'ms' ? 'lengan' : 'arm') : (lang == 'ms' ? 'lutut' : 'knee');
   String romLabel(String lang) => lang == 'ms' ? romLabelMs : romLabelEn;
 }
 

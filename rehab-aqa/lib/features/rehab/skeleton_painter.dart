@@ -21,14 +21,41 @@ const _bones = <(PoseLandmarkType, PoseLandmarkType)>[
   (PoseLandmarkType.rightKnee, PoseLandmarkType.rightAnkle),
 ];
 
+/// Landmarks to highlight for a cue feature (cue_engine.dart), as in proposal Fig. 7a.
+Set<PoseLandmarkType> cueLandmarks(String? feature) => switch (feature) {
+      'knee_min' || 'knee_max' || 'knee_range' || 'hip_below_knee' => const {
+          PoseLandmarkType.leftKnee,
+          PoseLandmarkType.rightKnee,
+        },
+      'hip_min' || 'pelvis_tilt' => const {PoseLandmarkType.leftHip, PoseLandmarkType.rightHip},
+      'trunk_max' || 'trunk_flex' || 'side_tilt' => const {
+          PoseLandmarkType.leftShoulder,
+          PoseLandmarkType.rightShoulder,
+          PoseLandmarkType.leftHip,
+          PoseLandmarkType.rightHip,
+        },
+      'shoulder_max' => const {PoseLandmarkType.leftShoulder, PoseLandmarkType.rightShoulder},
+      'elbow_min' => const {PoseLandmarkType.leftElbow, PoseLandmarkType.rightElbow},
+      'hands_height' => const {PoseLandmarkType.leftWrist, PoseLandmarkType.rightWrist},
+      'weight_shift' || 'heel_lift' || 'front_foot_sideways' => const {
+          PoseLandmarkType.leftAnkle,
+          PoseLandmarkType.rightAnkle,
+        },
+      'head_side' || 'head_fwd' => const {PoseLandmarkType.nose},
+      _ => const {},
+    };
+
 /// Live landmarks (image pixels) drawn with the same cover-fill mapping as the preview.
 class LiveSkeletonPainter extends CustomPainter {
-  LiveSkeletonPainter(this.landmarks, this.imageSize, {this.minLikelihood = 0.5, this.color = Colors.cyanAccent});
+  LiveSkeletonPainter(this.landmarks, this.imageSize, {this.minLikelihood = 0.5, this.color = Colors.cyanAccent, this.highlight = const {}});
 
   final Map<PoseLandmarkType, PoseLandmark> landmarks;
   final Size imageSize;
   final double minLikelihood;
   final Color color;
+
+  /// Joints named by the last cue, drawn in red.
+  final Set<PoseLandmarkType> highlight;
 
   Offset _project(PoseLandmark lm, Size canvas) {
     if (imageSize == Size.zero) return Offset(lm.x, lm.y);
@@ -48,21 +75,33 @@ class LiveSkeletonPainter extends CustomPainter {
       ..color = color.withValues(alpha: 0.25)
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
+    final red = Paint()
+      ..color = Colors.redAccent
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round;
     for (final (a, b) in _bones) {
       final la = landmarks[a], lb = landmarks[b];
       if (la == null || lb == null) continue;
       final ok = la.likelihood >= minLikelihood && lb.likelihood >= minLikelihood;
-      canvas.drawLine(_project(la, size), _project(lb, size), ok ? bone : dim);
+      final hot = ok && highlight.contains(a) && highlight.contains(b);
+      canvas.drawLine(_project(la, size), _project(lb, size), hot ? red : (ok ? bone : dim));
     }
     final dot = Paint()..color = Colors.white;
     for (final lm in landmarks.values) {
       if (lm.likelihood < minLikelihood) continue;
       canvas.drawCircle(_project(lm, size), 3.5, dot);
     }
+    final hotDot = Paint()..color = Colors.redAccent;
+    for (final t in highlight) {
+      final lm = landmarks[t];
+      if (lm == null || lm.likelihood < minLikelihood) continue;
+      canvas.drawCircle(_project(lm, size), 9, hotDot);
+    }
   }
 
   @override
-  bool shouldRepaint(LiveSkeletonPainter old) => old.landmarks != landmarks || old.imageSize != imageSize;
+  bool shouldRepaint(LiveSkeletonPainter old) => 
+      old.landmarks != landmarks || old.imageSize != imageSize || old.highlight != highlight;
 }
 
 // Shared-joint order: 0/1 shoulders, 2/3 elbows, 4/5 wrists, 6/7 hips, 8/9 knees, 10/11 ankles.

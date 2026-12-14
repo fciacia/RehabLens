@@ -1,0 +1,1 @@
+{"recipe": {"views": "both", "source": "ui+camera"}, "config": {"features": "stats", "model": "et_s", "extra": "none"}, "threshold": 0.6562672297661356, "inner": [0.403808, 0.286241], "seconds": 10}

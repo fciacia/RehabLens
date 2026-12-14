@@ -181,6 +181,7 @@ class ExerciseSpec {
     this.deploy = 'tcn',
     this.rules = const [],
     this.modelVerdict = true,
+    this.rulesDecide = true,
   });
 
   factory ExerciseSpec.fromJson(Map<String, dynamic> j) => ExerciseSpec(
@@ -199,6 +200,7 @@ class ExerciseSpec {
         trees: j['trees'] == null ? null : TreeSpec.fromJson(j['trees'] as Map<String, dynamic>),
         deploy: (j['deploy'] as String?) ?? 'tcn',
         modelVerdict: (j['model_verdict'] as bool?) ?? true,
+        rulesDecide: (j['rules_decide'] as bool?) ?? true,
         rules: [
           for (final r in (j['rules'] as List?) ?? const []) RuleSpec.fromJson(r as Map<String, dynamic>),
         ],
@@ -226,15 +228,19 @@ class ExerciseSpec {
   /// Size-capped tree model (JSON, evaluated in Dart), when exported.
   final TreeSpec? trees;
 
-  /// Bounds on cue features; a failed rule makes the rep incorrect.
+  /// Bounds on cue features. A failed rule makes the rep incorrect only when
+  /// [rulesDecide]; otherwise it is logged and can only supply the cue.
   final List<RuleSpec> rules;
 
   /// Which model the app runs: 'tcn' (TFLite) or 'trees'.
   final String deploy;
 
-  /// False: the model's P is logged but only the rules decide the verdict (sit to
-  /// stand, whose model was trained on Kinect only and has no camera data).
+  /// False: the model's P is logged but only the rules decide the verdict (used for sit
+  /// to stand from 5 to 14 Dec 2026, while its model was trained on clean Kinect data).
   final bool modelVerdict;
+
+  /// False: the model alone decides the verdict (proposal V-F); failed rules do not.
+  final bool rulesDecide;
 
   /// Quality gating: groups of alternative joint-index sets. A frame is usable when
   /// every group has one alternative whose joints are all visible. Null = all 12 joints.
