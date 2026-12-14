@@ -98,7 +98,7 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 | LITEMV, MotionGRU, ST-GCN re-run with the authors' code | Met | `ml/results/e1/final_compare/*_rerun_predictions.csv` (merged by `scripts/19_merge_reruns.py`). Mean accuracy / sensitivity: LITEMV 76.4% / 0.893, MotionGRU 76.0% / 0.811, ST-GCN 60.4% / 0.691 (1 run per fold, not 5, to save time). All below the published numbers (78.8%, lunge 71.3%). Shipped trees vs each, Wilcoxon (Holm): accuracy p = 0.039, 0.023, 0.001; sensitivity p = 0.86, 0.085, 0.045 |
 | Proposed lightweight TCN (stem + 4 dilated depthwise-separable blocks, < 80k) | Met | TCN v1 / v2, 43k parameters (`ml/rehab/models/tcn.py`), int8 TFLite exported (`ml/results/export/tcn_v2_placeholder`) |
 | TCN as the deployed model | Met (changed) | Best model per exercise on camera data: TCN for lunge, trees for abduction and sit-to-stand (`ml/results/camera_select/`). The TCN also won for squat, but the app judges squat by its rules (section 0). On the Kinect benchmark the trees are better (87.3% vs 82.4% for TCN v2, Wilcoxon p_holm 0.046) |
-| TCN tuning, including kernel size | Met on camera data; running on E1 | Filters 24/48, kernel 5/7/9, dropout 0.3/0.5 in `50_camera_select.py`. The E1 re-run with the same grid is in progress |
+| TCN tuning, including kernel size | Met | Filters 24/48, kernel 5/7/9, dropout 0.3/0.5, on camera data (`50_camera_select.py`) and on E1 (`ml/results/e1/v8_compare/`). E1 at 0.5: TCN 82.5% mean, 74.1% lunge, both above the targets; small trees 88.8% and 78.2%. At the tuned threshold: TCN 78.9% / 63.0%, small trees 85.1% / 67.1% |
 | Joint four-exercise model (exercise name as input) | Met | `scripts/18_run_joint.py`; each fold's test people are removed from all four exercises' training data. Joint trees (`ml/results/e1/joint_compare/`): 86.8% mean, lunge 72.2%, vs 87.3% / 72.2% per exercise (Wilcoxon p = 0.61). At the nested-CV threshold the joint model is a little better: 81.8% (lunge 60.2%) vs 79.6% (51.9%). Joint TCN (exercise one-hot joined after pooling; `ml/results/e1/joint_tcn_compare/`): 81.1% mean, lunge 66.7%, sensitivity 0.736, vs per-exercise TCN v2 82.4% / 69.4% / 0.806 at 0.5 (Wilcoxon accuracy p = 0.72, sensitivity p = 0.15). No significant gain from one joint model. Its tuned-threshold numbers (74.8%) mix threshold rules: 22 of 23 folds ran after the specificity floor was added |
 | Fine-tuning on BlazePose | Met | E2 "UI-PRMD model + REHAB fine-tune"; the lunge TCN in the app is trained on UI-PRMD, then motion capture, then camera landmarks |
 | Nested CV for settings and a sensitivity-favouring threshold; test people never used | Met (revised) | Inner person split, F2-optimal threshold (`ml/rehab/nested_cv.py`). Revised after the first results: the threshold must keep inner specificity ≥ 0.5, and `--inner-k 0` (leave one person out) |
@@ -125,7 +125,7 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| Quantised TensorFlow Lite model in a Flutter iOS app | Met | int8 TFLite TCN for lunge (and for squat, logged only); trees in JSON for the other two. Compiles; not yet run on the phone with the new models |
+| Quantised TensorFlow Lite model in a Flutter iOS app | Met | int8 TFLite TCN for lunge (and for squat, logged only); trees in JSON for the other two. Installed on the iPhone 14 Plus on 14 Dec; not yet tested there with the new models |
 | ML Kit pose (BlazePose) on the phone | Met | `google_mlkit_pose_detection` in `pubspec.yaml` |
 | Rep start and end from the exercise's main joint angle | Met | `lib/core/aqa/rep_segmenter.dart`. Counting F1 on the hold-out people: 1.00 / 0.97 / 0.98 |
 | Correct / incorrect verdict and a cue naming the angle furthest from the correct range | Met | `lib/core/aqa/cue_engine.dart`; the angle furthest from the correct range, and a failed rule only as a fallback |
@@ -180,7 +180,7 @@ These thresholds were set after seeing these sessions, so another fresh session 
 
 1. Run the clip test and the latency benchmark (Settings › Developer), so E3 in the app covers the new models and the TCNs are timed.
 2. Record one fresh session per exercise, with about 5 correct and 5 deliberately wrong reps and "Save landmark log" on. Sit-to-stand needs it most, because its camera score is only simulated.
-3. Add the E1 re-runs when they finish: TCN with the kernel grid, random forest and rules under the revised nested CV (`results/e1/v8_lopo_all`), and ST-GCN with 5 runs per fold.
+3. Add the ST-GCN re-run with 5 runs per fold when it finishes. (The TCN, random forest and rules re-runs are in report §3.1.)
 4. Write the report's introduction, literature review, discussion, conclusion and references.
 
 ## Re-running these checks

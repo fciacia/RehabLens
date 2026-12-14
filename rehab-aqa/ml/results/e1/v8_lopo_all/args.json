@@ -1,0 +1,19 @@
+{
+ "models": "tcn",
+ "exercises": "deep_squat,inline_lunge,sit_to_stand,shoulder_abduction",
+ "dims": 3,
+ "features": "both",
+ "small": false,
+ "inner_k": 0,
+ "seeds": 2,
+ "max_epochs": 150,
+ "patience": 30,
+ "folds": "",
+ "canonical": true,
+ "select": "auroc",
+ "extra": false,
+ "force_extra": "",
+ "delta": true,
+ "tcn_grid": "v3",
+ "tag": "v8_lopo_all"
+}

@@ -99,7 +99,27 @@ Results for the shipped small trees:
 - **At the tuned threshold:** mean 85.1% (CI 79.5–91.8), lunge **67.1%** (pooled 65.7%, CI 55.6–77.5), sensitivity 0.935, specificity 0.775.
 - **At 0.5:** mean 88.8% (CI 83.7–93.9), lunge **78.2%** (pooled 77.5%, CI 65.7–89.3).
 
-The configs the nested CV chooses most often are unchanged, so the app's exported trees are the same. The lunge target is therefore met at threshold 0.5, the threshold the app uses for lunge. It is still not met at the sensitivity-favouring threshold, and with 6 lunge people the CIs are wide. The other models in the table above were run with the original protocol, so the comparison table keeps the original small-tree row. Because this revision was made after seeing the first results, it is reported as such.
+The configs the nested CV chooses most often are unchanged, so the app's exported trees are the same. The lunge target is therefore met at threshold 0.5, the threshold the app uses for lunge. It is still not met at the sensitivity-favouring threshold, and with 6 lunge people the CIs are wide. Because this revision was made after seeing the first results, it is reported as such.
+
+**All models under the revised nested CV (14 Dec 2026; `ml/results/e1/v8_compare/`).** The table at the start of this section uses the original protocol. The rules, the random forest and the TCN were therefore re-run with the revised one, so that every row below is chosen and tuned in the same way. The TCN also had a wider search: 24 or 48 filters, kernel 5, 7 or 9, dropout 0.3 or 0.5. Accuracy in %, mean over the folds of each exercise:
+
+| Threshold | Model | Squat | Lunge | Sit-to-stand | Abduction | Mean (95% CI) | Sensitivity | Specificity | AUROC |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.5 | Rules | 75.0 | 64.8 | 75.7 | 87.3 | 75.7 (70.1–82.5) | 0.698 | 0.827 | 0.846 |
+| | Random forest (9 angles) | 86.7 | 65.7 | 74.9 | 88.9 | 79.1 (72.5–87.1) | 0.891 | 0.695 | 0.935 |
+| | TCN | 82.8 | 74.1 | 82.8 | 90.5 | 82.5 (77.2–88.6) | 0.791 | 0.866 | 0.911 |
+| | **Small trees** | **87.8** | **78.2** | **90.7** | **98.4** | **88.8** (83.7–93.9) | 0.900 | 0.883 | 0.941 |
+| Tuned | Rules | 68.3 | 59.3 | 67.3 | 74.6 | 67.4 (61.4–74.3) | 0.892 | 0.461 | 0.846 |
+| | Random forest (9 angles) | 85.0 | 65.7 | 76.1 | 86.5 | 78.3 (72.5–86.3) | 0.931 | 0.639 | 0.935 |
+| | TCN | 81.1 | 63.0 | 84.1 | 87.3 | 78.9 (73.4–86.7) | 0.877 | 0.701 | 0.911 |
+| | **Small trees** | **86.7** | **67.1** | **88.2** | **98.4** | **85.1** (79.5–91.8) | 0.935 | 0.775 | 0.941 |
+
+- **At 0.5** the small trees are more accurate than the TCN, the random forest (both p = 0.004) and the rules (p = 0.003) (Wilcoxon over 23 folds, Holm-corrected). Their sensitivity is higher than that of the TCN (p = 0.006) and the rules (p = 0.003), but not the random forest's (p = 0.68).
+- **At the tuned threshold** they are more accurate than the TCN (p = 0.047) and the rules (p < 0.001). Against the random forest the difference is not significant (p = 0.059). No sensitivity difference is significant.
+- **The TCN** reaches both accuracy targets of the proposal at 0.5: 82.5% on average (target 78.8%) and 74.1% on lunge (target 71.3%). At the tuned threshold its mean is just above the target (78.9%) and lunge is below it (63.0%). The wider search raised lunge from 69.4% to 74.1%, but not the mean (82.4% before). The inner folds chose 48 filters in 21 of 23 folds, and kernel 9 in 14, kernel 5 in 8 and kernel 7 in 1. The largest of these networks has 52,337 parameters, within the 80,000 limit.
+- **Limits of the comparison.** The trees and the random forest average 5 seeds and the TCN 2, because of training time. The published models are not in this table: they were re-run with the authors' own settings, shown in the first table. ST-GCN is being re-run with 5 runs per fold.
+
+This ranking holds for Kinect data. On camera data the order changes for lunge, where the TCN is better (section 3.4).
 
 **Caveat.** The design choices (mirroring, delta features) were explored on these same folds, so the tree results are somewhat optimistic. REHAB24-6 is the independent check.
 
@@ -349,6 +369,9 @@ All heavy runs: Mac mini, `~/felicia/rehablens-ml`, env `.venv`.
 
 ```
 python scripts/10_run_e1.py --models small_trees --canonical --select accuracy --tag v5_small_trees   # E1 shipped model
+python scripts/10_run_e1.py --models rules,random_forest --inner-k 0 --seeds 5 --tag v8_lopo_all            # E1 re-runs, revised nested CV
+python scripts/10_run_e1.py --models tcn --canonical --delta --tcn-grid v3 --select auroc --inner-k 0 --seeds 2 --tag v8_lopo_all
+python scripts/11_summarise_e1.py --tag v8_compare --reference small_trees   # v8_lopo_all + the small trees of v7_lopo
 python scripts/16_run_distill.py --exercises <ex> --tag v4_distill                                      # E1 distillation
 python scripts/13_e1_figures.py                                                                         # E1 table + figures
 python scripts/20_extract_blazepose.py --workers 6                                                      # REHAB24-6 landmarks (.venv-mp)
