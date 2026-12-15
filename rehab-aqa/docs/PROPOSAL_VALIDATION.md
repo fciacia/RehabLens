@@ -119,13 +119,13 @@ Statistical comparison of the shipped model with the other models (Wilcoxon sign
 | E3: model size | Met | Trees 43–145 KB JSON; TCN 72 KB int8 / 186 KB float |
 | E3: float vs int8 accuracy | Met | `scripts/36_int8_folds.py` → `ml/results/e3/int8_summary.json`: TCN v2 re-fitted on each of the 23 folds and converted to TFLite, int8 calibrated on training people only. Mean accuracy float32 80.6%, int8 80.8% (Wilcoxon p = 0.85); 5 of 576 test reps change verdict; largest probability change 0.027. Size 181.7 KB → 70.5 KB. The shipped trees are not quantised |
 | E3: REHAB24-6 test videos through the full app | Met (changed) | Run through the Python twin of the app's pipeline (`scripts/42_final_model_e3.py`), not the Flutter app itself. Python and Dart give identical results on the phone logs (`test/core/aqa/phone_replay_test.dart`). Results on 14 Dec (`scripts/53_score_e3.py`): lunge 85.4%, abduction 95.1%, squat 60.0% with the TCN and 50.0% with the rules the app uses (from the same scored reps) |
-| E3 in the app itself (clip test) | Pending for the new models | Earlier models: the same 6 hold-out videos through the Flutter app on the iPhone (ML Kit → app pipeline; `ml/results/e3/clip_e3_summary.csv`). Rep counting: squat 40/40, lunge 40/45, abduction 41/41 with 2 extra. Verdict accuracy: squat 42.5% (sens 0.10, spec 0.75), lunge 82.5% (0.95 / 0.68), abduction 78.0% (0.90 / 0.65). Agreement with the Python twin on MediaPipe: 85%, 69%, 83% of reps. Only 2 people (126 reps), so these are rough |
+| E3 in the app itself (clip test) | Met | 14 Dec, models in the app now: lunge 87.5%, abduction 80.5%, squat 41.7% (form rules, opposite standard to the labels); 36 / 40 squats counted because ML Kit's tracking froze in one video (report §3.4). Earlier models, 5 Dec: the same 6 hold-out videos through the Flutter app on the iPhone (ML Kit → app pipeline; `ml/results/e3/round_2026-12-06/clip_e3_summary.csv`). Rep counting: squat 40/40, lunge 40/45, abduction 41/41 with 2 extra. Verdict accuracy: squat 42.5% (sens 0.10, spec 0.75), lunge 82.5% (0.95 / 0.68), abduction 78.0% (0.90 / 0.65). Agreement with the Python twin on MediaPipe: 85%, 69%, 83% of reps. Only 2 people (126 reps), so these are rough |
 
 ### 3.5 Deployment (proposal V-F)
 
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| Quantised TensorFlow Lite model in a Flutter iOS app | Met | int8 TFLite TCN for lunge (and for squat, logged only); trees in JSON for the other two. Installed on the iPhone 14 Plus on 14 Dec; not yet tested there with the new models |
+| Quantised TensorFlow Lite model in a Flutter iOS app | Met | int8 TFLite TCN for lunge (and for squat, logged only); trees in JSON for the other two. Installed and running on the iPhone 14 Plus since 14 Dec |
 | ML Kit pose (BlazePose) on the phone | Met | `google_mlkit_pose_detection` in `pubspec.yaml` |
 | Rep start and end from the exercise's main joint angle | Met | `lib/core/aqa/rep_segmenter.dart`. Counting F1 on the hold-out people: 1.00 / 0.97 / 0.98 |
 | Correct / incorrect verdict and a cue naming the angle furthest from the correct range | Met | `lib/core/aqa/cue_engine.dart`; the angle furthest from the correct range, and a failed rule only as a fallback |
@@ -178,7 +178,7 @@ These thresholds were set after seeing these sessions, so another fresh session 
 
 ## 5. To do, in order of importance
 
-1. Run the clip test and the latency benchmark (Settings › Developer), so E3 in the app covers the new models and the TCNs are timed.
+1. Run the latency benchmark (Settings › Developer), so the TCNs are timed. (The clip test was done on 14 Dec.)
 2. Record one fresh session per exercise, with about 5 correct and 5 deliberately wrong reps and "Save landmark log" on. Sit-to-stand needs it most, because its camera score is only simulated.
 3. Add the ST-GCN re-run with 5 runs per fold when it finishes. (The TCN, random forest and rules re-runs are in report §3.1.)
 4. Write the report's introduction, literature review, discussion, conclusion and references.

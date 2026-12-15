@@ -328,6 +328,20 @@ On the same frames, ML Kit and MediaPipe give similar joint angles: mean absolut
 - Squat catches only 4 of 20 incorrect reps.
 - With 2 people who had been viewed in earlier rounds, these numbers are rough and not a first look.
 
+**E3 in the app itself, new version** (clip test on the iPhone 14 Plus, 14 Dec 2026; `ml/results/e3/clip_e3_summary.csv`). The same 6 hold-out videos were run through the installed app, with ML Kit instead of MediaPipe:
+
+| Exercise | Judged by | Reps counted | Accuracy | Sensitivity | Specificity | 5 Dec version |
+|---|---|---|---|---|---|---|
+| Squat | form rules | 36 / 40 | 41.7% | 0.88 | 0.00 | 42.5% |
+| Lunge | TCN | 40 / 45 | **87.5%** | 0.95 | 0.79 | 82.5% |
+| Abduction | trees | 41 / 41 (+2 extra) | 80.5% | 0.90 | 0.70 | 78.0% |
+
+- **Lunge** holds up in the app: 87.5%, against 85.4% in the Python twin, with the same verdict on 92% of reps.
+- **Abduction** is lower in the app (80.5%) than in the Python twin (95.1%). The model is the same, so the difference comes from ML Kit's landmarks.
+- **Squat** fails every correct REHAB24-6 squat, as expected from the opposite depth standards.
+- **Four squats were not counted** because ML Kit's skeleton stayed frozen in a standing pose for about 30 s of one video. The same frames were tracked correctly on 5 Dec, so the tracking is not fully repeatable.
+- **The app's models match Python.** Given the phone's own preprocessed reps, Python gives the same TCN verdict on every squat and lunge rep (largest probability difference 0.02).
+
 **Squat on the phone recordings** (`ml/scripts/54_squat_phone_check.py`, `ml/results/phone/squat_check_2026-12-14.txt`). As a sanity check, not for tuning, the 61 labelled phone squats were replayed. 55 were judged: 33 incorrect and 22 correct.
 
 | What decides | Incorrect squats caught | Correct squats passed | End-to-end accuracy |
