@@ -736,6 +736,9 @@ def latency_and_size_tables() -> None:
         num("latTcnInt", "pending")
         num("latTcnFloat", "pending")
     num("latHaveTcn", "yes" if have_tcn else "no")
+    # Every median quoted (each benchmark run, and the clip test per exercise), for the conclusion.
+    meds = list(use.median_ms) + list(clip.groupby("exercise").total_ms.median())
+    num("latAllRange", f"{min(meds):.1f}--{max(meds):.1f}")
     clip_sent = (f"In the app itself, during the clip test, the int8 TCN took a median of {NUM['latClipTcn']} ms per "
                  f"repetition with its preprocessing ({NUM['latClipTcnInf']} ms for the network alone; at most "
                  f"{NUM['latClipTcnMax']} ms) and the abduction trees {NUM['latClipTrees']} ms, while the phone was also "
@@ -743,7 +746,14 @@ def latency_and_size_tables() -> None:
     if have_tcn:
         sent = (f"In the benchmark, the median is {NUM['latTrees']} ms per repetition with the trees, "
                 f"{NUM['latTcnInt']} ms with the int8 TCN and {NUM['latTcnFloat']} ms with the float32 TCN; no 95th "
-                f"percentile exceeds {NUM['latMaxPninetyfive']} ms. {clip_sent} All are far below the target of 50 ms.")
+                f"percentile exceeds {NUM['latMaxPninetyfive']} ms.")
+        runs_tcn = ti.groupby("file").median_ms.median().sort_index()
+        if len(runs_tcn) > 1 and runs_tcn.iloc[0] > 1.5 * runs_tcn.iloc[-1]:
+            # The ranges span both runs; say why the first is the slow one rather than drop it.
+            sent += (f" The first run, started as soon as the phone was unlocked, was the slower one for every model "
+                     f"(int8 TCN median {runs_tcn.iloc[0]:.2f} ms against {runs_tcn.iloc[-1]:.2f} ms in the second "
+                     f"run), and the upper ends of these ranges come from it.")
+        sent += f" {clip_sent} All are far below the target of 50 ms."
     else:
         sent = (f"In the benchmark, the median is {NUM['latTrees']} ms per repetition with the trees and no 95th "
                 f"percentile exceeds {NUM['latMaxPninetyfive']} ms. {clip_sent} All are far below the target of "

@@ -1,0 +1,216 @@
+{
+ "tasks": [
+  "latency",
+  "report"
+ ],
+ "source": "launch argument",
+ "status": "finished",
+ "started": "2026-12-20T00:10:13.969346",
+ "latency": [
+  [
+   {
+    "exercise": "deep_squat",
+    "model": "trees",
+    "variant": "final_trees_et_s_stats_rehab_only",
+    "median_ms": 3.498,
+    "p95_ms": 4.809,
+    "n": 100
+   },
+   {
+    "exercise": "inline_lunge",
+    "model": "trees",
+    "variant": "final_trees_rf_s_delta_pooled",
+    "median_ms": 3.814,
+    "p95_ms": 4.951,
+    "n": 100
+   },
+   {
+    "exercise": "sit_to_stand",
+    "model": "trees",
+    "variant": "angles_camera_aug_rf_s_stats+delta",
+    "median_ms": 6.023,
+    "p95_ms": 15.933,
+    "n": 100
+   },
+   {
+    "exercise": "shoulder_abduction",
+    "model": "trees",
+    "variant": "final_trees_et_s_stats_rehab_only",
+    "median_ms": 3.322,
+    "p95_ms": 3.49,
+    "n": 100
+   },
+   {
+    "exercise": "deep_squat",
+    "model": "tcn_int8",
+    "variant": "tcn_camera_camera_app",
+    "median_ms": 1.584,
+    "p95_ms": 1.721,
+    "n": 100
+   },
+   {
+    "exercise": "inline_lunge",
+    "model": "tcn_int8",
+    "variant": "tcn_camera_ui_mocap_camera_app",
+    "median_ms": 1.596,
+    "p95_ms": 1.744,
+    "n": 100
+   },
+   {
+    "exercise": "sit_to_stand",
+    "model": "tcn_int8",
+    "variant": "tcn_v2_placeholder",
+    "median_ms": 1.578,
+    "p95_ms": 1.717,
+    "n": 100
+   },
+   {
+    "exercise": "shoulder_abduction",
+    "model": "tcn_int8",
+    "variant": "tcn_camera_camera_app",
+    "median_ms": 1.577,
+    "p95_ms": 1.756,
+    "n": 100
+   },
+   {
+    "exercise": "deep_squat",
+    "model": "tcn_fp32",
+    "variant": "tcn_camera_camera_app",
+    "median_ms": 1.647,
+    "p95_ms": 1.796,
+    "n": 100
+   },
+   {
+    "exercise": "inline_lunge",
+    "model": "tcn_fp32",
+    "variant": "tcn_camera_ui_mocap_camera_app",
+    "median_ms": 1.627,
+    "p95_ms": 1.798,
+    "n": 100
+   },
+   {
+    "exercise": "sit_to_stand",
+    "model": "tcn_fp32",
+    "variant": "tcn_v2_placeholder",
+    "median_ms": 1.668,
+    "p95_ms": 1.818,
+    "n": 100
+   },
+   {
+    "exercise": "shoulder_abduction",
+    "model": "tcn_fp32",
+    "variant": "tcn_camera_camera_app",
+    "median_ms": 1.616,
+    "p95_ms": 1.779,
+    "n": 100
+   }
+  ],
+  [
+   {
+    "exercise": "deep_squat",
+    "model": "trees",
+    "variant": "final_trees_et_s_stats_rehab_only",
+    "median_ms": 3.295,
+    "p95_ms": 3.426,
+    "n": 100
+   },
+   {
+    "exercise": "inline_lunge",
+    "model": "trees",
+    "variant": "final_trees_rf_s_delta_pooled",
+    "median_ms": 3.391,
+    "p95_ms": 3.559,
+    "n": 100
+   },
+   {
+    "exercise": "sit_to_stand",
+    "model": "trees",
+    "variant": "angles_camera_aug_rf_s_stats+delta",
+    "median_ms": 2.362,
+    "p95_ms": 5.464,
+    "n": 100
+   },
+   {
+    "exercise": "shoulder_abduction",
+    "model": "trees",
+    "variant": "final_trees_et_s_stats_rehab_only",
+    "median_ms": 1.417,
+    "p95_ms": 1.497,
+    "n": 100
+   },
+   {
+    "exercise": "deep_squat",
+    "model": "tcn_int8",
+    "variant": "tcn_camera_camera_app",
+    "median_ms": 0.696,
+    "p95_ms": 0.765,
+    "n": 100
+   },
+   {
+    "exercise": "inline_lunge",
+    "model": "tcn_int8",
+    "variant": "tcn_camera_ui_mocap_camera_app",
+    "median_ms": 0.713,
+    "p95_ms": 0.794,
+    "n": 100
+   },
+   {
+    "exercise": "sit_to_stand",
+    "model": "tcn_int8",
+    "variant": "tcn_v2_placeholder",
+    "median_ms": 0.742,
+    "p95_ms": 0.814,
+    "n": 100
+   },
+   {
+    "exercise": "shoulder_abduction",
+    "model": "tcn_int8",
+    "variant": "tcn_camera_camera_app",
+    "median_ms": 0.739,
+    "p95_ms": 0.879,
+    "n": 100
+   },
+   {
+    "exercise": "deep_squat",
+    "model": "tcn_fp32",
+    "variant": "tcn_camera_camera_app",
+    "median_ms": 0.768,
+    "p95_ms": 0.829,
+    "n": 100
+   },
+   {
+    "exercise": "inline_lunge",
+    "model": "tcn_fp32",
+    "variant": "tcn_camera_ui_mocap_camera_app",
+    "median_ms": 0.762,
+    "p95_ms": 0.818,
+    "n": 100
+   },
+   {
+    "exercise": "sit_to_stand",
+    "model": "tcn_fp32",
+    "variant": "tcn_v2_placeholder",
+    "median_ms": 0.782,
+    "p95_ms": 0.865,
+    "n": 100
+   },
+   {
+    "exercise": "shoulder_abduction",
+    "model": "tcn_fp32",
+    "variant": "tcn_camera_camera_app",
+    "median_ms": 0.782,
+    "p95_ms": 0.816,
+    "n": 100
+   }
+  ]
+ ],
+ "report": {
+  "file": "report_2026-12-20T00-10-13.pdf",
+  "bytes": 5706,
+  "session": 33,
+  "exercise": "deep_squat",
+  "reps": 7,
+  "trend_sessions": 21
+ },
+ "finished": "2026-12-20T00:10:22.278827"
+}

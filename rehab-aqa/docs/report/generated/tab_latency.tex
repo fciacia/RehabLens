@@ -9,10 +9,10 @@
 \toprule
 Exercise & In the app & \multicolumn{3}{c}{Benchmark} & Clip test \\\cmidrule(lr){3-5}\cmidrule(l){6-6} & & Trees & TCN int8 & TCN float32 & model in the app \\ & & \multicolumn{4}{c}{median / p95 (ms)} \\
 \midrule
-Squat & form rules (TCN logged) & 1.35 / 2.41 & -- & -- & 2.37 / 2.93 (TCN) \\
-Lunge & TCN, int8 & 1.45 / 1.57 & -- & -- & 2.09 / 2.67 (TCN) \\
-Sit-to-stand & trees & 1.35 / 1.46 & -- & -- & -- \\
-Abduction & trees & 1.35 / 1.46 & -- & -- & 6.14 / 6.91 (trees) \\
+Squat & form rules (TCN logged) & 3.40 / 4.81 & 1.14 / 1.72 & 1.21 / 1.80 & 2.37 / 2.93 (TCN) \\
+Lunge & TCN, int8 & 3.60 / 4.95 & 1.15 / 1.74 & 1.19 / 1.80 & 2.09 / 2.67 (TCN) \\
+Sit-to-stand & trees & 4.19 / 15.93 & 1.16 / 1.72 & 1.23 / 1.82 & -- \\
+Abduction & trees & 2.37 / 3.49 & 1.16 / 1.76 & 1.20 / 1.78 & 6.14 / 6.91 (trees) \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}

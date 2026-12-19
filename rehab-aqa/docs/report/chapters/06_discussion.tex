@@ -19,7 +19,7 @@ Criterion & Target & Result & Status \\
 Mean accuracy, four exercises, UI-PRMD folds & $>$\pubLitemvMean\% & small trees \eoneTreesMean\% (0.5) and \eoneTreesTunedMean\% (tuned); TCN \eoneTcnMean\% and \eoneTcnTunedMean\% & met \\
 Inline lunge accuracy & $>$\pubBestLunge\% & small trees \eoneTreesLunge\% (0.5) and \eoneTreesTunedLunge\% (tuned); TCN \eoneTcnLunge\% and \eoneTcnTunedLunge\% & met at 0.5, not at the tuned threshold \\
 Trainable parameters & $<$80,000 & TCN $\le$52,337; trees $\le$51,100 nodes & met \\
-Classifier latency per repetition on the phone & $<$50 ms & trees \latTrees~ms (benchmark); int8 TCN \latClipTcn~ms (in the app) & met \\
+Classifier latency per repetition on the phone & $<$50 ms & trees \latTrees~ms, int8 TCN \latTcnInt~ms, float32 TCN \latTcnFloat~ms (benchmark); int8 TCN \latClipTcn~ms (in the app) & met \\
 Sensitivity to incorrect repetitions (main measure) & $>$ LITEMV re-run (\eoneLitemvRerunSens) & small trees \eoneTreesSens{} (0.5) and \eoneTreesTunedSens{} (tuned), not significant; TCN \eoneTcnSens{} and \eoneTcnTunedSens & met by the trees, not by the TCN \\
 \bottomrule
 \end{tabularx}
@@ -29,7 +29,7 @@ Sensitivity to incorrect repetitions (main measure) & $>$ LITEMV re-run (\eoneLi
 
 \paragraph{O2 (achieved).} The change from depth-sensor (or motion-capture) skeletons to BlazePose landmarks was measured before and after fine-tuning, with the same fitted models on the same repetitions (\cref{sec:e2}). The camera alone costs the proposed TCN \etwoTcnCamLoss{} points (significant) and the trees \etwoTreesCamLoss{}; fine-tuning on other people's camera landmarks removes this loss. A Kinect model moved to REHAB24-6 loses far more (to \etwoTcnAccKC\%), almost all of it because the datasets disagree on what an incorrect repetition is, and fine-tuning recovers \etwoTcnKinectFtGain{} points. With the labels held fixed, real camera error costs the Kinect TCN \etwocTcnLoss{} points on all four exercises, \etwocTcnLossFt{} after fine-tuning.
 
-\paragraph{O3 (achieved).} The app runs on an iPhone 14 Plus, gives a verdict and a cue after every repetition, charts range of motion across sessions and exports a therapist report. Its speed (\cref{tab:latency}) and size (\cref{tab:sizes}) were measured on the phone, quantisation does not change the TCN's accuracy, and the whole pipeline was tested end to end on the hold-out people's videos in the app itself. One measurement planned in the benchmark is missing: the int8 and float32 TCNs timed side by side on the same repetition (\cref{sec:latency}).
+\paragraph{O3 (achieved).} The app runs on an iPhone 14 Plus, gives a verdict and a cue after every repetition, charts range of motion across sessions and exports a therapist report. Its speed (\cref{tab:latency}) and size (\cref{tab:sizes}) were measured on the phone, quantisation does not change the TCN's accuracy, and the whole pipeline was tested end to end on the hold-out people's videos in the app itself. Timed side by side on the same repetition, the int8 TCN is slightly faster than the float32 one (\latTcnInt{} against \latTcnFloat~ms; \cref{sec:latency}), so quantisation shrinks the files without slowing the app down.
 
 \paragraph{The rest of the proposal.} \Cref{tab:proposal-items} lists the other items the proposal committed to. All were carried out.
 
@@ -97,7 +97,6 @@ Every change made after seeing a result is listed here; each is also marked wher
 \item \textbf{Sit-to-stand on a camera.} No camera data with labels exists for sit-to-stand; its 83.2\% is on simulated camera error.
 \item \textbf{The app's own tests.} The phone tests were done by the author, and settings were changed after seeing them. A fresh session per exercise, recorded after the settings were fixed, is the real check; this report does not include one.
 \item \textbf{One phone.} All on-device results are from one iPhone 14 Plus. ML Kit's tracking froze once in the clip test, so the end-to-end result is not fully repeatable.
-\item \textbf{Benchmark row missing.} The int8 and float32 TCNs have not been timed side by side by the benchmark (\cref{sec:latency}).
 \end{itemize}
 
 \section{Ethics}\label{sec:ethics}
