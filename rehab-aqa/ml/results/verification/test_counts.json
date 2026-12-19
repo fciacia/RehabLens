@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-19",
+ "python": {
+  "command": "cd ml && pytest -q",
+  "files": 13,
+  "passed": 86,
+  "failed": 0
+ },
+ "flutter": {
+  "command": "flutter test",
+  "files": 15,
+  "passed": 78,
+  "skipped": 4,
+  "failed": 0,
+  "skipped_why": "phone replay and one-session replay need the phone logs (not in the repository); the camera widget test needs camera plugins; the demo-figure renderer needs an output folder"
+ },
+ "phone_replay_dart": {
+  "command": "REHAB_PHONE_LOGS=<logs> flutter test test/core/aqa/phone_replay_test.dart",
+  "result": "passed",
+  "sessions": 11,
+  "summary": "events 61 (bad 36) tp 33 tn 22 fp 0 fn 0 extra 0 phantom 0 end-to-end accuracy 90.2% sens 0.92 spec 0.88"
+ }
+}

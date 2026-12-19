@@ -1,0 +1,34 @@
+
+== E1, final table (results/e1/report_final) ==
+PASS  E1 each fold's test people are the released fold's, never in its training people
+PASS  E1 every UI-PRMD rep scored exactly once per model  (deep_squat 180, inline_lunge 102, sit_to_stand 168, shoulder_abduction 126)
+PASS  E1 labels and people match the dataset
+PASS  E1 one threshold per model and fold (chosen before the fold's test people are seen)
+PASS  E1 summary, fold metrics, Wilcoxon p and Holm p recomputed  (max |diff| 1.11e-16)
+   E1 at 0.5, mean of exercises: small_trees 0.888, tcn 0.825, random_forest 0.791, litemv_rerun 0.764, motiongru_rerun 0.760, rules 0.757, stgcn_rerun5 0.640
+
+== E2, real camera (results/e2_final) ==
+PASS  E2 hold-out people absent (by fold person and by each rep's own person)
+PASS  E2 every REHAB24-6 test rep belongs to its fold's test person
+PASS  E2 labels match REHAB24-6 Segmentation.csv
+PASS  E2 each rep scored once per model, condition and seed; every condition on the same reps  (421 reps, deep_squat 155, inline_lunge 129, shoulder_abduction 137)
+PASS  E2 K>K: UI-PRMD released folds, each rep once per seed, test people not in training
+PASS  E2 accuracy, sensitivity, specificity, AUROC recomputed (per exercise and mean)  (max |diff| 3.33e-16)
+PASS  E2 differences recomputed  (max |diff| 8.67e-17)
+PASS  E2 Wilcoxon p (20 person folds) and Holm p recomputed  (max |diff| 1.11e-16)
+PASS  E2 95% CIs reproduced by a second bootstrap (other seed): bounds within 0.02  (largest gap 0.0048)
+PASS  E2 every CI keeps or excludes 0 in both bootstraps
+PASS  E2 label-free agreement (same verdict, mean |change in P|) recomputed  (max |diff| 1.11e-16)
+
+== E2c, simulated camera on UI-PRMD (results/e2_simulated) ==
+PASS  E2c camera error curves: training and test curve people disjoint, no hold-out person
+PASS  E2c test people are the released fold's and not in its training people; labels match
+PASS  E2c every rep scored once per model, condition, seed and draw
+PASS  E2c metrics recomputed (fold means, as E1)  (max |diff| 2.22e-16)
+PASS  E2c differences, Wilcoxon p (23 folds) and Holm p recomputed  (max |diff| 8.33e-17)
+PASS  E2 and E2c K>K: same reps  (4080 of 4080)
+PASS  E2 and E2c K>K: small trees identical (deterministic refit)  (max |dP| 0.00e+00)
+PASS  E2 and E2c K>K: TCN reproduced by the second run (seeded, one CPU thread)  (max |dP| 0.00e+00, verdicts flipped 0 of 2040)
+PASS  E2c lunge K>K pooled over reps equals E2's (they differ only in fold-mean vs pooled averaging)  (pooled 0.7529 vs E2 0.7529)
+
+ALL CHECKS PASSED

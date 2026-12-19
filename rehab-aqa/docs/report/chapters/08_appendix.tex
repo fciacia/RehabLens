@@ -1,0 +1,72 @@
+\chapter{Reproducing the results}\label{app:reproduce}
+
+The code is in two parts: \texttt{ml/}, the Python package \texttt{rehab} with numbered scripts, and the Flutter app (\texttt{lib/}, \texttt{test/}, \texttt{assets/models/}). Neither dataset is in the repository; \texttt{ml/scripts/00\_download.md} gives the commands to download UI-PRMD (DeepRehabPile release, with its folds) and REHAB24-6 (Zenodo record 13305826, CC~BY-NC~4.0). The environment is in \texttt{ml/environment.yml} (Python 3.11, TensorFlow 2.18--2.20, scikit-learn). Every run saves its arguments (\texttt{args.json}) and every test repetition's prediction next to its results, so each table can be recomputed without re-training. All commands run in \texttt{ml/}.
+
+\begin{lstlisting}
+# Data understanding (Section 5.1) and BlazePose landmarks of the REHAB24-6 videos
+python scripts/01_eda.py
+python scripts/20_extract_blazepose.py --workers 6
+python scripts/22_blazepose_quality.py
+
+# E1: nested CV on the 23 released folds (the arguments are in each run's args.json)
+python scripts/10_run_e1.py --models small_trees --inner-k 0 --seeds 5 \
+       --canonical --select accuracy --tag v7_lopo
+python scripts/10_run_e1.py --models rules,random_forest --inner-k 0 --seeds 5 \
+       --tag v8_lopo_all
+python scripts/10_run_e1.py --models tcn --inner-k 0 --seeds 2 --delta \
+       --tcn-grid v3 --canonical --select auroc --tag v8_lopo_all
+# published models re-run with the authors' code (5 runs x 1500 epochs per fold)
+python scripts/17_rerun_litemv.py --model LITEMV
+python scripts/17_rerun_litemv.py --model GRU
+python scripts/17_rerun_litemv.py --model STGCN --out results/e1/stgcn_rerun5
+python scripts/19_merge_reruns.py --tag final_compare --models litemv,motiongru
+python scripts/19_merge_reruns.py --tag final_compare --models stgcn \
+       --source stgcn_rerun5 --label stgcn_rerun5
+# results/e1/report_final holds copies of these prediction files (see its README.md)
+python scripts/11_summarise_e1.py --tag report_final --reference small_trees
+
+# E2: transfer from sensor skeletons to BlazePose (hours; runs in parallel jobs)
+python scripts/60_e2_transfer.py run --models small_trees,tcn --workers 10
+python scripts/60_e2_transfer.py summary
+python scripts/61_e2_simulated.py run --models small_trees,tcn --workers 10
+python scripts/61_e2_simulated.py summary
+
+# E3: model choice on camera data, sit-to-stand, int8 accuracy, end-to-end
+python scripts/50_camera_select.py run --family trees --workers 6
+python scripts/50_camera_select.py run --family tcn --workers 6
+python scripts/50_camera_select.py seeds --family shipped,trees,tcn --workers 6
+python scripts/50_camera_select.py summary
+python scripts/51_sit_to_stand.py
+python scripts/36_int8_folds.py
+python scripts/53_score_e3.py --app ..
+python scripts/47_clip_results.py --app-out <clips_out pulled from the phone> \
+       --clips phone/clips
+
+# Independent recomputation (Appendix B) and the report's tables and figures
+python scripts/62_verify_results.py
+python scripts/70_report_assets.py
+cd ../docs/report && tectonic main.tex
+\end{lstlisting}
+
+\paragraph{Tests.} The Python tests run with \texttt{pytest -q} in \texttt{ml/} and the app's with \texttt{flutter test}. The phone replay needs the phone logs, which are not in the repository:
+\begin{lstlisting}
+REHAB_PHONE_LOGS=<folder> flutter test test/core/aqa/phone_replay_test.dart
+\end{lstlisting}
+
+\paragraph{On the phone.} The app is built with \texttt{flutter build ios -{}-release}. The latency benchmark, the clip test and the landmark log are in Settings $\to$ Developer. The benchmark and a report export can also be started from a computer; the results are written to the app's \texttt{Documents/exports} folder:
+\begin{lstlisting}
+xcrun devicectl device process launch --device <id> --terminate-existing \
+    com.feliciasia.rehablens -- -ryo_autorun latency+report
+\end{lstlisting}
+
+\chapter{Independent verification}\label{app:verification}
+
+\texttt{ml/scripts/62\_verify\_results.py} recomputes the results of E1, E2 and E2c from the saved predictions with code separate from the code that produced them: its own accuracy, sensitivity and specificity, its own rank-based AUROC, its own Holm step and a person bootstrap with a different random seed; only the Wilcoxon test comes from SciPy. It also checks the rules the experiments must follow. Its output, unedited:
+
+\lstinputlisting[basicstyle=\ttfamily\scriptsize]{../../ml/results/verification/verify_results.txt}
+
+\chapter{E1 under the original protocol}\label{app:e1-original}
+
+\Cref{tab:e1-original} gives E1 at threshold 0.5 under the protocol used before the two revisions of \cref{sec:modelling}: three inner groups instead of leaving one person out, and no specificity floor for the threshold. It includes the earlier TCN variants and the unbounded ``v3'' trees, which are larger than the parameter budget and therefore not a candidate for the phone.
+
+\input{generated/tab_e1_original}

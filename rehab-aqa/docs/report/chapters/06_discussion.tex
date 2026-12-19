@@ -1,0 +1,105 @@
+\chapter{Discussion}\label{ch:discussion}
+
+This chapter checks every objective and success criterion of the proposal against the results (\cref{sec:criteria}), discusses what the results mean (\cref{sec:meaning}), lists every deviation from the proposal (\cref{sec:deviations}) and the limitations (\cref{sec:limitations}), and closes with ethics (\cref{sec:ethics}).
+
+\section{Objectives and success criteria}\label{sec:criteria}
+
+\Cref{tab:criteria-results} sets the results against the five success criteria of the proposal (\cref{tab:criteria}). Every accuracy is on the released folds, tested on people the model never saw; ``0.5'' and ``tuned'' are the two thresholds of \cref{sec:e1}.
+
+\begin{table}[t]
+\centering
+\caption[Success criteria]{The success criteria of the proposal and the results.}
+\label{tab:criteria-results}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}L{3.6cm}L{2.1cm}YL{2.3cm}@{}}
+\toprule
+Criterion & Target & Result & Status \\
+\midrule
+Mean accuracy, four exercises, UI-PRMD folds & $>$\pubLitemvMean\% & small trees \eoneTreesMean\% (0.5) and \eoneTreesTunedMean\% (tuned); TCN \eoneTcnMean\% and \eoneTcnTunedMean\% & met \\
+Inline lunge accuracy & $>$\pubBestLunge\% & small trees \eoneTreesLunge\% (0.5) and \eoneTreesTunedLunge\% (tuned); TCN \eoneTcnLunge\% and \eoneTcnTunedLunge\% & met at 0.5, not at the tuned threshold \\
+Trainable parameters & $<$80,000 & TCN $\le$52,337; trees $\le$51,100 nodes & met \\
+Classifier latency per repetition on the phone & $<$50 ms & trees \latTrees~ms (benchmark); int8 TCN \latClipTcn~ms (in the app) & met \\
+Sensitivity to incorrect repetitions (main measure) & $>$ LITEMV re-run (\eoneLitemvRerunSens) & small trees \eoneTreesSens{} (0.5) and \eoneTreesTunedSens{} (tuned), not significant; TCN \eoneTcnSens{} and \eoneTcnTunedSens & met by the trees, not by the TCN \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{O1 (achieved).} A lightweight classifier under 80,000 parameters was built and compared with the published results on UI-PRMD. Both lightweight models beat the best published mean accuracy and the best published lunge accuracy at threshold 0.5. The small trees beat all three re-run published models significantly, and their sensitivity is above LITEMV's, though not significantly. Two parts of the criteria are not met: lunge at the sensitivity-favouring threshold (both models), and the sensitivity criterion for the proposed TCN, which is less sensitive than LITEMV.
+
+\paragraph{O2 (achieved).} The change from depth-sensor (or motion-capture) skeletons to BlazePose landmarks was measured before and after fine-tuning, with the same fitted models on the same repetitions (\cref{sec:e2}). The camera alone costs the proposed TCN \etwoTcnCamLoss{} points (significant) and the trees \etwoTreesCamLoss{}; fine-tuning on other people's camera landmarks removes this loss. A Kinect model moved to REHAB24-6 loses far more (to \etwoTcnAccKC\%), almost all of it because the datasets disagree on what an incorrect repetition is, and fine-tuning recovers \etwoTcnKinectFtGain{} points. With the labels held fixed, real camera error costs the Kinect TCN \etwocTcnLoss{} points on all four exercises, \etwocTcnLossFt{} after fine-tuning.
+
+\paragraph{O3 (achieved).} The app runs on an iPhone 14 Plus, gives a verdict and a cue after every repetition, charts range of motion across sessions and exports a therapist report. Its speed (\cref{tab:latency}) and size (\cref{tab:sizes}) were measured on the phone, quantisation does not change the TCN's accuracy, and the whole pipeline was tested end to end on the hold-out people's videos in the app itself. One measurement planned in the benchmark is missing: the int8 and float32 TCNs timed side by side on the same repetition (\cref{sec:latency}).
+
+\paragraph{The rest of the proposal.} \Cref{tab:proposal-items} lists the other items the proposal committed to. All were carried out.
+
+\begin{table}[t]
+\centering
+\caption[Other items of the proposal]{The other items of the proposal and where they are reported.}
+\label{tab:proposal-items}
+\small
+\begin{tabularx}{\linewidth}{@{}YL{6.2cm}@{}}
+\toprule
+Proposal item & Where \\
+\midrule
+CRISP-DM, with revision after each evaluation & \cref{ch:method}; revisions listed in \cref{sec:deviations} \\
+Data understanding: size and balance, duration, separability, landmark quality & \cref{sec:eda-results}, \cref{tab:eda,tab:bp-quality} \\
+Baselines: rules, random forest, published deep models re-run & \cref{tab:e1-main} \\
+Nested cross-validation; threshold chosen on training people only & \cref{sec:modelling,sec:e1} \\
+Person bootstrap CIs; Wilcoxon over 23 folds with Holm's correction & \cref{tab:e1-main,tab:e1-tests,tab:e2-cmp,tab:e2c-cmp} \\
+Ablations: positions, angles or both; 2D or 3D; foot landmarks & \cref{tab:ablation} \\
+One joint model for the four exercises & \cref{tab:joint} \\
+E2 before and after fine-tuning & \cref{sec:e2} \\
+E3: latency, size, float vs int8 accuracy, end-to-end accuracy & \cref{sec:e3} \\
+ML Kit and MediaPipe give the same normalised landmarks & \cref{tab:mlkit} \\
+Verdict and cue per repetition; range-of-motion dashboard & \cref{sec:impl-app} \\
+No video saved; data leaves the phone only if the user agrees (PDPA) & \cref{sec:impl-app} \\
+Three anonymous monitoring indicators on the phone & \cref{sec:impl-app} \\
+Repetitions marked as wrong kept as landmarks only & \cref{sec:impl-app} \\
+A re-trained model released only after passing E1 to E3 again & scripts of \cref{app:reproduce}; independent checks of \cref{app:verification} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{What the results mean}\label{sec:meaning}
+
+\paragraph{Small data favours small, constrained models.} On UI-PRMD, accuracy does not grow with model size (\cref{fig:size}). The incorrect repetitions differ from the correct ones in a few large, consistent ways (\cref{fig:eda}), and with 5--8 training people per fold a model with strong prior structure generalises to a new person better than one that must learn the structure from the data. The size-capped trees see summary statistics of joint angles and positions, which already encode most of what separates the classes; the TCN sees the whole curve but is regularised by its size and by augmentation. Both are therefore not only small enough for a phone but also more accurate than the published deep models on this benchmark. The comparison is fair to the published models: three of them were re-run with their authors' code on the same folds, and the re-runs match the published means to within 2.4 points.
+
+\paragraph{The camera costs accuracy, and fine-tuning wins it back.} The camera's error is not random noise. BlazePose loses the far side of the body in a side view, estimates depth poorly, and shifts angles systematically (\cref{tab:bp-quality,tab:mlkit}). A model fitted to sensor skeletons therefore sees a shifted input, and its verdicts change for a quarter to a half of the repetitions (\cref{tab:e2-agree}). Because the error is systematic, a model can learn it: fine-tuning on other people's camera landmarks restores the sensor accuracy on REHAB24-6, and on UI-PRMD brings back more than half of what was lost. The trees and the TCN fail differently. The trees, whose splits are thresholds on summary statistics, call almost every camera-like repetition incorrect while still ranking repetitions reasonably (AUROC 0.82); the TCN, trained with noise, rotation and scale augmentation, degrades more evenly. For a phone app this means a model should be fine-tuned on camera landmarks before it is deployed, as the app's lunge model was.
+
+\paragraph{Labels move less easily than inputs.} The largest effect in E2 is not the camera but the definition of an incorrect repetition: REHAB24-6 calls deep squats incorrect where UI-PRMD calls shallow ones incorrect, and its correct abductions are lower. A model trained on one dataset is right about the other only where the two standards agree. Fine-tuning with the new labels fixes this, but it also means that a model's notion of ``correct'' is only as good as the labels it learned from, which no amount of accuracy on the benchmark shows. The app therefore states its standard: it follows UI-PRMD's definitions, which the proposal is built on, and when a repetition breaks one of them, the cue names it.
+
+\paragraph{The app needs both a model and rules.} Rules from UI-PRMD's definitions are transparent and give the cue, but alone they miss between 6\% (abduction) and 86\% (squat) of UI-PRMD's incorrect repetitions (\cref{tab:rules}). Models catch more but cannot say why. The app combines them per exercise: the model decides for lunge, sit-to-stand and abduction, the rules name the cue, and squat is decided by its rules because no squat model learned UI-PRMD's depth standard from camera data (\cref{sec:squat-standard}). Collecting a few hundred labelled camera squats under one standard would remove this exception.
+
+\paragraph{The phone is fast enough.} Even while decoding video and running ML Kit, the int8 TCN needs about 2~ms per repetition, more than 20 times below the target; the network itself takes about 0.2~ms. Latency is therefore not a reason to choose the trees over the TCN or the reverse; the choice can follow accuracy on camera data.
+
+\section{Deviations from the proposal}\label{sec:deviations}
+
+Every change made after seeing a result is listed here; each is also marked where its result is reported.
+\begin{enumerate}
+\item \textbf{E1 protocol.} After the first results, the threshold search got a floor (at least half of the correct inner repetitions pass) and the inner split became leave one person out (\cref{sec:modelling}). Results under both protocols are reported (\cref{tab:e1-main,tab:e1-original}); the shipped trees score 87.3\% under the original protocol and 88.8\% under the revised one.
+\item \textbf{TCN size.} The proposal's initial widths (64 filters) overfitted; the search was moved to 24--48 filters. The parameter budget was not changed.
+\item \textbf{The model on the benchmark.} The size-capped trees, planned as a fallback, became the most accurate phone-sized model on UI-PRMD. The proposed TCN is reported in full and is the model the app uses for lunge.
+\item \textbf{E2 redesign.} The first version of E2 trained a separate model on each input. It was redesigned on 19 December 2026, before any run of the new design, so that the same fitted models are tested on the new input before and after fine-tuning (\cref{sec:e2-design}).
+\item \textbf{Landmark quality rule.} The proposal's rule (a frame is missing if any of the twelve joints has low confidence) rejected 94--95\% of side-view repetitions; it was replaced by per-exercise joint groups (\cref{tab:bp-quality}).
+\item \textbf{Models in the app.} Each exercise's model was chosen on camera data by a criterion fixed beforehand (\cref{sec:camera-select}). For squat, the chosen TCN was overruled by the form rules after the phone recordings, because it had learned REHAB24-6's opposite standard (\cref{sec:squat-standard}).
+\item \textbf{Sit-to-stand.} Its limit of 88.7\% clean accuracy was relaxed by 0.6 points after seeing the results, and its camera accuracy is only simulated.
+\item \textbf{Form rules and phone settings.} Rules from UI-PRMD's definitions were added to give cues, beyond the proposal. Several rule and counting settings were changed after the author's phone tests (\cref{sec:phone-tests}); results on those recordings are therefore optimistic.
+\item \textbf{Hold-out people.} People 5 and 7 of REHAB24-6 had been looked at in earlier rounds before the final E3, and letting the model alone decide for lunge, sit-to-stand and abduction, with the rules only giving the cue, was chosen after seeing that the rules lowered their abduction result (73.2\% in the round of 6 December, when a broken rule also made a repetition incorrect). E3 is therefore a rough check, not a first look.
+\end{enumerate}
+
+\section{Limitations}\label{sec:limitations}
+
+\begin{itemize}
+\item \textbf{Few people.} UI-PRMD has 6--10 people per exercise and REHAB24-6 has 6--7 development people per exercise. Confidence intervals are wide (10--15 points on UI-PRMD, up to about 40 on REHAB24-6), and differences of a few points are not significant.
+\item \textbf{Healthy people, scripted errors.} The incorrect repetitions of both datasets were performed on purpose by healthy people. Patients' errors are likely subtler and more varied, so accuracy on patients is unknown.
+\item \textbf{Two standards.} The datasets disagree on what a correct squat and abduction are, and the app follows one of them. Its squat verdict checks only depth and trunk flexion.
+\item \textbf{Sit-to-stand on a camera.} No camera data with labels exists for sit-to-stand; its 83.2\% is on simulated camera error.
+\item \textbf{The app's own tests.} The phone tests were done by the author, and settings were changed after seeing them. A fresh session per exercise, recorded after the settings were fixed, is the real check; this report does not include one.
+\item \textbf{One phone.} All on-device results are from one iPhone 14 Plus. ML Kit's tracking froze once in the clip test, so the end-to-end result is not fully repeatable.
+\item \textbf{Benchmark row missing.} The int8 and float32 TCNs have not been timed side by side by the benchmark (\cref{sec:latency}).
+\end{itemize}
+
+\section{Ethics}\label{sec:ethics}
+
+The project collected no new data from people. It used only the public UI-PRMD dataset and REHAB24-6, the latter under its non-commercial research licence. The phone tests are the author's own use of the app; their logs hold body landmarks and are kept out of the project's repository. The app saves no video, has no network code, and keeps its data on the phone unless the user exports or shares it, in line with Malaysia's Personal Data Protection Act 2010~\citep{pdpa2010}. The app and its report state that it is a research prototype that supports a physiotherapist, is not a medical device, and can be wrong. Testing with patients would need ethics approval and is left for future work.

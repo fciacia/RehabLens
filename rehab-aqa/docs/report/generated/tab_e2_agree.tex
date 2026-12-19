@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption[E2 verdict agreement without labels]{E2, without labels: share of repetitions (\%) whose verdict is unchanged when the same fitted model receives the same repetitions as sensor skeletons and as BlazePose landmarks.}
+\label{tab:e2-agree}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}L{5.6cm}cccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{TCN (proposed)} & \multicolumn{4}{c}{Small trees} \\\cmidrule(lr){2-5}\cmidrule(l){6-9}Same model, same repetitions & Sq. & Lu. & Ab. & $|\Delta P|$ & Sq. & Lu. & Ab. & $|\Delta P|$ \\
+\midrule
+\tr{\Sx}{\Sx} vs \tr{\Sx}{\C} (camera alone, before fine-tuning) & 70 & 74 & 61 & 0.30 & 74 & 77 & 50 & 0.17 \\
+\tr{\Sx}{\Sx} vs \tr{\Sx}{\C}\ft (after fine-tuning on the camera) & 82 & 76 & 67 & 0.24 & 88 & 74 & 73 & 0.12 \\
+\tr{\K}{\Sx} vs \tr{\K}{\C} (Kinect model, camera alone) & 100 & 78 & 85 & 0.11 & 100 & 91 & 89 & 0.12 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize $|\Delta P|$: mean absolute change of $P$(incorrect), mean of the three exercises. Mean of 5 seeds.\par}
+\end{table}

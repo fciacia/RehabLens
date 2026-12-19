@@ -1,0 +1,80 @@
+\chapter{Implementation}\label{ch:implementation}
+
+This chapter describes how the method of \cref{ch:method} was built: the offline pipeline that prepares the data, trains and exports the models (\cref{sec:impl-offline}), and the phone app that runs the same steps on the live camera (\cref{sec:impl-app}). \Cref{sec:impl-testing} lists how the two halves were checked against each other.
+
+\section{Overview}
+
+The project has two code bases that share one specification file. The offline part is a Python package (\texttt{ml/rehab}, about 3,300 lines) with numbered scripts for every experiment (\texttt{ml/scripts}, 39 scripts); the app is a Flutter project for iOS (\texttt{lib/}, about 6,800 lines of Dart). Every preprocessing constant the app needs (the joint list and ML Kit indices, the confidence threshold, the depth scale, the filter coefficients, the rotation window, the number of output frames, the z-scoring statistics of every model, the per-exercise quality groups, rules, cue ranges and thresholds) is written by the Python side into \texttt{assets/models/preprocess\_spec.json} and read by the app, so the two cannot silently drift apart. Training ran on a Mac mini (Apple M4 Pro, 14 cores, 64 GB of memory; up to 12 jobs in parallel); the app was built with Flutter 3.41 and runs on an iPhone 14 Plus (iOS 18).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=rule, rounded corners=2pt, fill=white, align=center, font=\scriptsize, text width=25mm, minimum height=12mm},
+  hl/.style={b, draw=s1, line width=0.8pt},
+  lab/.style={font=\scriptsize\bfseries, text=ink2, anchor=south west, inner sep=0pt},
+  arr/.style={-{Stealth[length=1.6mm]}, draw=ink2, line width=0.6pt}]
+\node[b] (d1) at (0,0) {UI-PRMD\\(DeepRehabPile)};
+\node[b] (d2) at (0,-1.5) {\mbox{REHAB24-6} videos\\$\to$ MediaPipe};
+\node[b] (pp) at (3.0,-0.75) {shared\\preprocessing\\(\texttt{preprocess.py})};
+\node[b] (tr) at (6.0,-0.75) {training, nested CV\\(TensorFlow, scikit-learn)};
+\node[hl] (ex) at (9.0,-0.75) {export: TFLite int8 / float32, trees as JSON, \texttt{preprocess\_}\allowbreak\texttt{spec.json}};
+\node[lab] at ([yshift=2mm]d1.north west) {Offline (Python, Mac mini)};
+\draw[arr] (d1) -- (pp); \draw[arr] (d2) -- (pp); \draw[arr] (pp) -- (tr); \draw[arr] (tr) -- (ex);
+\node[b] (cam) at (0,-3.8) {camera\\(about 24 fps)};
+\node[b] (mk) at (3.0,-3.8) {ML Kit pose\\+ person gate};
+\node[b] (seg) at (6.0,-3.8) {preprocessing (\texttt{preprocess.dart}) + rep segmenter};
+\node[hl] (clf) at (9.0,-3.8) {model (trees or int8 TCN), rules, cue};
+\node[b] (ui) at (9.0,-5.45) {verdict and cue, spoken; saved rep (landmarks only)};
+\node[b] (db) at (6.0,-5.45) {SQLite: sessions, reps, monitoring};
+\node[b] (out) at (3.0,-5.45) {progress (ROM)\\charts;\\therapist PDF};
+\node[lab] at ([yshift=2mm]cam.north west) {On the phone (Dart, Flutter app)};
+\draw[arr] (cam) -- (mk); \draw[arr] (mk) -- (seg); \draw[arr] (seg) -- (clf); \draw[arr] (clf) -- (ui);
+\draw[arr] (ui) -- (db); \draw[arr] (db) -- (out);
+\draw[arr, dashed, draw=s1] (ex) -- node[right, font=\scriptsize, text=ink2] {app assets} (clf);
+\end{tikzpicture}
+\caption[System architecture]{System architecture. The offline pipeline writes the models and one specification file that the app reads; nothing travels from the phone back to the computer unless the user exports it.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Offline pipeline}\label{sec:impl-offline}
+
+\paragraph{Data loading.} UI-PRMD is read from the DeepRehabPile release together with its 23 cross-subject folds, so that the folds are identical to those of the benchmark~\citep{ismailfawaz2026benchmark}. REHAB24-6 is read from its segmentation table (start and end frame, exercise, person and label of every repetition), its motion-capture skeletons and its two videos per recording. BlazePose landmarks were extracted from the 62 videos with MediaPipe PoseLandmarker 1.2.3 (full model, video mode) and cached; MediaPipe's landmark indices are mapped to the same twelve joints as Kinect and motion capture (\texttt{rehab/joint\_maps.py}).
+
+\paragraph{Preprocessing.} \texttt{rehab/preprocess.py} implements the steps of \cref{fig:pipeline} once, for all three sources: quality gating with per-exercise joint groups, gap filling, resampling to 30~Hz, the causal Butterworth filter with its 15-frame warm-up, the body frame of \cref{eq:norm}, the nine angles and resampling to 100 frames. It returns the raw $100\times45$ features; z-scoring is fitted inside each training fold. A repetition's canonical side (\cref{sec:preparation}) is decided from the repetition itself by \texttt{rehab/canonical.py}, in the same way as in the app.
+
+\paragraph{Models and training.} The TCN (\texttt{rehab/models/tcn.py}) is written in Keras (TensorFlow 2.18--2.20) and trained by \texttt{rehab/train.py} with on-the-fly augmentation (\texttt{rehab/augment.py}). The trees use scikit-learn's extremely randomised trees and random forest with the size cap of \cref{sec:modelling}; their features are computed by \texttt{rehab/rep\_features.py}. Nested cross-validation (\texttt{rehab/nested\_cv.py}) chooses the setting and the threshold inside each outer fold and writes one prediction file per model, with every test repetition's probability, label, person, fold, threshold and chosen setting. Statistics are computed from these files only (\texttt{rehab/evaluate.py}, \texttt{rehab/stats.py}, \texttt{rehab/transfer.py}); E1 is summarised by \texttt{scripts/11\_summarise\_e1.py}, E2 by \texttt{scripts/60\_e2\_transfer.py} and \texttt{61\_e2\_simulated.py}, and the report's tables and figures are written from them by \texttt{scripts/70\_report\_assets.py}.
+
+\paragraph{The published models.} LITEMV, MotionGRU and ST-GCN were re-run with the authors' DeepRehabPile code, unchanged, on the same folds (\texttt{scripts/17\_rerun\_litemv.py}); their predictions were merged into the same file format (\texttt{scripts/19\_merge\_reruns.py}), so they enter exactly the same tests as the project's models.
+
+\paragraph{Export.} The TCNs chosen for the app are converted to TensorFlow Lite in float32 and in full 8-bit integer form, with post-training quantisation calibrated on training repetitions only~\citep{jacob2018quantization}. The trees are written as JSON arrays (feature, threshold, children, leaf value per node) and evaluated by a short Dart interpreter (\texttt{lib/core/aqa/tree\_model.dart}, about 140 lines). A checksum list of the exported files (\texttt{ml/results/e3/frozen\_models\_2026-12-14.sha256}) fixes the models that were scored in E3.
+
+\section{The phone app}\label{sec:impl-app}
+
+\paragraph{Live pipeline.} The \texttt{camera} plugin streams frames to Google ML Kit pose detection~\citep{mlkit_pose} (BlazePose, \texttt{google\_mlkit\_pose\_detection}), at about 24 frames per second on the iPhone 14 Plus. Each pose first passes a \emph{person gate} (\texttt{lib/core/vision/pose\_gate.dart}): ML Kit always fits a skeleton to something, and in early tests it found a ``person'' on an object and the app counted squats while nobody was there. The gate locks on only after five consecutive poses that are large enough (body scale at least 6\% of the image's long side), arrive at the camera rate (at most 150~ms apart) and move and scale smoothly; while locked, it follows only poses that stay consistent with the person it locked on to. Accepted poses enter a short buffer and the rep segmenter.
+
+\paragraph{Rep segmenter.} \texttt{lib/core/aqa/rep\_segmenter.dart} is a hysteresis state machine on the exercise's driving angle (the visible knee for squat, lunge and sit-to-stand, the moving shoulder for abduction), smoothed by a median of three frames. Its thresholds adapt to the person's resting angle, and they were tuned on the REHAB24-6 development people with a Python twin of the segmenter (\texttt{scripts/31\_segmenter\_sim.py}). Phone tests added three guards: a shallow squat counts only if the hips drop by at least 0.16 torso lengths without travelling more than 0.25 sideways (so that walking into place is not a squat), a window whose skeleton jumps more than 0.2 torso lengths per frame is not a repetition, and time without any pose counts as missing frames, so that the 20\% rule of \cref{sec:preparation} also holds for the live camera.
+
+\paragraph{Classifier, rules and cue.} When a repetition ends, its window (with the 15-frame filter warm-up) goes through \texttt{lib/core/aqa/preprocess.dart}, the Dart twin of the Python preprocessing, and then to the exercise's model (\texttt{aqa\_classifier.dart}): an int8 TCN through \texttt{tflite\_flutter}, or the trees. The model's $P(\text{incorrect})$ against the threshold gives the verdict. The cue names the joint-angle feature of the repetition that lies furthest outside the range of correct repetitions (mean $\pm$ SD of the correct camera repetitions of REHAB24-6, or of UI-PRMD for sit-to-stand), in English or Malay, and can be spoken (\texttt{flutter\_tts}). The app also checks UI-PRMD's form standard as explicit rules (\cref{sec:rules-app}); a broken rule supplies the cue when the model gives none. For squat the rules decide the verdict, for the reason given in \cref{sec:squat-standard}. When the joints the exercise needs are out of view, the app gives no verdict and says which body part it cannot see, or asks the person to turn side-on (\texttt{framing.dart}).
+
+\paragraph{Screens.} The home screen lists the four exercises with camera placement and how-to text. Before each exercise a demonstration screen (\texttt{form\_demo.dart}) shows an animated stick figure doing the exercise correctly and one figure per mistake the app checks, labelled with the words of its cue. The live screen shows the skeleton, the repetition count, the verdict and cue of the last repetition, and framing hints. The results screen lists the repetitions with their verdicts, replays a repetition's skeleton, lets the user mark a verdict as wrong, and creates the therapist report. The progress screen charts range of motion and the share of correct repetitions across sessions (\texttt{fl\_chart}). Settings hold the language, the monitoring indicators, data export and the developer tools (latency benchmark, clip test, landmark log).
+
+\paragraph{Storage, report and privacy.} Sessions and repetitions are stored on the phone in SQLite (\texttt{sqflite}): for every repetition its verdict, probability, cue, peak angles, timings and its normalised landmarks (every second frame, for the skeleton replay), never images. A repetition the user marks as wrong keeps the mark with its landmarks, so it can serve a later re-training. No video is recorded and the app has no network code. The therapist report is a PDF built on the phone (\texttt{lib/features/rehab/report\_pdf.dart}, \texttt{pdf} package) from a saved session: the repetitions with verdicts and cues, the range of motion and its trend over past sessions; it leaves the phone only when the user shares it. This follows Malaysia's Personal Data Protection Act~\citep{pdpa2010}: the data stays with the person it is about.
+
+\paragraph{Monitoring.} \texttt{lib/core/aqa/monitoring.dart} keeps the three anonymous indicators the proposal specified, on the phone: the share of rejected repetitions, the distribution of $P(\text{incorrect})$ in ten bins, and the share of verdicts the user marks as wrong. A shift away from the values seen in validation signals that the model is doing worse for this user or phone.
+
+\section{The form standard in the app}\label{sec:rules-app}
+
+The proposal names UI-PRMD's four exercises, and UI-PRMD defines what a correct repetition is: for example, a correct deep squat descends ``with the heels on the floor, the knees aligned over the feet'' and a non-optimal one is ``unable to squat past parallel'' or shows ``trunk flexion greater than 30\textdegree''~\citep{vakanski2018uiprmd}. The app states this standard to the user in its how-to text and demonstrations, and checks each criterion that twelve joints (plus the nose and toes, used only here) can measure as a rule (\cref{tab:rules}). Each bound is the tightest round value that every correct UI-PRMD repetition passes, so on UI-PRMD no correct repetition is ever flagged by a rule, and each broken rule has a cue in plain words (``squat deeper: hips below your knees'', ``keep your body upright'', ``cross your arms on your chest; don't push off with your hands'', ``raise your arm higher'').
+
+Some criteria could not be used literally. A 30\textdegree{} trunk limit for the squat would flag half of UI-PRMD's own correct squats with the app's measure (they reach 63\textdegree{} from the standing trunk), so the bound is 65\textdegree. Knee valgus cannot be seen from the side view the app uses for squat and sit-to-stand, and even UI-PRMD's frontal Kinect data does not separate correct from incorrect repetitions by the knee-to-ankle width ratio. A heel rule was tried and removed after a phone test: the ankle rises above the toe as the shin tilts forward, so the measure grew with depth and flagged good deep squats.
+
+\input{generated/tab_rules}
+
+\section{Testing and verification}\label{sec:impl-testing}
+
+\begin{itemize}
+\item \textbf{Python--Dart parity.} The Dart preprocessing, tree interpreter and TCN inputs are checked against Python on shared fixtures to within $10^{-4}$ (\path{test/core/aqa/parity_test.dart}); given the phone's own preprocessed repetitions, Python gives the same TCN verdict on every squat and lunge repetition of the clip test (largest probability difference 0.02).
+\item \textbf{Unit tests.} \input{generated/test_counts}
+\item \textbf{Phone replay.} Logged phone sessions are replayed through both the Dart pipeline and the Python twin, which must agree (\path{test/core/aqa/phone_replay_test.dart}).
+\item \textbf{Independent recomputation.} \path{scripts/62_verify_results.py} recomputes every number of E1, E2 and E2c from the saved predictions with separate code (its own accuracy, AUROC, Holm step and bootstrap) and checks the data rules: the hold-out people never appear, every test repetition belongs to its fold's test person, every repetition is scored once per model and seed, and paired conditions cover the same repetitions. All checks pass (\cref{app:verification}).
+\end{itemize}

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption[E3 end-to-end results]{E3: end to end on the six videos of hold-out people 5 and 7 (126 annotated repetitions), with the models in the app.}
+\label{tab:e3}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Python twin of the app, MediaPipe} & \multicolumn{4}{c}{The app on the iPhone, ML Kit} \\\cmidrule(lr){2-5}\cmidrule(l){6-9}Exercise & Model & Reps found & Acc. & Sens. / Spec. & Verdict by & Reps found & Acc. & Sens. / Spec. \\
+\midrule
+Squat & TCN (camera) & 40/40 & 60.0 & 0.20 / 1.00 & form rules & 36/40 & 41.7 & 0.88 / 0.00 \\
+Lunge & TCN (3 stages) & 42/45 & 85.4 & 0.90 / 0.81 & TCN, int8 & 40/45 & 87.5 & 0.95 / 0.79 \\
+Abduction & trees (camera) & 41/41 & 95.1 & 0.95 / 0.95 & trees & 41/41 & 80.5 & 0.90 / 0.70 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Reps found: annotated repetitions matched by a repetition the segmenter found. Acc.: accuracy in \% of the judged repetitions against REHAB24-6's labels. TCN (3 stages): trained on UI-PRMD, then fine-tuned on REHAB24-6's motion capture and then on its camera landmarks (\K$\to$\Sx$\to$\C\ft). The app judges squat by UI-PRMD's form rules, whose depth standard is the opposite of REHAB24-6's labels (\cref{sec:squat-standard}); its TCN result is the twin's.\par}
+\end{table}

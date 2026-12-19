@@ -1,0 +1,55 @@
+\chapter{Literature Review}\label{ch:literature}
+
+\section{Action quality assessment in rehabilitation}
+
+Action recognition asks \emph{which} exercise a person is doing; action quality assessment (AQA) asks \emph{how well} they are doing it. Liao et al.~\citep{liao2020framework} built the first deep-learning framework for scoring rehabilitation exercises from skeleton sequences, and Kanade et al.~\citep{kanade2022robust} improved on it with data augmentation and an attention-based model. A review by Liao et al.~\citep{liao2020review} groups the computational approaches into three families: \emph{discrete movement scores}, which compare joint angles with fixed limits (rules); \emph{distance functions}, which compare a repetition with a template, for example by dynamic time warping; and \emph{learned models}, which learn the mapping from a repetition to a quality label or score. Rules are transparent and need no data, but they only work for simple movements and must be written again for every exercise. Learned models generalise better, but they need labelled data and have mostly been evaluated on laboratory recordings.
+
+Most AQA work predicts a continuous quality score. A patient at home needs something simpler: a clear right-or-wrong answer after each repetition and a hint on what to fix. This project therefore treats AQA as \emph{binary sequence classification} of single repetitions, with ``incorrect'' as the positive class, and adds a cue that names the joint angle furthest from the range of correct repetitions.
+
+\section{Datasets}
+
+Two datasets are used most often for rehabilitation AQA. \textbf{UI-PRMD}~\citep{vakanski2018uiprmd} records ten healthy people doing ten exercises ten times correctly and ten times in a scripted incorrect way, with a Vicon motion-capture system and a Kinect v2 depth sensor; the repetitions are already segmented. \textbf{KIMORE}~\citep{capecci2019kimore} pairs Kinect v2 recordings of five exercises from healthy people and patients with clinical scores. Neither contains video from an ordinary camera, so neither can show how a model behaves on phone-quality landmarks.
+
+\textbf{REHAB24-6}~\citep{cernek2025rehab24} fills part of this gap: ten people perform six physiotherapy exercises in front of two RGB cameras while a marker-based motion-capture system records the same movements, and every repetition is segmented and labelled correct or incorrect. Three of its exercises (arm abduction, lunge and squat) are close to three UI-PRMD exercises. The same repetitions are thus available as laboratory skeletons \emph{and} as video, which is what objective~2 needs. Its labels follow its own error definitions, which, as this project found, do not always agree with UI-PRMD's (\cref{sec:e2b}).
+
+\section{Markerless pose estimation}
+
+Marker-based motion capture is the clinical gold standard, but it needs a laboratory. BlazePose~\citep{bazarevsky2020blazepose} needs a single ordinary camera and returns 33 body landmarks in real time on a phone. It runs in Google's MediaPipe framework~\citep{lugaresi2019mediapipe} on a computer and in ML Kit~\citep{mlkit_pose} on Android and iOS. Each landmark has image coordinates $x$ and $y$, a depth $z$ relative to the hips on roughly the scale of $x$, and a visibility score.
+
+Its accuracy is limited in ways that matter for AQA. A webcam study found that BlazePose gave consistent results between sessions but agreed less with marker-based capture for some joints, such as shoulder and elbow flexion~\citep{wang2023webcam}. Leuthold et al.~\citep{leuthold2025physics} reported that its bone lengths change from frame to frame because the model has no knowledge of anatomy. In a home physical-therapy study, Gu et al.~\citep{gu2019home} found that camera-only pose models were not accurate enough to replace a depth sensor, and \v{C}ernek et al.~\citep{cernek2025rehab24,cernek2025finetuning} showed on REHAB24-6 that depth is still the main weakness of current pose detectors. A model meant for phones should therefore be tested on camera landmarks and not only on laboratory recordings.
+
+\section{Spatiotemporal and lightweight deep learning}
+
+Recurrent networks read a skeleton sequence as a multivariate time series. Spatial-temporal graph convolutional networks (ST-GCN)~\citep{yan2018stgcn} go further and treat the joints as the nodes of a graph whose edges are the bones. EGCN++~\citep{yu2024egcn} and the dual-stream ST-GCN of Kuang et al.~\citep{kuang2026dualstream} adapt this idea to rehabilitation. These models are accurate but large. Sardari et al.~\citep{sardari2024lightpra} pointed out that most studies chase better scores and ignore computing cost; their LightPRA, a temporal convolutional network, beats earlier models on UI-PRMD with 122,557 parameters against 5.7 million for the network of Liao et al.~\citep{liao2020framework}. LightPRA predicts a score, however, and running it on a small device was left as future work.
+
+Temporal convolutional networks (TCNs) with dilated convolutions see a long window of a sequence with few layers~\citep{oord2016wavenet,bai2018tcn}, and depthwise-separable convolutions cut the number of parameters of each layer by splitting it into a per-channel filter and a $1{\times}1$ mixing step~\citep{chollet2017xception,howard2017mobilenets}. Both are cheap to run and convert easily to mobile formats such as TensorFlow Lite with 8-bit integer quantisation~\citep{jacob2018quantization}. This project combines them in the proposed classifier (\cref{sec:tcn}).
+
+Classical models remain strong on small datasets. Random forests~\citep{breiman2001rf} and extremely randomised trees~\citep{geurts2006extratrees} trained on summary statistics of each repetition need little data and little tuning, and a forest of shallow trees is small enough to run in a few milliseconds on a phone. They are therefore included as baselines and, as \cref{ch:results} shows, became the best phone-sized model on the Kinect benchmark.
+
+\section{Benchmark baseline and research gap}\label{sec:benchmark}
+
+Ismail-Fawaz et al.~\citep{ismailfawaz2026benchmark} trained nine deep models on 60 rehabilitation datasets, always testing on people the model had never seen, and released their code, data splits and results (the \emph{DeepRehabPile}). This gives a fair baseline: on the Kinect recordings of UI-PRMD, for the four exercises of this project, the best model (LITEMV, a multivariate version of LITE~\citep{ismailfawaz2023lite}, 78,266 parameters) reaches 78.8\% mean accuracy over the 23 released cross-subject folds, while the much larger ST-GCN (658,146 parameters) reaches 64.3\%, and no model passes 72\% on inline lunge (\cref{tab:related}).
+
+\begin{table}[t]
+\centering
+\caption[Related work]{Related work on skeleton-based rehabilitation assessment. Accuracy is the published cross-subject result on the four UI-PRMD exercises of this project (DeepRehabPile release); ``--'' = not reported for this setting.}
+\label{tab:related}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.4cm}L{2.2cm}rL{2.2cm}Y@{}}
+\toprule
+Work & Model & Params & Output & Limitation for home use \\
+\midrule
+Liao et al.~\citep{liao2020framework} & deep CNN/RNN & 5.7M & score & large; laboratory data only \\
+Kanade et al.~\citep{kanade2022robust} & attention model & -- & score & laboratory data only \\
+Yu et al.~\citep{yu2024egcn} & EGCN++ & -- & score & graph ensemble; not on a device \\
+Sardari et al.~\citep{sardari2024lightpra} & LightPRA (TCN) & 122,557 & score & not tested on a device \\
+Ismail-Fawaz et al.~\citep{ismailfawaz2026benchmark} & LITEMV & 78,266 & class (78.8\%) & Kinect only; no camera, no phone \\
+ & MotionGRU & 178k & class & as above \\
+ & ST-GCN & 658,146 & class (64.3\%) & as above \\
+\midrule
+This project & TCN; small trees ($\le$51,100 nodes) & $\le$52,337 & class + cue & tested on camera landmarks and on an iPhone \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The benchmark exposes three gaps. First, judging exercises done by new people is not a solved problem. Second, a larger model is not automatically better here: the 658k-parameter ST-GCN scored lower than the 78k-parameter LITEMV, most likely because each exercise has only 102 to 180 repetitions, too few for a large model to learn from without overfitting. Third, the benchmark uses one depth sensor; it has no camera landmarks and no test on a phone. This project addresses all three: it compares phone-sized models with the benchmark on the same folds (O1), measures what happens when the input becomes camera landmarks (O2), and runs the result on a phone (O3).

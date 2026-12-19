@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption[BlazePose landmark quality]{Landmark quality of BlazePose on REHAB24-6: share of repetitions rejected (\%) by the proposal's rule (a frame is missing if any of the 12 joints has visibility $<$0.5) and by the per-exercise rule, and the joints most often lost.}
+\label{tab:bp-quality}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llcclccl@{}}
+\toprule
+ & \multicolumn{3}{c}{App's camera} & \multicolumn{3}{c}{Other camera} & \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}Exercise & view & any of 12 & per exercise & view & any of 12 & per exercise & Lost most (\% of frames, app view) \\
+\midrule
+Squat & side & 94 & 0 & front & 23 & 0 & R elbow 50, R wrist 50, R knee 43 \\
+Lunge & side & 95 & 0 & front & 52 & 17 & R elbow 47, R wrist 46, L wrist 24 \\
+Abduction & front & 51 & 0 & side & 64 & 0 & L elbow 47, L wrist 32, L knee 1 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize L/R = left/right side of the body. The far side of a side view is the one lost.\par}
+\end{table}

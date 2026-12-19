@@ -1,0 +1,83 @@
+\chapter{Introduction}\label{ch:intro}
+
+\section{Background}
+
+Musculoskeletal (MSK) conditions affect about 1.71 billion people and are the leading cause of disability worldwide~\citep{who2022msk}. Physiotherapists cannot supervise every session, so most patients are given a \emph{home exercise programme} (HEP) and do their exercises alone. Nobody then tells them whether they are doing the exercises correctly~\citep{kanade2022robust}, and the effect has been measured. Two weeks after being taught a shoulder exercise, only 13 of 29 physiotherapy students still performed it with correct form~\citep{faber2015majority}. In middle-aged and older adults, the quality of knee exercises dropped clearly after one week at home~\citep{mitchell2022quality}. Wrong movement is not harmless: in people with long-term low back pain, leaning forward while standing up from a chair was linked to higher loading of the spine~\citep{keller2022unsupervised}.
+
+Phones can now track the human body with an ordinary camera. Pose estimators such as BlazePose~\citep{bazarevsky2020blazepose} return the positions of 33 body landmarks in real time on a phone, and this is seen as a path towards care outside the clinic, although its medical use is still being studied~\citep{avogaro2023markerless}. Tracking, however, only shows \emph{where} the joints are; it does not say \emph{how well} an exercise was done. Judging the quality of a movement is the task of \emph{action quality assessment} (AQA). This project combines phone-based body tracking with a small sequence classifier that judges every repetition and runs entirely on the phone (\cref{fig:concept}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=rule, rounded corners=2pt, align=center, font=\small, minimum height=14mm, text width=28mm, fill=white},
+  hl/.style={box, draw=s1, line width=0.8pt},
+  arr/.style={-{Stealth[length=2mm]}, draw=ink2, line width=0.6pt},
+  lab/.style={font=\small\bfseries, anchor=south west, inner sep=0pt}]
+% Top row: today. Bottom row: proposed. Centres 3.9 cm apart, rows 2.9 cm apart.
+\node[box] (a1) at (0,0)    {Clinic visit:\\one instruction};
+\node[box] (a2) at (3.9,0)  {Home: patient\\exercises alone};
+\node[box] (a3) at (7.8,0)  {No feedback:\\errors unnoticed};
+\node[box] (a4) at (11.7,0) {Compensation\\persists until\\follow-up};
+\node[box] (b1) at (0,-2.9)    {Phone camera\\(no extra\\hardware)};
+\node[box] (b2) at (3.9,-2.9)  {BlazePose\\landmarks on\\the phone};
+\node[hl]  (b3) at (7.8,-2.9)  {Lightweight\\classifier\\($<$80k params)};
+\node[box] (b4) at (11.7,-2.9) {Verdict and cue\\after each rep;\\ROM log};
+\node[lab] at ([yshift=2mm]a1.north west) {Today: unsupervised home exercise};
+\node[lab] at ([yshift=2mm]b1.north west) {Proposed: on-device feedback after every repetition};
+\foreach \r in {a,b} {
+  \draw[arr] (\r1) -- (\r2); \draw[arr] (\r2) -- (\r3); \draw[arr] (\r3) -- (\r4);
+}
+\end{tikzpicture}
+\caption[Home exercise today and with the proposed system]{Home exercise today (top) and with the proposed system (bottom). No video leaves the phone.}
+\label{fig:concept}
+\end{figure}
+
+\section{Problem statement}\label{sec:problem}
+
+Automatic checking systems have been proposed to fill the feedback gap of home exercise~\citep{liao2020review}. Three problems stop them from being used at home (\cref{tab:problems}).
+
+\begin{description}[leftmargin=0pt, style=unboxed]
+\item[P1: People exercising alone often do it wrongly, and nobody tells them.] Only 13 of 29 physiotherapy students kept correct form two weeks after instruction, and only 7 kept both form and speed~\citep{faber2015majority}; adults over 45 lost exercise quality within one week~\citep{mitchell2022quality}. Missing feedback is a core weakness of home rehabilitation~\citep{kanade2022robust,liao2020review}.
+\item[P2: Existing automatic checkers are either too rigid or not accurate enough.] Rule-based checkers need new rules for every exercise and fail when many joints move at once~\citep{liao2020review}. Learned models are not yet reliable on new people: in a recent benchmark of nine deep models on the same splits, the best one still misjudged more than one repetition in five from people it had not seen~\citep{ismailfawaz2026benchmark}.
+\item[P3: Models proven on laboratory sensors are not proven on phones.] The main datasets are recorded with Vicon or Kinect~\citep{vakanski2018uiprmd,capecci2019kimore}. A phone camera tracks the body less accurately, especially in depth~\citep{gu2019home,cernek2025finetuning} and for some joints~\citep{wang2023webcam}, and lightweight models are rarely tested on a real device~\citep{sardari2024lightpra}.
+\end{description}
+
+\begin{table}[t]
+\centering
+\caption{Problems, supporting evidence and the objectives that address them.}
+\label{tab:problems}
+\small
+\begin{tabularx}{\linewidth}{@{}L{3.6cm}YL{3.6cm}@{}}
+\toprule
+Problem & Evidence from the literature & Addressed by \\
+\midrule
+P1: incorrect exercise with no feedback & 13 of 29 students kept correct form after two weeks~\citep{faber2015majority}; quality fell within one week in adults over 45~\citep{mitchell2022quality} & O3: feedback after each repetition in a phone app \\
+P2: checkers too rigid or not accurate enough & rules must be rewritten per exercise~\citep{liao2020review}; best of nine benchmark models is 78.8\% accurate on new people for the four target exercises~\citep{ismailfawaz2026benchmark} & O1: lightweight classifier compared with the benchmark on the same splits \\
+P3: laboratory-to-phone gap & camera tracking is weaker in depth~\citep{gu2019home,cernek2025finetuning}; lightweight models rarely tested on devices~\citep{sardari2024lightpra} & O2 and O3: tests on BlazePose landmarks and on the phone \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Objectives}\label{sec:objectives}
+
+\begin{enumerate}[label=\textbf{O\arabic*.}, leftmargin=*]
+\item To develop a lightweight sequence classification model (fewer than 80,000 parameters) that tells correct exercise repetitions from incorrect ones using skeleton data, and to compare it with published results on UI-PRMD.
+\item To measure how well the model still works when the input changes from depth-sensor skeletons to BlazePose landmarks taken from normal video, before and after fine-tuning.
+\item To deploy the model in a Flutter mobile app that runs on the phone, gives feedback after each repetition and tracks range of motion, and to measure its speed and size on the phone.
+\end{enumerate}
+
+\section{Scope}
+
+The project covers the four UI-PRMD exercises that have a counterpart people do at home: deep squat, inline lunge, sit-to-stand and standing shoulder abduction. No new data is collected from people; only the public UI-PRMD~\citep{vakanski2018uiprmd} and REHAB24-6~\citep{cernek2025rehab24} datasets are used. The system is a research prototype meant to support a physiotherapist, not to replace one. Testing with real users would need ethics approval and is left for future work; the phone tests reported in \cref{sec:phone-tests} are the author's own checks of the app, not a study.
+
+\section{Summary of results}\label{sec:summary-results}
+
+\begin{itemize}
+\item \textbf{O1 (achieved).} On UI-PRMD's 23 released cross-subject folds, the size-capped tree model that runs on the phone reaches \textbf{88.8\%} mean accuracy and \textbf{78.2\%} on inline lunge at threshold 0.5, above the best published model (LITEMV, 78.8\% and 71.3\%), with at most 51,100 tree nodes. The proposed TCN (at most 52,337 parameters) also clears both accuracy targets (82.5\% and 74.1\%). Three published models were re-run with their authors' code on the same folds; the shipped model is significantly more accurate than all three (Wilcoxon over 23 folds, Holm-corrected).
+\item \textbf{O2 (achieved).} \input{generated/o2_summary_sentence}
+\item \textbf{O3 (achieved).} The Flutter app runs BlazePose (ML Kit), the preprocessing and the models on an iPhone 14 Plus. It gives a verdict and a cue after every repetition, tracks range of motion across sessions and exports a therapist report. \input{generated/o3_summary_sentence}
+\end{itemize}
+
+\section{Report organisation}
+
+\Cref{ch:literature} reviews action quality assessment, markerless pose estimation and lightweight models. \Cref{ch:method} describes the method, following the six phases of CRISP-DM. \Cref{ch:implementation} describes the offline pipeline and the app. \Cref{ch:results} reports the three experiments, \cref{ch:discussion} checks every objective and success criterion against the proposal and lists the deviations from it, and \cref{ch:conclusion} concludes.

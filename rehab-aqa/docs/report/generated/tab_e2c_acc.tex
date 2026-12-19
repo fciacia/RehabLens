@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption[E2c accuracy with simulated camera error]{E2c: the Kinect model under real camera error on all four exercises, scored with UI-PRMD's own labels on its 23 released folds.}
+\label{tab:e2c-acc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Condition & Squat & Lunge & STS & Abd. & Mean & Sens. / Spec. & AUROC \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{TCN (proposed)}} \\
+\tr{\K}{\K} & 84.0 & 72.4 & 86.2 & 86.5 & \textbf{82.3} & 0.81 / 0.83 & 0.91 \\
+\tr{\K}{\K\textasciitilde\C} & 67.5 & 62.4 & 66.3 & 65.6 & \textbf{65.4} & 0.77 / 0.54 & 0.76 \\
+\tr{\K}{\K\textasciitilde\C}\ft & 74.5 & 62.6 & 82.2 & 80.7 & \textbf{75.0} & 0.81 / 0.69 & 0.85 \\
+\tr{\K\ft}{\K} & 82.1 & 71.7 & 87.9 & 89.0 & \textbf{82.7} & 0.83 / 0.83 & 0.91 \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{Small trees}} \\
+\tr{\K}{\K} & 90.4 & 76.2 & 90.9 & 98.1 & \textbf{88.9} & 0.91 / 0.87 & 0.93 \\
+\tr{\K}{\K\textasciitilde\C} & 51.2 & 49.5 & 50.0 & 50.0 & \textbf{50.2} & 0.99 / 0.02 & 0.82 \\
+\tr{\K}{\K\textasciitilde\C}\ft & 85.9 & 72.3 & 72.3 & 92.0 & \textbf{80.6} & 0.89 / 0.73 & 0.90 \\
+\tr{\K\ft}{\K} & 89.1 & 74.9 & 78.2 & 95.6 & \textbf{84.5} & 0.84 / 0.84 & 0.92 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Accuracy in \% at 0.5, mean over folds, 5 seeds; Sens./Spec. and AUROC: mean of the four exercises. \K\textasciitilde\C: a UI-PRMD repetition plus a real camera-error curve (BlazePose minus motion capture of one REHAB24-6 repetition); 5 draws per test repetition. Test curves come from people whose curves fine-tuning never saw (64/91 test/training curves for squat and sit-to-stand, 64/65 lunge, 61/76 abduction). \tr{\K\ft}{\K}: the fine-tuned model on clean repetitions.\par}
+\end{table}

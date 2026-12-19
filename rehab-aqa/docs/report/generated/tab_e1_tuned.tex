@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption[E1 at the nested-CV threshold]{E1 at the sensitivity-favouring threshold chosen by nested cross-validation ($F_2$-best, inner specificity $\ge$0.5, inner leave-one-person-out).}
+\label{tab:e1-tuned}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccccccl@{}}
+\toprule
+Model & Squat & Lunge & STS & Abd. & Mean [95\% CI] & Sens. & Spec. & AUROC & Size \\
+\midrule
+Rules & 68.3 & 59.3 & 67.3 & 74.6 & \textbf{67.4} [61.4, 74.3] & 0.892 & 0.461 & 0.846 & 3 limits \\
+Random forest & 85.0 & 65.7 & 76.1 & 86.5 & \textbf{78.3} [72.5, 86.3] & 0.931 & 0.639 & 0.935 & unbounded \\
+TCN (proposed) & 81.1 & 63.0 & 84.1 & 87.3 & \textbf{78.9} [73.4, 86.7] & 0.877 & 0.701 & 0.911 & $\le$52,337 \\
+Small trees (this project) & 86.7 & 67.1 & 88.2 & 98.4 & \textbf{85.1} [79.5, 91.8] & 0.935 & 0.775 & 0.941 & $\le$51,100 nodes \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize As \cref{tab:e1-main}. The re-run published models classify at 0.5, as their code does.\par}
+\end{table}

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption[ML Kit against MediaPipe]{ML Kit on the phone against MediaPipe on a computer: the nine joint angles of the same video frames after the shared preprocessing, in two clip-test rounds.}
+\label{tab:mlkit}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Round of 6 Dec} & \multicolumn{3}{c}{Round of 14 Dec} \\\cmidrule(lr){2-4}\cmidrule(l){5-7}Exercise & MAE 2D (\textdegree) & MAE 3D (\textdegree) & $r$ 2D & MAE 2D (\textdegree) & MAE 3D (\textdegree) & $r$ 2D \\
+\midrule
+Squat & 4.3 & 4.8 & 0.93 & 5.5 & 6.0 & 0.87 \\
+Lunge & 3.8 & 5.4 & 0.89 & 3.8 & 5.4 & 0.89 \\
+Abduction & 2.9 & 4.2 & 0.83 & 3.0 & 4.3 & 0.83 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize MAE: mean absolute angle difference; $r$: Pearson correlation; both averaged over the nine angles and the two hold-out videos of each exercise, over frames where both models found the joints. On 14 Dec ML Kit's skeleton froze in a standing pose for about 30 s of one squat video.\par}
+\end{table}

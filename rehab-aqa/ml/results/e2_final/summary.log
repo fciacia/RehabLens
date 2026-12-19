@@ -1,0 +1,102 @@
+exercise               deep_squat  inline_lunge   mean  shoulder_abduction
+model       condition                                                     
+small_trees C2>C2           0.787         0.509  0.676               0.731
+            C>C             0.800         0.563  0.721               0.801
+            K>C             0.265         0.543  0.432               0.489
+            K>C+ft          0.774         0.530  0.688               0.761
+            K>K             0.904         0.753  0.879               0.981
+            K>S             0.265         0.530  0.454               0.568
+            K>S+ft          0.790         0.653  0.754               0.820
+            K>S>C+ft        0.796         0.580  0.719               0.780
+            S>C             0.715         0.600  0.609               0.511
+            S>C+ft          0.799         0.567  0.721               0.796
+            S>S             0.796         0.626  0.732               0.772
+tcn         C2>C2           0.788         0.628  0.690               0.653
+            C>C             0.768         0.639  0.702               0.701
+            K>C             0.265         0.577  0.419               0.416
+            K>C+ft          0.686         0.681  0.689               0.699
+            K>K             0.840         0.718  0.808               0.865
+            K>S             0.263         0.557  0.439               0.498
+            K>S+ft          0.710         0.738  0.735               0.758
+            K>S>C+ft        0.757         0.755  0.744               0.718
+            S>C             0.702         0.623  0.626               0.552
+            S>C+ft          0.806         0.780  0.775               0.740
+            S>S             0.875         0.747  0.763               0.666
+exercise               deep_squat  inline_lunge   mean  shoulder_abduction
+model       condition                                                     
+small_trees C2>C2           0.767         0.441  0.676               0.822
+            C>C             0.773         0.588  0.739               0.856
+            K>C             0.490         0.472  0.510               0.568
+            K>C+ft          0.770         0.536  0.711               0.828
+            K>K             0.882         0.827  0.903               0.999
+            K>S             0.434         0.467  0.568               0.803
+            K>S+ft          0.753         0.713  0.781               0.876
+            K>S>C+ft        0.772         0.636  0.754               0.854
+            S>C             0.740         0.604  0.653               0.615
+            S>C+ft          0.766         0.635  0.761               0.880
+            S>S             0.755         0.759  0.795               0.872
+tcn         C2>C2           0.774         0.687  0.722               0.706
+            C>C             0.830         0.725  0.774               0.768
+            K>C             0.439         0.576  0.457               0.356
+            K>C+ft          0.733         0.740  0.745               0.762
+            K>K             0.903         0.782  0.872               0.932
+            K>S             0.509         0.501  0.496               0.477
+            K>S+ft          0.758         0.828  0.801               0.816
+            K>S>C+ft        0.756         0.818  0.793               0.805
+            S>C             0.861         0.711  0.718               0.583
+            S>C+ft          0.882         0.886  0.860               0.811
+            S>S             0.938         0.854  0.848               0.752
+      model                                                  comparison        a        b    diff   ci_lo   ci_hi  n_folds  median_fold_diff      p  p_holm
+small_trees                  camera loss before fine-tuning (S>S - S>C)      S>S      S>C  0.1230  0.0399  0.2036     20.0            0.1050 0.0312  0.3125
+small_trees                camera loss after fine-tuning (S>S - S>C+ft)      S>S   S>C+ft  0.0110 -0.0523  0.0699     20.0           -0.0098 0.7938  1.0000
+small_trees                        gain from fine-tuning (S>C+ft - S>C)   S>C+ft      S>C  0.1120  0.0294  0.1909     20.0            0.0348 0.0383  0.3443
+small_trees                    fine-tuned vs camera only (S>C+ft - C>C)   S>C+ft      C>C -0.0008 -0.0193  0.0185     20.0            0.0037 0.8788  1.0000
+small_trees                    camera loss, trained on each (S>S - C>C)      S>S      C>C  0.0102 -0.0527  0.0684     20.0            0.0050 0.7605  1.0000
+small_trees                               3D vs 2D camera (C>C - C2>C2)      C>C    C2>C2  0.0457 -0.0050  0.0900     20.0            0.0093 0.0798  0.6385
+small_trees                 camera loss of the Kinect model (K>S - K>C)      K>S      K>C  0.0221 -0.0127  0.0582     20.0            0.0000 0.2212  1.0000
+small_trees                        gain from fine-tuning (K>C+ft - K>C)   K>C+ft      K>C  0.2563  0.1463  0.3597     20.0            0.2613 0.0033  0.0361
+small_trees          gain from fine-tuning, two stages (K>S>C+ft - K>C) K>S>C+ft      K>C  0.2864  0.1736  0.3888     20.0            0.3611 0.0010  0.0116
+small_trees           camera loss after fine-tuning (K>S+ft - K>S>C+ft)   K>S+ft K>S>C+ft  0.0358 -0.0420  0.1178     20.0           -0.0037 0.9479  1.0000
+small_trees       pre-training on UI-PRMD vs camera only (K>C+ft - C>C)   K>C+ft      C>C -0.0331 -0.0688  0.0033     20.0           -0.0202 0.0854  0.6385
+small_trees pre-training on UI-PRMD vs motion capture (K>C+ft - S>C+ft)   K>C+ft   S>C+ft -0.0323 -0.0693  0.0010     20.0           -0.0098 0.1841  1.0000
+        tcn                  camera loss before fine-tuning (S>S - S>C)      S>S      S>C  0.1369  0.0741  0.1963     20.0            0.1650 0.0005  0.0048
+        tcn                camera loss after fine-tuning (S>S - S>C+ft)      S>S   S>C+ft -0.0129 -0.0797  0.0534     20.0           -0.0193 0.6813  1.0000
+        tcn                        gain from fine-tuning (S>C+ft - S>C)   S>C+ft      S>C  0.1498  0.0798  0.2219     20.0            0.1429 0.0017  0.0154
+        tcn                    fine-tuned vs camera only (S>C+ft - C>C)   S>C+ft      C>C  0.0731  0.0342  0.1147     20.0            0.0547 0.0100  0.0801
+        tcn                    camera loss, trained on each (S>S - C>C)      S>S      C>C  0.0602  0.0085  0.1134     20.0            0.0370 0.1140  0.6839
+        tcn                               3D vs 2D camera (C>C - C2>C2)      C>C    C2>C2  0.0128 -0.0469  0.0755     20.0            0.0048 0.6874  1.0000
+        tcn                 camera loss of the Kinect model (K>S - K>C)      K>S      K>C  0.0201 -0.0134  0.0524     20.0            0.0000 0.3503  1.0000
+        tcn                        gain from fine-tuning (K>C+ft - K>C)   K>C+ft      K>C  0.2697  0.1822  0.3497     20.0            0.2351 0.0003  0.0037
+        tcn          gain from fine-tuning, two stages (K>S>C+ft - K>C) K>S>C+ft      K>C  0.3245  0.2396  0.4011     20.0            0.3390 0.0000  0.0003
+        tcn           camera loss after fine-tuning (K>S+ft - K>S>C+ft)   K>S+ft K>S>C+ft -0.0085 -0.0793  0.0540     20.0            0.0382 0.9273  1.0000
+        tcn       pre-training on UI-PRMD vs camera only (K>C+ft - C>C)   K>C+ft      C>C -0.0136 -0.0801  0.0496     20.0            0.0050 0.9359  1.0000
+        tcn pre-training on UI-PRMD vs motion capture (K>C+ft - S>C+ft)   K>C+ft   S>C+ft -0.0867 -0.1445 -0.0327     20.0           -0.0673 0.0176  0.1231
+small_trees               new dataset and labels, no camera (K>K - K>S)      K>K      K>S  0.4252  0.3328  0.5082      NaN               NaN    NaN     NaN
+small_trees                  new dataset, labels and camera (K>K - K>C)      K>K      K>C  0.4474  0.3643  0.5222      NaN               NaN    NaN     NaN
+        tcn               new dataset and labels, no camera (K>K - K>S)      K>K      K>S  0.3684  0.2862  0.4434      NaN               NaN    NaN     NaN
+        tcn                  new dataset, labels and camera (K>K - K>C)      K>K      K>C  0.3885  0.2998  0.4730      NaN               NaN    NaN     NaN
+      model           exercise      a        b  same_verdict  mean_abs_dp  spearman
+small_trees         deep_squat    S>S      S>C         0.743        0.164     0.663
+small_trees         deep_squat    K>S      K>C         1.000        0.037     0.243
+small_trees         deep_squat    S>S   S>C+ft         0.876        0.079     0.866
+small_trees         deep_squat K>S+ft K>S>C+ft         0.926        0.073     0.834
+small_trees       inline_lunge    S>S      S>C         0.769        0.147     0.603
+small_trees       inline_lunge    K>S      K>C         0.910        0.094     0.379
+small_trees       inline_lunge    S>S   S>C+ft         0.740        0.141     0.621
+small_trees       inline_lunge K>S+ft K>S>C+ft         0.729        0.145     0.389
+small_trees shoulder_abduction    S>S      S>C         0.496        0.204     0.253
+small_trees shoulder_abduction    K>S      K>C         0.886        0.220     0.451
+small_trees shoulder_abduction    S>S   S>C+ft         0.728        0.135     0.581
+small_trees shoulder_abduction K>S+ft K>S>C+ft         0.726        0.141     0.615
+        tcn         deep_squat    S>S      S>C         0.701        0.273     0.703
+        tcn         deep_squat    K>S      K>C         0.999        0.002     0.398
+        tcn         deep_squat    S>S   S>C+ft         0.815        0.182     0.712
+        tcn         deep_squat K>S+ft K>S>C+ft         0.712        0.223     0.585
+        tcn       inline_lunge    S>S      S>C         0.736        0.245     0.642
+        tcn       inline_lunge    K>S      K>C         0.778        0.156     0.540
+        tcn       inline_lunge    S>S   S>C+ft         0.763        0.217     0.729
+        tcn       inline_lunge K>S+ft K>S>C+ft         0.757        0.216     0.687
+        tcn shoulder_abduction    S>S      S>C         0.606        0.376     0.162
+        tcn shoulder_abduction    K>S      K>C         0.851        0.170     0.106
+        tcn shoulder_abduction    S>S   S>C+ft         0.666        0.306     0.432
+        tcn shoulder_abduction K>S+ft K>S>C+ft         0.628        0.258     0.476

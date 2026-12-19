@@ -1,0 +1,13 @@
+# LaTeX build files (tectonic --keep-logs --keep-intermediates, latexmk). main.pdf is kept.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.xdv

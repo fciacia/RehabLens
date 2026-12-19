@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption[E2 differences between conditions]{E2: differences in mean accuracy between conditions.}
+\label{tab:e2-cmp}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}L{6.4cm}cccc@{}}
+\toprule
+ & \multicolumn{2}{c}{TCN (proposed)} & \multicolumn{2}{c}{Small trees} \\\cmidrule(lr){2-3}\cmidrule(l){4-5}Difference & points [95\% CI] & $p_\text{Holm}$ & points [95\% CI] & $p_\text{Holm}$ \\
+\midrule
+Camera loss before fine-tuning (\tr{\Sx}{\Sx} $-$ \tr{\Sx}{\C}) & +13.7 [7.4, 19.6] & 0.005 & +12.3 [4.0, 20.4] & 0.312 \\
+Camera loss after fine-tuning (\tr{\Sx}{\Sx} $-$ \tr{\Sx}{\C}\ft) & $-$1.3 [$-$8.0, 5.3] & 1.000 & +1.1 [$-$5.2, 7.0] & 1.000 \\
+Gain from fine-tuning (\tr{\Sx}{\C}\ft $-$ \tr{\Sx}{\C}) & +15.0 [8.0, 22.2] & 0.015 & +11.2 [2.9, 19.1] & 0.344 \\
+Fine-tuned vs camera only (\tr{\Sx}{\C}\ft $-$ \tr{\C}{\C}) & +7.3 [3.4, 11.5] & 0.080 & $-$0.1 [$-$1.9, 1.8] & 1.000 \\
+Camera loss, trained on each (\tr{\Sx}{\Sx} $-$ \tr{\C}{\C}) & +6.0 [0.9, 11.3] & 0.684 & +1.0 [$-$5.3, 6.8] & 1.000 \\
+3D vs 2D camera (\tr{\C}{\C} $-$ \tr{\C}{\C}, 2D) & +1.3 [$-$4.7, 7.6] & 1.000 & +4.6 [$-$0.5, 9.0] & 0.639 \\
+Camera loss of the Kinect model (\tr{\K}{\Sx} $-$ \tr{\K}{\C}) & +2.0 [$-$1.3, 5.2] & 1.000 & +2.2 [$-$1.3, 5.8] & 1.000 \\
+Gain from fine-tuning (\tr{\K}{\C}\ft $-$ \tr{\K}{\C}) & +27.0 [18.2, 35.0] & 0.004 & +25.6 [14.6, 36.0] & 0.036 \\
+Gain from fine-tuning, two stages (\K$\to$\Sx$\to$\C\ft $-$ \tr{\K}{\C}) & +32.4 [24.0, 40.1] & $<$0.001 & +28.6 [17.4, 38.9] & 0.012 \\
+Camera loss after fine-tuning (\tr{\K}{\Sx}\ft $-$ \K$\to$\Sx$\to$\C\ft) & $-$0.8 [$-$7.9, 5.4] & 1.000 & +3.6 [$-$4.2, 11.8] & 1.000 \\
+Pre-training on UI-PRMD vs camera only (\tr{\K}{\C}\ft $-$ \tr{\C}{\C}) & $-$1.4 [$-$8.0, 5.0] & 1.000 & $-$3.3 [$-$6.9, 0.3] & 0.639 \\
+Pre-training on UI-PRMD vs motion capture (\tr{\K}{\C}\ft $-$ \tr{\Sx}{\C}\ft) & $-$8.7 [$-$14.4, $-$3.3] & 0.123 & $-$3.2 [$-$6.9, 0.1] & 1.000 \\
+\addlinespace
+New dataset and labels, no camera (\tr{\K}{\K} $-$ \tr{\K}{\Sx}) & +36.8 [28.6, 44.3] & -- & +42.5 [33.3, 50.8] & -- \\
+\addlinespace
+New dataset, labels and camera (\tr{\K}{\K} $-$ \tr{\K}{\C}) & +38.8 [30.0, 47.3] & -- & +44.7 [36.4, 52.2] & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Percentage points of mean accuracy over the three exercises. CI: bootstrap over people within each exercise, the same resample for both conditions. $p$: Wilcoxon over the 20 person folds, Holm-corrected over the 12 paired comparisons of each model. The last two rows compare different people (UI-PRMD vs REHAB24-6), with an unpaired bootstrap and no test.\par}
+\end{table}

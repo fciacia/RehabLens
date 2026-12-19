@@ -2,6 +2,8 @@
 
 *Draft for the final-year project report (Felicia Sia Xin Rou; supervisor Wai Lam Hoo, UM). Numbers come from the files named in each section; the commands to reproduce them are in the appendix. Last updated 14 Dec 2026. The models in the app changed on 14 Dec 2026: section 3.4 describes them, and sections 3.1–3.3 describe the earlier rounds.*
 
+> **Superseded on 19 Dec 2026 by the final LaTeX report, `docs/report/main.pdf`** (source `docs/report/`). It has the final E1 table (revised nested CV: small trees 88.8%, lunge 78.2%; all three published models re-run with 5 runs per fold), the redesigned E2 (the same fitted models before and after fine-tuning: the camera costs the TCN 13.7 points; the E2 numbers below are from the first design) and the TCN's timing in the app. This draft is kept as a working record of the earlier rounds; where the two differ, the LaTeX report is right.
+
 ## Abstract
 
 The project builds a phone app that watches a rehabilitation exercise through the camera and says, after each repetition, whether it was done correctly and what to fix. All processing stays on the phone. A shared preprocessing pipeline turns Kinect, motion-capture and camera (BlazePose / ML Kit) skeletons into one 100-frame representation per repetition.
@@ -192,7 +194,7 @@ The rule replaces the three REHAB24-6-based depth rules, which it covers: a squa
 The rule was checked on the phone sessions:
 - **Fresh session:** the 10 half squats measure −0.46 to −0.41 (hips above the knees) and the 5 deep squats +0.16 to +0.37.
 - **Relabelled squats:** four earlier squats labelled good do not go past parallel, so they were relabelled incorrect under this standard. Two were half squats (knee minimum 86–95°, hips 0.45–0.68 torso lengths above the knees), and two stopped exactly at parallel (−0.01 and 0.00). These labels follow the rule's own measure, which the replay result below should be read with.
-- **Replay:** over all 13 phone sessions (61 labelled squats), the Dart pipeline and the Python twin agree. There are no false alarms, no missed incorrect squats and no reps counted without a squat. End-to-end accuracy is 90.2% (sensitivity 0.92, specificity 0.88).
+- **Replay:** over all 11 phone sessions (61 labelled squats), the Dart pipeline and the Python twin agree. There are no false alarms, no missed incorrect squats and no reps counted without a squat. End-to-end accuracy is 90.2% (sensitivity 0.92, specificity 0.88).
 
 The cost is REHAB24-6. Its correct squats are moderate: only 6–7% go past parallel, on motion capture as well as on camera landmarks. Under UI-PRMD's standard the app therefore marks nearly all of them incorrect. On the in-app clip test, squat accuracy against REHAB24-6's labels moves from 42.5% (sensitivity 0.10, specificity 0.75) to 40.0% (sensitivity 0.80, specificity 0.00). The two datasets define a correct squat in contradictory ways, so no single depth standard can satisfy both. The app follows the dataset the proposal is built on.
 
@@ -251,7 +253,7 @@ Effects:
 
 Changes made:
 - **Heel rule removed** (above).
-- **Shallow rep needs a hip drop ≥ 0.16 torso lengths** (was 0.10): real shallow squats in all phone sessions dropped ≥ 0.18, the turning window 0.14. The phone replay (13 sessions, 61 squats) is unchanged at 90.2%.
+- **Shallow rep needs a hip drop ≥ 0.16 torso lengths** (was 0.10): real shallow squats in all phone sessions dropped ≥ 0.18, the turning window 0.14. The phone replay (11 sessions, 61 squats) is unchanged at 90.2%.
 - **Lunge threshold 0.65** (was 0.5): on UI-PRMD's out-of-fold predictions with the rules, accuracy is 78.2% at 0.5 (sensitivity 0.78, specificity 0.76) and 83.8% at 0.65 (0.71 / 0.96); 0.6–0.7 give 83.8–84.7%. The phone lunges flagged at 0.57–0.62 now pass. E3 lunge (hold-out people, Python twin): 53.7% → 56.1% (sensitivity 0.35, specificity 0.76). This threshold was chosen after seeing the phone test and the E1 results, so it is reported as a revision.
 - **Framing hints** (`lib/core/aqa/framing.dart`): when the joints the exercise needs are out of view for over 1 s, the banner names the parts ("The phone can't see your hips and feet. Step back or move the phone."). When a side-view exercise (squat, lunge, sit-to-stand) is done facing the phone, the banner says "Turn side-on". The measure is shoulder width over torso length in the image, the median over the last second; it is above 0.45 when facing the phone. Side-on is 0.1–0.25 and the 45° turned squats 0.57. Abduction, filmed from the front, gets "Face the phone" below 0.35.
 
@@ -267,7 +269,7 @@ Changes made:
 - **Abduction threshold 0.65** (was 0.5). The deployed abduction model is trained on REHAB24-6, whose correct abductions are lower (median 139°). It gave full raises that pass every UI-PRMD rule P = 0.45–0.60. On the hold-out people, model + rules is 73.2% at every threshold from 0.5 to 0.7, because the rules decide those reps; the model alone falls from 95.1% (0.5) to 82.9% (0.65).
 - **Sit-to-stand is judged by its rules alone** (`model_verdict: false` in the spec). Its model is trained on UI-PRMD's Kinect data only, because REHAB24-6 has no sit-to-stand, so it was never checked on camera landmarks. On the phone it gave all 8 judged reps over two sessions P = 0.70–0.82, including the rep with arms crossed that passes every rule, so it cannot tell good from bad there. Its P is still computed and logged, and its UI-PRMD (E1) result stands as the model evaluation.
 
-Replayed through the Dart pipeline with these settings, the session gives: abduction 4 full raises correct and the half raise incorrect ("raise your arm higher"); sit-to-stand the crossed-arm rep correct and the 4 with hands down incorrect. The squat replay over 13 sessions stays at 90.2%. These settings were chosen after seeing these sessions, so they are revisions, and a fresh session is the real check.
+Replayed through the Dart pipeline with these settings, the session gives: abduction 4 full raises correct and the half raise incorrect ("raise your arm higher"); sit-to-stand the crossed-arm rep correct and the 4 with hands down incorrect. The squat replay over 11 sessions stays at 90.2%. These settings were chosen after seeing these sessions, so they are revisions, and a fresh session is the real check.
 
 **Third phone test (6 Dec 2026, 00:18–00:21).** Every rep was judged (none rejected), and every exercise was filmed from the right side.
 - **Squat:** 4 / 6 correct. The 2 incorrect reps did not go past parallel (knee 98° and 68°).

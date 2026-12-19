@@ -1,0 +1,126 @@
+queue started Sat Dec 19 17:16:49 +08 2026
+76 jobs
+[tcn/inline_lunge/rehab24_p08] 1250 rows, 303s
+[tcn/inline_lunge/rehab24_p03] 1050 rows, 305s
+[tcn/inline_lunge/rehab24_p04] 1000 rows, 305s
+[tcn/inline_lunge/rehab24_p02] 1000 rows, 306s
+[tcn/inline_lunge/rehab24_p06] 1000 rows, 309s
+[tcn/deep_squat/rehab24_p01] 1350 rows, 351s
+[tcn/deep_squat/rehab24_p02] 1100 rows, 393s
+[tcn/deep_squat/rehab24_p09] 1150 rows, 393s
+[tcn/deep_squat/rehab24_p08] 1100 rows, 393s
+[tcn/deep_squat/rehab24_p03] 1000 rows, 396s
+[tcn/deep_squat/rehab24_p04] 1000 rows, 399s
+[tcn/deep_squat/rehab24_p06] 1050 rows, 400s
+[tcn/deep_squat/uiprmd:0] 180 rows, 43s
+[tcn/deep_squat/uiprmd:1] 180 rows, 44s
+[tcn/deep_squat/uiprmd:2] 180 rows, 43s
+[tcn/deep_squat/uiprmd:3] 180 rows, 43s
+[tcn/inline_lunge/uiprmd:0] 90 rows, 35s
+[tcn/inline_lunge/uiprmd:1] 90 rows, 35s
+[tcn/inline_lunge/uiprmd:2] 90 rows, 35s
+[tcn/deep_squat/uiprmd:4] 180 rows, 43s
+[tcn/inline_lunge/uiprmd:3] 90 rows, 35s
+[tcn/inline_lunge/uiprmd:4] 90 rows, 35s
+[tcn/inline_lunge/uiprmd:5] 60 rows, 36s
+[tcn/shoulder_abduction/uiprmd:0] 90 rows, 43s
+[tcn/shoulder_abduction/uiprmd:1] 90 rows, 43s
+[tcn/shoulder_abduction/uiprmd:2] 90 rows, 43s
+[tcn/shoulder_abduction/uiprmd:3] 90 rows, 43s
+[small_trees/deep_squat/rehab24_p01] 1350 rows, 5s
+[tcn/shoulder_abduction/uiprmd:4] 90 rows, 43s
+[small_trees/deep_squat/rehab24_p02] 1100 rows, 5s
+[small_trees/deep_squat/rehab24_p03] 1000 rows, 5s
+[small_trees/deep_squat/rehab24_p04] 1000 rows, 5s
+[small_trees/deep_squat/rehab24_p06] 1050 rows, 5s
+[small_trees/deep_squat/rehab24_p08] 1100 rows, 5s
+[small_trees/deep_squat/rehab24_p09] 1150 rows, 5s
+[small_trees/inline_lunge/rehab24_p02] 1000 rows, 6s
+[small_trees/inline_lunge/rehab24_p03] 1050 rows, 6s
+[small_trees/inline_lunge/rehab24_p04] 1000 rows, 6s
+[small_trees/inline_lunge/rehab24_p06] 1000 rows, 6s
+[tcn/shoulder_abduction/uiprmd:5] 90 rows, 42s
+[tcn/shoulder_abduction/uiprmd:6] 90 rows, 43s
+[small_trees/inline_lunge/rehab24_p08] 1250 rows, 6s
+[small_trees/inline_lunge/rehab24_p09] 1150 rows, 6s
+[small_trees/shoulder_abduction/rehab24_p01] 1200 rows, 5s
+[tcn/inline_lunge/rehab24_p09] 1150 rows, 318s
+[small_trees/shoulder_abduction/rehab24_p02] 1000 rows, 5s
+[small_trees/shoulder_abduction/rehab24_p03] 1000 rows, 5s
+[small_trees/shoulder_abduction/rehab24_p04] 1050 rows, 5s
+[small_trees/shoulder_abduction/rehab24_p06] 500 rows, 5s
+[small_trees/deep_squat/uiprmd:0] 180 rows, 1s
+[small_trees/deep_squat/uiprmd:1] 180 rows, 1s
+[small_trees/shoulder_abduction/rehab24_p08] 1000 rows, 5s
+[small_trees/deep_squat/uiprmd:2] 180 rows, 1s
+[small_trees/deep_squat/uiprmd:3] 180 rows, 1s
+[small_trees/shoulder_abduction/rehab24_p09] 1100 rows, 5s
+[small_trees/deep_squat/uiprmd:4] 180 rows, 1s
+[small_trees/inline_lunge/uiprmd:0] 90 rows, 1s
+[small_trees/inline_lunge/uiprmd:1] 90 rows, 1s
+[small_trees/inline_lunge/uiprmd:2] 90 rows, 1s
+[small_trees/inline_lunge/uiprmd:3] 90 rows, 1s
+[small_trees/inline_lunge/uiprmd:4] 90 rows, 1s
+[small_trees/inline_lunge/uiprmd:5] 60 rows, 1s
+[small_trees/shoulder_abduction/uiprmd:0] 90 rows, 1s
+[small_trees/shoulder_abduction/uiprmd:1] 90 rows, 1s
+[small_trees/shoulder_abduction/uiprmd:2] 90 rows, 1s
+[small_trees/shoulder_abduction/uiprmd:3] 90 rows, 1s
+[small_trees/shoulder_abduction/uiprmd:5] 90 rows, 1s
+[small_trees/shoulder_abduction/uiprmd:4] 90 rows, 1s
+[small_trees/shoulder_abduction/uiprmd:6] 90 rows, 1s
+[tcn/shoulder_abduction/rehab24_p01] 1200 rows, 357s
+[tcn/shoulder_abduction/rehab24_p02] 1000 rows, 361s
+[tcn/shoulder_abduction/rehab24_p03] 1000 rows, 362s
+[tcn/shoulder_abduction/rehab24_p04] 1050 rows, 358s
+[tcn/shoulder_abduction/rehab24_p06] 500 rows, 360s
+[tcn/shoulder_abduction/rehab24_p09] 1100 rows, 338s
+[tcn/shoulder_abduction/rehab24_p08] 1000 rows, 339s
+46 jobs
+[tcn/inline_lunge/fold 0] 1080 rows, 109s
+[tcn/inline_lunge/fold 1] 1080 rows, 109s
+[tcn/inline_lunge/fold 4] 1080 rows, 109s
+[tcn/inline_lunge/fold 3] 1080 rows, 109s
+[tcn/inline_lunge/fold 2] 1080 rows, 109s
+[tcn/inline_lunge/fold 5] 720 rows, 117s
+[tcn/deep_squat/fold 3] 2160 rows, 170s
+[tcn/deep_squat/fold 1] 2160 rows, 170s
+[tcn/deep_squat/fold 4] 2160 rows, 170s
+[tcn/deep_squat/fold 2] 2160 rows, 170s
+[tcn/deep_squat/fold 0] 2160 rows, 170s
+[tcn/sit_to_stand/fold 0] 2160 rows, 175s
+[small_trees/deep_squat/fold 0] 2160 rows, 2s
+[small_trees/deep_squat/fold 1] 2160 rows, 3s
+[small_trees/deep_squat/fold 2] 2160 rows, 3s
+[small_trees/deep_squat/fold 3] 2160 rows, 2s
+[small_trees/deep_squat/fold 4] 2160 rows, 3s
+[small_trees/inline_lunge/fold 0] 1080 rows, 3s
+[small_trees/inline_lunge/fold 1] 1080 rows, 3s
+[small_trees/inline_lunge/fold 2] 1080 rows, 3s
+[small_trees/inline_lunge/fold 3] 1080 rows, 3s
+[small_trees/inline_lunge/fold 4] 1080 rows, 3s
+[small_trees/inline_lunge/fold 5] 720 rows, 3s
+[small_trees/sit_to_stand/fold 0] 2160 rows, 4s
+[small_trees/sit_to_stand/fold 1] 2040 rows, 4s
+[small_trees/sit_to_stand/fold 2] 2040 rows, 4s
+[small_trees/sit_to_stand/fold 3] 1920 rows, 4s
+[small_trees/sit_to_stand/fold 4] 1920 rows, 4s
+[small_trees/shoulder_abduction/fold 0] 1080 rows, 2s
+[small_trees/shoulder_abduction/fold 1] 1080 rows, 2s
+[small_trees/shoulder_abduction/fold 2] 1080 rows, 2s
+[small_trees/shoulder_abduction/fold 3] 1080 rows, 2s
+[small_trees/shoulder_abduction/fold 4] 1080 rows, 2s
+[small_trees/shoulder_abduction/fold 5] 1080 rows, 2s
+[small_trees/shoulder_abduction/fold 6] 1080 rows, 2s
+[tcn/shoulder_abduction/fold 0] 1080 rows, 149s
+[tcn/shoulder_abduction/fold 1] 1080 rows, 149s
+[tcn/sit_to_stand/fold 2] 2040 rows, 171s
+[tcn/sit_to_stand/fold 1] 2040 rows, 172s
+[tcn/sit_to_stand/fold 3] 1920 rows, 174s
+[tcn/sit_to_stand/fold 4] 1920 rows, 174s
+[tcn/shoulder_abduction/fold 4] 1080 rows, 137s
+[tcn/shoulder_abduction/fold 3] 1080 rows, 137s
+[tcn/shoulder_abduction/fold 2] 1080 rows, 137s
+[tcn/shoulder_abduction/fold 6] 1080 rows, 137s
+[tcn/shoulder_abduction/fold 5] 1080 rows, 137s
+queue finished Sat Dec 19 17:34:51 +08 2026

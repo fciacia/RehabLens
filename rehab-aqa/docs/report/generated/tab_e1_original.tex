@@ -1,0 +1,23 @@
+\begin{table}[ht]
+\centering
+\caption[E1 under the original protocol]{E1 under the original protocol (first nested CV: three inner groups, no specificity floor, 2 seeds), threshold 0.5.}
+\label{tab:e1-original}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccccl@{}}
+\toprule
+Model & Squat & Lunge & STS & Abd. & Mean & Sens. & Size \\
+\midrule
+Rules & 75.0 & 61.1 & 77.0 & 85.7 & 74.7 & 0.669 & -- (thresholds) \\
+Random forest & 87.8 & 68.5 & 75.5 & 88.9 & 80.2 & 0.903 & -- (unbounded trees) \\
+TCN v1 & 75.6 & 60.2 & 80.8 & 73.8 & 72.6 & 0.684 & 70,000 (params, approx.) \\
+TCN v2 & 82.8 & 69.4 & 86.9 & 90.5 & 82.4 & 0.806 & 43,313 (params) \\
+Distilled TCN & 87.8 & 62.5 & 83.6 & 88.9 & 80.7 & 0.821 & 43,313 (params) \\
+Small trees (shipped) & 87.2 & 72.2 & 91.3 & 98.4 & 87.3 & 0.902 & 51,100 (nodes, cap) \\
+v3 trees & 90.0 & 79.2 & 91.3 & 100.0 & 90.1 & 0.931 & -- (unbounded trees) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize The shipped small trees are the same model in both protocols; v3 trees are unbounded tree ensembles (too large for the budget); the distilled TCN learned from v3's out-of-fold soft labels.\par}
+\end{table}

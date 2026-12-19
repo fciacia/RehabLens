@@ -1,0 +1,37 @@
+\begin{table}[t]
+\centering
+\caption[Form rules from UI-PRMD's standard]{The form standard in the app: UI-PRMD's definition of a non-optimal repetition \citep{vakanski2018uiprmd} turned into rules on the shared skeleton.}
+\label{tab:rules}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lL{3.9cm}L{4.4cm}cc@{}}
+\toprule
+Exercise & UI-PRMD: non-optimal when & App rule: correct when & Correct UI-PRMD & Incorrect flagged \\
+\midrule
+Squat & unable to squat past parallel & lowest point: knee height minus hip height $\ge$ 0 & 0.51--0.94 & 2/90 \\
+ & trunk flexion greater than 30\textdegree & trunk flexion from the standing trunk $\le$ 65 & 15--63 & 11/90 \\
+ & & \emph{any rule} & 90/90 pass & 13/90 \\
+\addlinespace
+Lunge & unable to maintain upright trunk posture & trunk lean $\le$ 25 & 6--22 & 25/51 \\
+ &  & sideways trunk tilt $\le$ 15 & 2--10 & 18/51 \\
+ & lateral deviation in the forward step & front foot sideways travel $\le$ 1.15 & 0.13--0.86 & 6/51 \\
+ & & \emph{any rule} & 51/51 pass & 27/51 \\
+\addlinespace
+Sit-to-stand & unable to maintain upright trunk posture & trunk lean $\le$ 40 & 18--39 & 56/84 \\
+ & uses the arms to stand & lower wrist above the pelvis (10th pct.) $\ge$ 0.15 & 1.10--1.54 & 0/84 \\
+ & shifts the weight to one leg & mid-hip sideways from mid-ankle $\le$ 0.55 & 0.07--0.52 & 11/84 \\
+ & & \emph{any rule} & 84/84 pass & 60/84 \\
+\addlinespace
+Abduction & less than 160\textdegree{} of abduction & arm angle (elbow--shoulder--hip) $\ge$ 150 & 151--179 & 53/63 \\
+ & elbow not kept straight & elbow while the arm is raised $\ge$ 135 & 149--171 & 3/63 \\
+ & unable to maintain upright trunk posture & trunk lean $\le$ 20 & 2--7 & 5/63 \\
+ &  & sideways trunk tilt $\le$ 10 & 0--4 & 9/63 \\
+ & head not in a neutral position & head tilt sideways $\le$ 27 & 3--27 & 15/63 \\
+ &  & head tilt forward $\le$ 21 & 2--20 & 13/63 \\
+ & & \emph{any rule} & 63/63 pass & 59/63 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Bounds are the tightest round values that every correct UI-PRMD repetition passes (trunk bounds kept no tighter than REHAB24-6's correct camera repetitions allow). Angles in degrees; distances in torso lengths in the body frame; head and toes are used by these rules only, never as model input. On REHAB24-6's camera landmarks (app view), the correct repetitions that pass every rule: squat 8/134, lunge 77/78, abduction 14/90.\par}
+\end{table}

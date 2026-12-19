@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption[Model sizes in the app]{E3: size of the models in the app.}
+\label{tab:sizes}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{TCN} & \multicolumn{2}{c}{Trees (100, depth $\le$8)} \\\cmidrule(lr){2-4}\cmidrule(l){5-6}Exercise & parameters & int8 (KB) & float32 (KB) & nodes & JSON (KB) \\
+\midrule
+Squat & 36,521 & 61.7 & 157.0 & 5,068 & 142.0 \\
+Lunge & 27,641 & 53.0 & 122.3 & 4,368 & 124.0 \\
+Sit-to-stand & 43,313$^*$ & 70.5 & 181.7 & 7,866 & 218.1 \\
+Abduction & 27,641 & 53.0 & 122.3 & 4,588 & 129.8 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize $^*$Sit-to-stand keeps the UI-PRMD TCN of the first round for the benchmark only; its verdict comes from the trees. 1 KB = 1,024 bytes. The iOS release build of the whole app is 70.2 MB, of which the files above and the preprocessing settings take 1.5 MB.\par}
+\end{table}

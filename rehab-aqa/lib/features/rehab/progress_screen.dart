@@ -24,6 +24,12 @@ final progressExerciseProvider = StateProvider<String>((ref) => 'deep_squat');
 final progressProvider = FutureProvider.autoDispose.family<List<SessionPoint>, String>((ref, exercise) async {
   ref.watch(storeVersionProvider);
   final store = await ref.watch(localStoreProvider.future);
+  return sessionTrend(store, exercise);
+});
+
+/// This exercise's sessions with at least one rep, oldest first, with their mean range of
+/// motion and correct rate (the dashboard and the therapist report use the same numbers).
+Future<List<SessionPoint>> sessionTrend(LocalStore store, String exercise) async {
   final sessions = (await store.sessions(exercise: exercise, limit: 60)).reversed.toList();
   final reps = await store.allReps(limit: 20000);
   final romBySession = <int, List<double>>{};
@@ -39,7 +45,7 @@ final progressProvider = FutureProvider.autoDispose.family<List<SessionPoint>, S
           s.correctRate,
         ),
   ];
-});
+}
 
 class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({super.key});

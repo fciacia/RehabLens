@@ -1,0 +1,27 @@
+{
+ "what": "iOS release build of the app (flutter build ios --release), bytes per part, measured on the .app bundle",
+ "date": "2026-12-19",
+ "bytes": {
+  "total": 70203919,
+  "native_executable_with_mlkit_tflite": 36549328,
+  "mlkit_pose_models": 15173472,
+  "flutter_engine": 8993552,
+  "dart_aot_code": 6694816,
+  "project_model_files": 1503627
+ },
+ "model_files": {
+  "aqa_deep_squat_fp32.tflite": 160764,
+  "aqa_deep_squat_int8.tflite": 63200,
+  "aqa_inline_lunge_fp32.tflite": 125244,
+  "aqa_inline_lunge_int8.tflite": 54320,
+  "aqa_shoulder_abduction_fp32.tflite": 125244,
+  "aqa_shoulder_abduction_int8.tflite": 54320,
+  "aqa_sit_to_stand_fp32.tflite": 186036,
+  "aqa_sit_to_stand_int8.tflite": 72232,
+  "preprocess_spec.json": 33607,
+  "trees_deep_squat.json": 145439,
+  "trees_inline_lunge.json": 126993,
+  "trees_shoulder_abduction.json": 132886,
+  "trees_sit_to_stand.json": 223342
+ }
+}

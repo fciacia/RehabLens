@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption[Joint four-exercise model]{One joint model for all four exercises against one model per exercise (23 folds, threshold 0.5; original protocol).}
+\label{tab:joint}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Model & Squat & Lunge & STS & Abd. & Mean & Sens. & $p$ \\
+\midrule
+Trees, one model per exercise & 87.2 & 72.2 & 91.3 & 98.4 & 87.3 & 0.902 &  \\
+Trees, one joint model & 86.7 & 72.2 & 92.5 & 96.0 & 86.8 & 0.903 & 0.608 \\
+\addlinespace
+TCN, one model per exercise & 82.8 & 69.4 & 86.9 & 90.5 & 82.4 & 0.806 &  \\
+TCN, one joint model & 83.3 & 66.7 & 88.7 & 85.7 & 81.1 & 0.736 & 0.717 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize The joint model gets the exercise as an extra input joined after pooling; a fold's test people are removed from the training data of every exercise. $p$: Wilcoxon over the 23 folds (accuracy).\par}
+\end{table}

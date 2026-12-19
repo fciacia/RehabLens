@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\caption[E1 on UI-PRMD at threshold 0.5]{E1: accuracy on UI-PRMD's 23 released cross-subject folds at threshold 0.5.}
+\label{tab:e1-main}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccccccl@{}}
+\toprule
+Model & Squat & Lunge & STS & Abd. & Mean [95\% CI] & Sens. & Spec. & AUROC & Size \\
+\midrule
+\multicolumn{10}{@{}l}{\emph{Published results~\citep{ismailfawaz2026benchmark}, released folds}} \\
+LITEMV & 75.0 & 64.8 & 82.4 & 92.9 & 78.8 & -- & -- & -- & 78,266 \\
+MotionGRU & 76.1 & 64.4 & 77.7 & 86.5 & 76.2 & -- & -- & -- & 178,268 \\
+ST-GCN & 64.4 & 60.6 & 76.6 & 55.6 & 64.3 & -- & -- & -- & 658,146 \\
+\addlinespace
+\multicolumn{10}{@{}l}{\emph{Re-run with the authors' code, same folds (5 runs per fold)}} \\
+LITEMV & 75.6 & 55.1 & 83.0 & 92.1 & \textbf{76.4} [70.2, 84.9] & 0.893 & 0.644 & 0.879 & 78,266 \\
+MotionGRU & 75.0 & 65.3 & 79.6 & 84.1 & \textbf{76.0} [69.9, 82.8] & 0.811 & 0.714 & 0.894 & 178,268 \\
+ST-GCN & 72.8 & 55.6 & 73.0 & 54.8 & \textbf{64.0} [57.5, 74.1] & 0.826 & 0.431 & 0.678 & 658,146 \\
+\addlinespace
+\multicolumn{10}{@{}l}{\emph{This project, nested cross-validation (revised protocol)}} \\
+Rules & 75.0 & 64.8 & 75.7 & 87.3 & \textbf{75.7} [70.1, 82.5] & 0.698 & 0.827 & 0.846 & 3 limits \\
+Random forest & 86.7 & 65.7 & 74.9 & 88.9 & \textbf{79.1} [72.5, 87.1] & 0.891 & 0.695 & 0.935 & unbounded \\
+TCN (proposed) & 82.8 & 74.1 & 82.8 & 90.5 & \textbf{82.5} [77.2, 88.6] & 0.791 & 0.866 & 0.911 & $\le$52,337 \\
+Small trees (this project) & 87.8 & 78.2 & 90.7 & 98.4 & \textbf{88.8} [83.7, 93.9] & 0.900 & 0.883 & 0.941 & $\le$51,100 nodes \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Accuracy in \%, threshold 0.5, mean over the folds of each exercise (5, 6, 5 and 7 folds); Mean = mean of the four exercises. CI: bootstrap over people. Sens./Spec.: mean over the 23 folds, incorrect = positive. The benchmark released accuracy only. Best published lunge: VanTran 71.3\%. Size: trainable parameters; for the trees, the node cap (100 trees of depth $\le$8). STS = sit-to-stand, Abd. = shoulder abduction.\par}
+\end{table}

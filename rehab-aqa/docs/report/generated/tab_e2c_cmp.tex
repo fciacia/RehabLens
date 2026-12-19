@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption[E2c differences]{E2c: differences in mean accuracy (percentage points).}
+\label{tab:e2c-cmp}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}L{6.4cm}cccc@{}}
+\toprule
+ & \multicolumn{2}{c}{TCN (proposed)} & \multicolumn{2}{c}{Small trees} \\\cmidrule(lr){2-3}\cmidrule(l){4-5}Difference & points [95\% CI] & $p_\text{Holm}$ & points [95\% CI] & $p_\text{Holm}$ \\
+\midrule
+Camera loss before fine-tuning (\tr{\K}{\K} $-$ \tr{\K}{\K\textasciitilde\C}) & +16.9 [13.1, 20.2] & $<$0.001 & +38.7 [35.3, 42.0] & $<$0.001 \\
+Gain from fine-tuning (\tr{\K}{\K\textasciitilde\C}\ft $-$ \tr{\K}{\K\textasciitilde\C}) & +9.6 [7.3, 11.7] & $<$0.001 & +30.4 [26.0, 34.9] & $<$0.001 \\
+Camera loss after fine-tuning (\tr{\K}{\K} $-$ \tr{\K}{\K\textasciitilde\C}\ft) & +7.3 [4.4, 10.0] & $<$0.001 & +8.3 [4.9, 12.3] & $<$0.001 \\
+Cost of fine-tuning on clean input (\tr{\K}{\K} $-$ \tr{\K\ft}{\K}) & $-$0.4 [$-$3.6, 2.3] & 0.811 & +4.5 [$-$0.3, 9.3] & 0.205 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize CI: bootstrap over folds within each exercise. $p$: Wilcoxon over the 23 folds, Holm-corrected over the four comparisons of each model.\par}
+\end{table}

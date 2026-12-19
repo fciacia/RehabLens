@@ -1,0 +1,168 @@
+\chapter{Results}\label{ch:results}
+
+This chapter reports the data understanding (\cref{sec:eda-results}) and the three experiments of the proposal: E1 on UI-PRMD (\cref{sec:e1}), E2 from depth-sensor skeletons to BlazePose landmarks (\cref{sec:e2}) and E3 on the phone (\cref{sec:e3}), followed by the author's own phone tests (\cref{sec:phone-tests}). Every table is written from the result files by \texttt{ml/scripts/70\_report\_assets.py}, and every number of E1 and E2 was recomputed independently (\cref{app:verification}). Accuracies are in per cent; incorrect is the positive class; ``points'' are percentage points.
+
+\section{Data understanding}\label{sec:eda-results}
+
+\paragraph{(i) Size and balance; (ii) duration.} The four UI-PRMD tasks are small: 180, 102, 168 and 126 repetitions from 10, 6, 10 and 7 people, each person with as many correct as incorrect repetitions (\cref{tab:eda}). The lunge has both the fewest repetitions and the fewest people, which makes it the hardest task to learn and the noisiest to measure: one lunge fold holds 12--18 test repetitions. Median repetitions last 74--88 frames (2.5--2.9~s) at 30~Hz, so resampling to 100 frames stretches them slightly. Resampling to 100 frames and back changes the joint angles by at most 3.0\textdegree{} (root mean square error, worst angle), so it does not distort the repetitions noticeably.
+
+\input{generated/tab_eda}
+
+\paragraph{(iii) Separability.} Correct and incorrect repetitions differ clearly in a few angles (\cref{fig:eda}). Incorrect abductions raise the arm less (Cohen's $d=-2.2$ for the range of the moving shoulder), incorrect sit-to-stands and lunges lean the trunk further forward ($d=1.8$ and $1.2$), and incorrect squats do not bend the knees as far ($d=1.1$ for the smallest knee angle). The incorrect repetitions were performed on purpose by the same healthy people, and they differ from the correct ones in a few large, consistent ways, which is why summary statistics of the angle curves separate the classes well on UI-PRMD (\cref{sec:e1}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/eda_curves.pdf}
+\caption[Mean angle curves of correct and incorrect UI-PRMD repetitions]{The angle that best separates correct from incorrect UI-PRMD repetitions, mean $\pm$ one standard deviation over the repetitions of each class (Kinect, canonical side).}
+\label{fig:eda}
+\end{figure}
+
+\paragraph{(iv) Landmark quality.} In a side view BlazePose loses the far arm in about half of the frames (\cref{tab:bp-quality}). The proposal's rule, under which a frame is missing if \emph{any} of the twelve joints has low confidence, therefore rejected 94--95\% of the side-view squats and lunges from the app's camera position. With per-exercise joint groups (\cref{sec:preparation}) no repetition from the app's camera is rejected, and only the lunge's other view (16.7\%) still loses repetitions. The same per-exercise groups are used in the app.
+
+\input{generated/tab_bp_quality}
+
+\paragraph{REHAB24-6 labels.} REHAB24-6 defines an incorrect repetition differently from UI-PRMD. Its incorrect squats are \emph{deeper} than its correct ones (median smallest knee angle 64\textdegree{} against 75\textdegree), whereas UI-PRMD's incorrect squats bend the knees less than its correct ones. All 90 correct UI-PRMD squats go past parallel (hips below the knees), but only 6--7\% of REHAB24-6's correct squats do. REHAB24-6's correct abductions are also lower than UI-PRMD's (median arm angle 139\textdegree; 21 of 90 reach 150\textdegree). This difference in standards, not the camera, explains most of what happens when a UI-PRMD model is moved to REHAB24-6 (\cref{sec:e2b}).
+
+\section{E1: UI-PRMD, 23 released cross-subject folds}\label{sec:e1}
+
+\Cref{tab:e1-main} gives every model's accuracy on the released folds at threshold 0.5, together with the published results of the benchmark and the re-runs of three published models with the authors' code.
+
+\input{generated/tab_e1_main}
+
+\paragraph{Accuracy targets.} The size-capped trees reach \eoneTreesMean\% mean accuracy (95\% CI \eoneTreesCI) and \eoneTreesLunge\% on inline lunge, above both targets (\pubLitemvMean\% and \pubBestLunge\%). The proposed TCN, with at most 52,337 parameters, also clears both, at \eoneTcnMean\% and \eoneTcnLunge\%. The re-runs come close to the published means (LITEMV \eoneLitemvRerunMean\% against \pubLitemvMean\%, ST-GCN \eoneStgcnRerunMean\% against \pubStgcnMean\%), so the comparison is fair, but the re-run LITEMV reaches only \eoneLitemvRerunLunge\% on lunge, so the per-exercise variance of these small folds is large.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/e1_models.pdf}
+\caption[E1 mean accuracy with confidence intervals]{E1: mean accuracy of the four exercises at threshold 0.5, with 95\% person-bootstrap confidence intervals. Dashed: the published LITEMV result, the proposal's target.}
+\label{fig:e1-models}
+\end{figure}
+
+\paragraph{Significance.} At threshold 0.5, the small trees are more accurate than every other model over the 23 folds, each comparison significant after Holm's correction (\cref{tab:e1-tests}). Their sensitivity is significantly higher than that of the rules and of the TCN, but not significantly different from LITEMV's, MotionGRU's, ST-GCN's or the random forest's. At the tuned thresholds, only the accuracy differences with ST-GCN and the rules stay significant.
+
+\input{generated/tab_e1_tests}
+
+\paragraph{The sensitivity criterion.} The proposal's main measure is sensitivity against a re-run of LITEMV (\eoneLitemvRerunSens). The small trees catch \eoneTreesSens{} of the incorrect repetitions at 0.5 and \eoneTreesTunedSens{} at the sensitivity-favouring threshold, above LITEMV in both cases, but the fold-level difference is not significant (median fold difference 0). The TCN's sensitivity (\eoneTcnSens{} at 0.5, \eoneTcnTunedSens{} tuned) is lower than LITEMV's.
+
+\paragraph{At the sensitivity-favouring threshold} (\cref{tab:e1-tuned}), sensitivity rises and accuracy falls: the small trees keep \eoneTreesTunedMean\% on average but only \eoneTreesTunedLunge\% on lunge, so the lunge target is \emph{not} met at this threshold; the TCN gives \eoneTcnTunedMean\% and \eoneTcnTunedLunge\%. With five lunge people in a training fold, the inner folds that set the threshold train on about four people, and the chosen threshold flags many correct lunges.
+
+\input{generated/tab_e1_tuned}
+
+\paragraph{Size against accuracy.} On these data a larger model is not a better one (\cref{fig:size}). Among the nine published models, accuracy does not rise with size, and the two phone-sized models of this project are the most accurate. With 102--180 repetitions per exercise, low-capacity models with strong inductive bias (summary statistics of joint angles, or a small dilated convolution with heavy augmentation) generalise to new people better than networks of 0.3--6 million parameters.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/size_accuracy.pdf}
+\caption[Model size against accuracy on UI-PRMD]{Size against mean accuracy on the four exercises. Published models: the released DeepRehabPile results~\citep{ismailfawaz2026benchmark}; this project: E1 at threshold 0.5. For the trees the count is the node cap (100 trees of depth $\le$8), for the TCN the largest network the nested CV could choose.}
+\label{fig:size}
+\end{figure}
+
+\paragraph{Ablations.} \Cref{tab:ablation} varies the input of the shipped trees, as the proposal specified (these runs used the original nested-CV protocol, under which the shipped input scores 87.3\%). Positions alone lose 0.8 points, angles alone lose 6.4 points (mostly on sit-to-stand and abduction; Holm $p=0.064$), dropping depth (2D) loses 2.9 points (mostly on lunge), and adding the toes or the head does not help (none of these differences is significant after Holm's correction). The app therefore keeps the twelve joints in 3D, with positions and angles.
+
+\input{generated/tab_ablation}
+
+\paragraph{One joint model.} A single model for all four exercises, with the exercise as an extra input, is slightly less accurate than one model per exercise, for the trees (86.8\% against 87.3\%, $p=0.61$) and for the TCN (81.1\% against 82.4\%, $p=0.72$) (\cref{tab:joint}); the app keeps one model per exercise.
+
+\input{generated/tab_joint}
+
+\paragraph{Distillation and protocol.} A TCN distilled from an unbounded tree ensemble~\citep{hinton2015distilling} did not beat the plain TCN (80.7\% against 82.4\% under the original protocol; \cref{tab:e1-original}). The results under the original nested-CV protocol, before the two revisions of \cref{sec:modelling}, are in \cref{tab:e1-original}; the shipped trees score 87.3\% there and 88.8\% under the revised one.
+
+\section{E2: from depth-sensor skeletons to BlazePose landmarks}\label{sec:e2}
+
+E2 answers objective~2 with the design of \cref{sec:e2-design}: the same two lightweight models, each exercise with its E1 setting, five seeds, leave one person out on the 20 person folds of the REHAB24-6 development people. \Cref{fig:e2} and \cref{tab:e2-acc} give the accuracy of every condition; \cref{tab:e2-cmp} the differences that answer the objective.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/e2_transfer.pdf}
+\caption[E2: accuracy before and after fine-tuning]{E2: mean accuracy of the three exercises when the input changes, with 95\% person-bootstrap confidence intervals. \textsf{S} = motion capture, \textsf{C} = BlazePose landmarks of the same repetitions, \textsf{K} = UI-PRMD Kinect; A$\to$B = trained on A, tested on B; +ft = fine-tuned on the training people's BlazePose landmarks. \textsf{K}$\to$\textsf{K} is scored on UI-PRMD.}
+\label{fig:e2}
+\end{figure}
+
+\input{generated/tab_e2_acc}
+
+\subsection{E2a: the camera alone}\label{sec:e2a}
+
+Fitted on motion capture and given the BlazePose landmarks of the \emph{same} repetitions, the TCN loses \etwoTcnCamLoss{} points of mean accuracy (95\% CI \etwoTcnCamLossCI; Holm $p=\etwoTcnCamLossP$), from \etwoTcnAccSS\% to \etwoTcnAccSC\%, and the trees lose \etwoTreesCamLoss{} points (CI \etwoTreesCamLossCI; not significant after Holm's correction), from \etwoTreesAccSS\% to \etwoTreesAccSC\%. On the camera both models fall close to chance on abduction (55.2\% and 51.1\%); the trees lose most there (26.1 points) and the TCN on squat (17.3 points). This is the accuracy lost to the camera alone, since repetitions, labels and people are the same.
+
+The label-free measure shows the same effect without relying on labels (\cref{tab:e2-agree}): the same fitted TCN gives the same verdict to only \etwoTcnSameVerdict\% of the repetitions of an exercise when they come from the camera instead of motion capture (trees: \etwoTreesSameVerdict\%).
+
+\textbf{After fine-tuning} on the training people's BlazePose landmarks, the loss disappears: the fine-tuned TCN scores \etwoTcnAccSCft\% on the camera, \etwoTcnCamLossFt{} points from its motion-capture accuracy (CI \etwoTcnCamLossFtCI), a gain of \etwoTcnFtGain{} points from fine-tuning (CI \etwoTcnFtGainCI; Holm $p=\etwoTcnFtGainP$). The trees, refitted on their source data plus the camera repetitions, recover in the same way (\etwoTreesAccSCft\%; remaining loss \etwoTreesCamLossFt{} points, CI \etwoTreesCamLossFtCI). For the TCN, starting from motion capture and fine-tuning on the camera is also better than training on the camera alone (\etwoTcnAccSCft\% against \etwoTcnAccCC\%; +7.3 points, CI 3.4 to 11.5, not significant after Holm's correction), while for the trees the two are equal. Dropping depth (2D landmarks) changes neither model significantly.
+
+\input{generated/tab_e2_cmp}
+
+\input{generated/tab_e2_agree}
+
+\subsection{E2b: the Kinect model moved to REHAB24-6}\label{sec:e2b}
+
+The model trained on UI-PRMD's Kinect skeletons scores \etwoTcnAccKK\% (TCN) and \etwoTreesAccKK\% (trees) on UI-PRMD's own folds, but only \etwoTcnAccKC\% and \etwoTreesAccKC\% on REHAB24-6's BlazePose landmarks before fine-tuning, below the \majorityMean\% of always giving the majority answer. On squat the Kinect TCN scores \etwoTcnSquatKC\%: it calls almost every REHAB24-6 squat incorrect, because almost none of REHAB24-6's correct squats go past parallel, which all of UI-PRMD's correct squats do (\cref{sec:eda-results}). The camera is a small part of this loss. On REHAB24-6's motion capture, the same Kinect models score \etwoTcnAccKS\% and \etwoTreesAccKS\%; the camera then costs only another \etwoTcnKinectCamLoss{} points (TCN, CI \etwoTcnKinectCamLossCI) and \etwoTreesKinectCamLoss{} points (trees), neither significant. Almost all of the drop is the change of dataset and of the definition of an incorrect repetition.
+
+\textbf{After fine-tuning} on the training people's BlazePose landmarks, the Kinect models reach \etwoTcnAccKCft\% (TCN; +\etwoTcnKinectFtGain{} points, Holm $p=\etwoTcnKinectFtGainP$) and \etwoTreesAccKCft\% (trees; +\etwoTreesKinectFtGain{} points, Holm $p=\etwoTreesKinectFtGainP$). Fine-tuning in two stages, first on motion capture and then on the camera, does better still: \etwoTcnAccKSCft\% for the TCN, the recipe of the app's lunge model (\cref{sec:camera-select}). Pre-training on UI-PRMD does not beat training on the camera alone, though (\etwoTcnPretrainVsCam{} points for the TCN, CI \etwoTcnPretrainVsCamCI; \etwoTreesPretrainVsCam{} for the trees), probably because, with labels that disagree, part of what the model learned on UI-PRMD has to be unlearned first.
+
+\subsection{E2c: all four exercises, with UI-PRMD's own labels}\label{sec:e2c}
+
+E2b mixes the camera with a change of labels, and REHAB24-6 has no sit-to-stand. E2c keeps UI-PRMD's task and labels and changes only the input: real camera-error curves (BlazePose minus motion capture of the same REHAB24-6 repetition) are added to UI-PRMD repetitions (\cref{fig:e2c}, \cref{tab:e2c-acc}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/e2c_simulated.pdf}
+\caption[E2c: the Kinect model under real camera error]{E2c: accuracy on UI-PRMD's 23 released folds with clean Kinect input, with real camera error added to the test repetitions before and after fine-tuning, and of the fine-tuned model on clean input.}
+\label{fig:e2c}
+\end{figure}
+
+\input{generated/tab_e2c_acc}
+
+Camera error costs the Kinect TCN \etwocTcnLoss{} points (from \etwocTcnAccKK\% to \etwocTcnAccKKC\%; CI \etwocTcnLossCI; Holm $p<0.001$) and the trees \etwocTreesLoss{} points (\etwocTreesAccKK\% to \etwocTreesAccKKC\%; CI \etwocTreesLossCI). The trees call almost every camera-like repetition incorrect (sensitivity \etwocTreesSensKKC, specificity \etwocTreesSpecKKC): the camera's systematic angle errors (\cref{sec:e2-design}) push the summary statistics past the trees' split points, although the trees still rank repetitions reasonably (AUROC 0.82). The TCN, trained with noise, rotation and scale augmentation, degrades more gracefully. Fine-tuning on the training repetitions plus camera-like copies (whose error curves come from other people than the test curves) recovers most of the loss: \etwocTcnAccKKCft\% for the TCN (remaining loss \etwocTcnLossFt{} points, CI \etwocTcnLossFtCI) and \etwocTreesAccKKCft\% for the trees (remaining \etwocTreesLossFt{} points, CI \etwocTreesLossFtCI), and the fine-tuned models still work on clean Kinect input: the TCN loses nothing there and the trees 4.5 points, not significantly (\cref{tab:e2c-cmp}). Sit-to-stand, which REHAB24-6 lacks, loses as much as the other exercises (TCN 86.2\% $\to$ 66.3\%) and recovers as well for the TCN (82.2\%), less well for the trees (72.3\%).
+
+\input{generated/tab_e2c_cmp}
+
+\paragraph{Answer to objective 2.} Moving from depth-sensor or motion-capture skeletons to BlazePose landmarks of the same repetitions costs the lightweight models about 12--14 points of accuracy (17--39 points when the error is added to UI-PRMD's cleaner data), and fine-tuning on camera landmarks from other people recovers it, within the confidence interval of the sensor result on REHAB24-6 and to within 7--8 points on UI-PRMD. Moving to a different dataset costs far more than the camera does, because datasets disagree on what an incorrect repetition is; fine-tuning with the new labels is then not optional.
+
+\section{E3: on the phone}\label{sec:e3}
+
+\subsection{Choosing the app's models on camera data}\label{sec:camera-select}
+
+E1 ranks models on Kinect data, while the app sees BlazePose landmarks. For each exercise with camera data, the tree and TCN candidates were therefore compared by nested leave-one-person-out cross-validation on the REHAB24-6 development people, with the training source (camera only, or UI-PRMD $\to$ motion capture $\to$ camera as in E2b), settings and threshold chosen in the inner folds (\cref{tab:camera-select}). The criterion, fixed beforehand, was balanced accuracy at threshold 0.5; the sensitivity-favouring threshold was to be used only if it cost at most 2 points of accuracy, and it cost more for every exercise, so the app uses 0.5. The TCN replaced the trees for lunge (balanced accuracy 72.2\% against 52.3\%) and won narrowly for squat; the trees stayed for abduction. The app's TCNs have 36,521 (squat) and 27,641 (lunge) parameters.
+
+\input{generated/tab_camera_select}
+
+\subsection{Squat: two standards that disagree}\label{sec:squat-standard}
+
+The squat TCN chosen on REHAB24-6 learned REHAB24-6's standard, in which the deeper squats are the incorrect ones. On the author's 61 labelled phone squats, judged against UI-PRMD's standard (hips below the knees), it marked all 22 correct squats incorrect (54.1\% end to end), and so did a model trained on UI-PRMD with simulated camera error. The UI-PRMD form rules (depth and trunk, \cref{tab:rules}) agree with all 55 judged phone squats (90.2\% end to end, optimistic because the rules were set on these recordings) but, by construction, disagree with REHAB24-6's labels (50.0\% on the hold-out people). The app follows the dataset the proposal is built on: squat is judged by its form rules, and the TCN's probability is computed and logged only. This departs from the criterion fixed beforehand, which chose the TCN, and is listed in \cref{sec:deviations}. The rules check two things, depth and trunk flexion, and catch only 14\% of UI-PRMD's incorrect squats (57.2\% accuracy on UI-PRMD, against 87.8\% for a model), so for squat a ``correct'' verdict means ``deep enough and not bent too far forward'', not ``free of every error''.
+
+\subsection{Sit-to-stand: camera error simulated}
+
+REHAB24-6 has no sit-to-stand, so its model could only be checked with simulated camera error, as in E2c. The first sit-to-stand trees scored 90.7\% on clean UI-PRMD but 50.1\% with camera-like error. Trees on the nine joint angles only, trained with camera-like copies (\texttt{scripts/51\_sit\_to\_stand.py}), score 88.1\% clean and 83.2\% with camera-like error (sensitivity 0.80, specificity 0.86), and are the model in the app. The limit fixed beforehand was 88.7\% on clean data; it was relaxed by 0.6 points after seeing these results, because every model above it failed with camera error. The same recipe applied to the squat scored 83.9\% with simulated error and failed on real phone squats (\cref{sec:squat-standard}), so the sit-to-stand result is the least certain in the app.
+
+\subsection{Speed and size}\label{sec:latency}
+
+\Cref{tab:latency} gives the time per repetition on the iPhone 14 Plus for the work after pose detection, measured in two ways: by an in-app benchmark that times each model on the same synthetic repetition, and by the app's own log of every repetition in the clip test. \input{generated/latency_sentence} During live use, the monitoring log over 63 real repetitions gave a median of 2.2~ms (95th percentile 4.0~ms) for the whole verdict step with the trees, of which the model took 1.6~ms. Pose detection itself runs per frame while the person moves, at the camera's rate of about 24 frames per second, so the verdict appears as soon as the repetition ends.
+
+\input{generated/tab_latency}
+
+\Cref{tab:sizes} gives the size of the models in the app. The int8 TCNs take \sizeIntEight~KB and the trees \sizeTrees~KB of JSON. All of the project's model files together, including float32 copies kept for the benchmark, take \appModelFilesMB~MB of the \appSizeMB~MB iOS release build; most of the app is native code with ML Kit and TensorFlow Lite (\appNativeMB~MB), ML Kit's own pose models (\appMlkitModelsMB~MB), the Flutter engine (\appFlutterMB~MB) and the compiled Dart code (\appDartMB~MB).
+
+\input{generated/tab_sizes}
+
+\paragraph{Float against int8.} Quantising the TCN to 8-bit integers does not change its accuracy (\cref{tab:int8}): over the 23 folds, float32 and int8 TFLite models score \intEightAccFloat\% and \intEightAccInt\% ($p=\intEightP$), only \intEightFlips{} of 576 test repetitions change verdict, and the file shrinks from \intEightKBFloat{} to \intEightKBInt~KB.
+
+\input{generated/tab_int8}
+
+\subsection{End to end on the hold-out people}
+
+The six videos of hold-out people 5 and 7 were run through the whole pipeline: rep segmenter, quality gating, preprocessing, model and rules, once in the Python twin of the app on MediaPipe landmarks and once in the app itself on the iPhone, frame by frame from the video files, with ML Kit (\cref{tab:e3}). The segmenter finds almost every repetition (counting F1 1.00, 0.97 and 0.98 for squat, lunge and abduction in the twin). Lunge, judged by the int8 TCN, holds up in the app (87.5\% against 85.4\% in the twin, the same verdict on 92\% of repetitions). Abduction is lower in the app (80.5\%) than in the twin (95.1\%) with the same trees, so the difference comes from the input: ML Kit's landmarks, read frame by frame on the phone, in place of MediaPipe's. Squat, judged by the UI-PRMD rules, fails every REHAB24-6 correct squat (specificity 0.00), as expected from the opposite standards; four squats were not counted because ML Kit's skeleton stayed frozen in a standing pose for about 30~s of one video. These two people (126 repetitions) had been looked at in earlier rounds of the project, so these numbers are a rough check, not a first look.
+
+\input{generated/tab_e3}
+
+\paragraph{ML Kit against MediaPipe.} The proposal asked for a check that the phone's ML Kit and the computer's MediaPipe give the same normalised landmarks. On the same frames, the nine angles differ by \mlkitMaeTwoD\textdegree{} on average in 2D and \mlkitMaeThreeD\textdegree{} in 3D in the round of 6 December (\cref{tab:mlkit}), with depth agreeing least, as expected for ML Kit's relative depth; the squat video of 14 December differs more because of the frozen stretch. Small as these differences are, they change some verdicts, which is part of the gap between the twin and the app.
+
+\input{generated/tab_mlkit}
+
+\section{Phone tests by the author}\label{sec:phone-tests}
+
+Between 4 and 6 December 2026 the author used the app on the iPhone for 11 recorded squat sessions (61 labelled squats, 25 correct and 36 incorrect under UI-PRMD's depth standard, and two sessions of standing still) and three sessions of all four exercises. These are the author's own checks of the app, not a study with participants, and the logs are kept out of the repository. They found problems that the datasets could not show, each fixed and then replayed through both the Dart pipeline and the Python twin:
+\begin{itemize}
+\item \textbf{Counting.} Shallow squats were not counted, landmark jitter while standing still was counted, and ML Kit found a ``person'' on an object. The fixes are the shallow-rep check with its hip-drop and sideways guards, the pose-jump check and the person gate (\cref{sec:impl-app}). Afterwards nothing was counted while standing still, walking into place or with nobody in view.
+\item \textbf{Framing.} Most misjudged repetitions in the all-exercise sessions came from how the person stood in the picture: hips out of view during abduction, or turned towards the phone during a squat. The app now names the hidden body part or asks the person to turn side-on (\texttt{framing.dart}).
+\item \textbf{Rules measured on a phone.} The heel rule was removed (the ankle rises above the toe as the shin tilts, so it flagged good deep squats), the sit-to-stand hand measure uses the 10th percentile over the repetition instead of the minimum, and the abduction elbow is measured only while the arm is above 120\textdegree.
+\end{itemize}
+With the final settings, the 61 phone squats are judged with 90.2\% end-to-end accuracy (sensitivity 0.92, specificity 0.88): every one of the 55 judged squats is right; of the other six, four were not counted and two were rejected for missing landmarks. Re-run on 19 December 2026, the Dart pipeline gives exactly this result. Because these settings were made after seeing these sessions, this is optimistic; a fresh session per exercise is the real check (\cref{sec:limitations}).

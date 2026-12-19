@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption[E2 accuracy by condition]{E2: accuracy of the same models when the input changes from sensor skeletons to BlazePose landmarks, before and after fine-tuning.}
+\label{tab:e2-acc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{TCN (proposed)} & \multicolumn{5}{c}{Small trees} \\\cmidrule(lr){2-6}\cmidrule(l){7-11}Condition & Sq. & Lu. & Ab. & Mean & AUROC & Sq. & Lu. & Ab. & Mean & AUROC \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{E2a: the camera alone (same REHAB24-6 repetitions and labels)}} \\
+\tr{\Sx}{\Sx} & 87.5 & 74.7 & 66.6 & \textbf{76.3} & 0.85 & 79.6 & 62.6 & 77.2 & \textbf{73.2} & 0.80 \\
+\tr{\Sx}{\C} & 70.2 & 62.3 & 55.2 & \textbf{62.6} & 0.72 & 71.5 & 60.0 & 51.1 & \textbf{60.9} & 0.65 \\
+\tr{\Sx}{\C}\ft & 80.6 & 78.0 & 74.0 & \textbf{77.5} & 0.86 & 79.9 & 56.7 & 79.6 & \textbf{72.1} & 0.76 \\
+\tr{\C}{\C} & 76.8 & 63.9 & 70.1 & \textbf{70.2} & 0.77 & 80.0 & 56.3 & 80.1 & \textbf{72.1} & 0.74 \\
+\tr{\C}{\C}, 2D & 78.8 & 62.8 & 65.3 & \textbf{69.0} & 0.72 & 78.7 & 50.9 & 73.1 & \textbf{67.6} & 0.68 \\
+\addlinespace
+\multicolumn{11}{@{}l}{\emph{E2b: the Kinect (UI-PRMD) model moved to REHAB24-6}} \\
+\tr{\K}{\K} & 84.0 & 71.8 & 86.5 & \textbf{80.8} & 0.87 & 90.4 & 75.3 & 98.1 & \textbf{87.9} & 0.90 \\
+\tr{\K}{\Sx} & 26.3 & 55.7 & 49.8 & \textbf{43.9} & 0.50 & 26.5 & 53.0 & 56.8 & \textbf{45.4} & 0.57 \\
+\tr{\K}{\C} & 26.5 & 57.7 & 41.6 & \textbf{41.9} & 0.46 & 26.5 & 54.3 & 48.9 & \textbf{43.2} & 0.51 \\
+\tr{\K}{\C}\ft & 68.6 & 68.1 & 69.9 & \textbf{68.9} & 0.74 & 77.4 & 53.0 & 76.1 & \textbf{68.8} & 0.71 \\
+\tr{\K}{\Sx}\ft & 71.0 & 73.8 & 75.8 & \textbf{73.5} & 0.80 & 79.0 & 65.3 & 82.0 & \textbf{75.4} & 0.78 \\
+\K$\to$\Sx$\to$\C\ft & 75.7 & 75.5 & 71.8 & \textbf{74.4} & 0.79 & 79.6 & 58.0 & 78.0 & \textbf{71.9} & 0.75 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Accuracy in \% at threshold 0.5, mean of 5 seeds; Mean = mean of the three exercises; AUROC = mean of the three. \K{} = UI-PRMD Kinect, \Sx{} = REHAB24-6 motion capture, \C{} = BlazePose landmarks of the same repetitions; \tr{A}{B} = trained on A, tested on B; \ft{} = fine-tuned on the training people's camera landmarks. Leave one person out over the development people: 155 squats, 129 lunges and 137 abductions (7, 6 and 7 people); \tr{\K}{\K} is scored on UI-PRMD's released folds. Always answering the majority class scores 73.5, 57.4 and 51.1\% (mean 60.7\%).\par}
+\end{table}

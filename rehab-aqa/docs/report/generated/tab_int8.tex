@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption[Float32 against int8 TCN]{Float against 8-bit integer TCN: the TCN re-fitted on each of the 23 folds, converted to TensorFlow Lite, and quantised with calibration data from the fold's training people only.}
+\label{tab:int8}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Exercise & Keras & TFLite float32 & TFLite int8 \\
+\midrule
+Squat & 82.2 & 82.2 & 82.2 \\
+Lunge & 64.8 & 64.8 & 66.7 \\
+Sit-to-stand & 86.3 & 86.3 & 86.3 \\
+Abduction & 88.9 & 88.9 & 88.1 \\
+\midrule
+Mean & 80.5 & 80.5 & 80.8 \\
+Sensitivity & 0.808 & 0.808 & 0.816 \\
+File size (KB) & -- & 181.7 & 70.5 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Accuracy in \% at 0.5. Verdicts that change between float32 and int8: 5 of 576 test repetitions; largest change in $P$(incorrect): 0.027; Wilcoxon over the 23 folds, float32 vs int8 accuracy: $p$ = 0.85.\par}
+\end{table}

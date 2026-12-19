@@ -1,0 +1,33 @@
+exercise               deep_squat  ...  sit_to_stand
+model       condition              ...              
+small_trees K+ft>K          0.891  ...         0.782
+            K>K             0.904  ...         0.909
+            K>K~C           0.512  ...         0.500
+            K>K~C+ft        0.859  ...         0.723
+tcn         K+ft>K          0.821  ...         0.879
+            K>K             0.840  ...         0.862
+            K>K~C           0.675  ...         0.663
+            K>K~C+ft        0.745  ...         0.822
+
+[8 rows x 5 columns]
+exercise               deep_squat  ...  sit_to_stand
+model       condition              ...              
+small_trees K+ft>K          0.893  ...         0.800
+            K>K             0.938  ...         0.905
+            K>K~C           1.000  ...         1.000
+            K>K~C+ft        0.937  ...         0.899
+tcn         K+ft>K          0.896  ...         0.821
+            K>K             0.900  ...         0.781
+            K>K~C           0.906  ...         0.921
+            K>K~C+ft        0.865  ...         0.812
+
+[8 rows x 5 columns]
+      model                                        comparison        a        b    diff   ci_lo  ci_hi  n_folds  median_fold_diff      p  p_holm
+small_trees      camera loss before fine-tuning (K>K - K>K~C)      K>K    K>K~C  0.3872  0.3535 0.4205       23            0.3933 0.0000  0.0001
+small_trees          gain from fine-tuning (K>K~C+ft - K>K~C) K>K~C+ft    K>K~C  0.3042  0.2600 0.3486       23            0.3212 0.0000  0.0001
+small_trees    camera loss after fine-tuning (K>K - K>K~C+ft)      K>K K>K~C+ft  0.0830  0.0487 0.1232       23            0.0478 0.0000  0.0000
+small_trees cost of fine-tuning on clean input (K>K - K+ft>K)      K>K   K+ft>K  0.0445 -0.0034 0.0931       23            0.0278 0.2051  0.2051
+        tcn      camera loss before fine-tuning (K>K - K>K~C)      K>K    K>K~C  0.1685  0.1313 0.2019       23            0.1850 0.0000  0.0000
+        tcn          gain from fine-tuning (K>K~C+ft - K>K~C) K>K~C+ft    K>K~C  0.0956  0.0734 0.1170       23            0.1078 0.0000  0.0001
+        tcn    camera loss after fine-tuning (K>K - K>K~C+ft)      K>K K>K~C+ft  0.0729  0.0440 0.1000       23            0.0911 0.0005  0.0010
+        tcn cost of fine-tuning on clean input (K>K - K+ft>K)      K>K   K+ft>K -0.0039 -0.0356 0.0226       23            0.0000 0.8107  0.8107

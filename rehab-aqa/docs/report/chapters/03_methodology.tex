@@ -1,0 +1,200 @@
+\chapter{Methodology}\label{ch:method}
+
+The project follows the six phases of the Cross-Industry Standard Process for Data Mining (CRISP-DM)~\citep{chapman2000crisp,wirth2000crisp}, shown in \cref{fig:crisp}. The phases were iterated several times; each revision made after seeing a result is reported as such, and \cref{sec:deviations} lists every deviation from the proposal.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  ph/.style={draw=rule, rounded corners=3pt, fill=white, align=center, font=\footnotesize, text width=33mm, minimum height=17mm},
+  arr/.style={-{Stealth[length=2mm]}, draw=ink2, line width=0.6pt}]
+\node[ph] (p1) at (0,0) {\textbf{1. Business understanding}\\catch incorrect reps; real time on an iPhone};
+\node[ph] (p2) at (4.4,0) {\textbf{2. Data understanding}\\UI-PRMD, REHAB24-6 (both public)};
+\node[ph] (p3) at (8.8,0) {\textbf{3. Data preparation}\\12-joint skeleton, filtering, normalisation, angles};
+\node[ph] (p4) at (8.8,-3.1) {\textbf{4. Modelling}\\rules, random forest, published deep models, TCN, small trees};
+\node[ph] (p5) at (4.4,-3.1) {\textbf{5. Evaluation}\\cross-subject folds (E1), cross-sensor (E2), on device (E3)};
+\node[ph] (p6) at (0,-3.1) {\textbf{6. Deployment}\\quantised model in a Flutter app; feedback, ROM log};
+\draw[arr] (p1) -- (p2); \draw[arr] (p2) -- (p3); \draw[arr] (p3) -- (p4);
+\draw[arr] (p4) -- (p5); \draw[arr] (p5) -- (p6);
+\draw[arr, dashed] (p5.north) -- node[right, font=\scriptsize, text=ink2, align=left]{revise features, model\\or data if a target is missed} (p2.south);
+\end{tikzpicture}
+\caption{CRISP-DM workflow of the project.}
+\label{fig:crisp}
+\end{figure}
+
+\section{Business understanding}\label{sec:business}
+
+The system should warn the user when a repetition is done wrongly. Missing a wrong repetition is worse than raising a false alarm, so the main measure is \textbf{sensitivity}: the share of incorrect repetitions that the model catches (incorrect = positive class). Accuracy is also reported so that results can be compared with published work. The model must be small and fast enough to give feedback during exercise on an iPhone, the test device of the project. \Cref{tab:criteria} lists the success criteria fixed in the proposal.
+
+\begin{table}[t]
+\centering
+\caption[Success criteria]{Success criteria fixed in the proposal. Baselines are from the results released with~\citep{ismailfawaz2026benchmark}.}
+\label{tab:criteria}
+\small
+\begin{tabularx}{\linewidth}{@{}Yll@{}}
+\toprule
+Criterion & Baseline & Target \\
+\midrule
+Mean accuracy, four exercises, UI-PRMD cross-subject folds & 78.8\% & $>$78.8\% \\
+Inline lunge accuracy (hardest exercise; best of nine models) & 71.3\% & $>$71.3\% \\
+Trainable parameters & 78,266 & $<$80,000 \\
+Classifier latency per repetition on the phone & not reported & $<$50 ms \\
+Sensitivity to wrong repetitions (main measure) & re-run of LITEMV & $>$ re-run \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data understanding}\label{sec:data-understanding}
+
+\Cref{tab:datasets} summarises the two public data sources. UI-PRMD is used through the DeepRehabPile release~\citep{ismailfawaz2026benchmark}, whose 23 cross-subject folds (5 + 6 + 5 + 7 for squat, lunge, sit-to-stand and abduction) are used unchanged, so results are directly comparable with the published ones. REHAB24-6 provides, for the same repetitions, motion-capture skeletons and two RGB videos. BlazePose landmarks were extracted from the videos with MediaPipe PoseLandmarker 1.2.3 (full model, video mode), using the camera that matches the app's placement advice: side view for squat and lunge, front view for abduction. Two REHAB24-6 people (5 and 7) were chosen as the end-to-end hold-out set (E3) before any REHAB24-6 model was trained; both did all three exercises with a near 50/50 label split. They are never used to train, tune or set a threshold, and E2 does not load them at all.
+
+\begin{table}[t]
+\centering
+\caption{Data sources and their role in the project.}
+\label{tab:datasets}
+\small
+\begin{tabularx}{\linewidth}{@{}L{2.2cm}L{3.1cm}L{2.6cm}YL{3.2cm}@{}}
+\toprule
+Dataset & Sensor & People & Exercises used & Role \\
+\midrule
+UI-PRMD~\citep{vakanski2018uiprmd} & Kinect v2 (30 Hz), 22 joints & 10 healthy (6--10 per exercise) & deep squat, inline lunge, sit-to-stand, shoulder abduction (576 reps) & pre-training; E1 against the published baseline on the released folds \\
+REHAB24-6~\citep{cernek2025rehab24} & two RGB cameras (30 fps) with motion-capture ground truth & 10 adults & arm abduction, lunge, squat (547 annotated reps) & BlazePose landmarks; E2 cross-sensor test and fine-tuning; E3 end-to-end test \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Four questions were answered before any modelling (\cref{sec:eda-results} gives the results):
+(i)~\emph{Size and balance}: how many repetitions are there per class, exercise and person?
+(ii)~\emph{Duration}: how long are the repetitions, and does resampling them to 100 frames distort slow or fast ones?
+(iii)~\emph{Separability}: do correct and incorrect repetitions differ in key joint angles?
+(iv)~\emph{Landmark quality}: which joints does BlazePose often lose sight of?
+
+\section{Data preparation}\label{sec:preparation}
+
+\Cref{fig:pipeline} shows the preparation pipeline. The same steps run offline in Python for training and on the phone in Dart for live frames; the two implementations agree to within $10^{-4}$ on shared test fixtures.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=rule, rounded corners=2pt, fill=white, font=\footnotesize, text width=10.5cm, align=center, minimum height=6mm},
+  src/.style={draw=rule, rounded corners=2pt, fill=white, font=\footnotesize, text width=3.2cm, align=center, minimum height=9mm},
+  arr/.style={-{Stealth[length=1.8mm]}, draw=ink2, line width=0.6pt}]
+\node[src] (a) at (-3.7,0) {UI-PRMD\\Kinect skeletons};
+\node[src] (b) at (0,0) {REHAB24-6 videos\\$\to$ BlazePose (MediaPipe)};
+\node[src] (c) at (3.7,0) {Live phone camera\\$\to$ BlazePose (ML Kit)};
+\node[st] (s1) at (0,-1.3) {Map to the shared 12-joint skeleton; frames with low-confidence joints count as missing};
+\node[st, below=2.5mm of s1] (s2) {Fill gaps of $\le$5 frames; reject a repetition with $>$20\% missing frames};
+\node[st, below=2.5mm of s2] (s3) {Resample to 30 Hz; causal 4th-order Butterworth low-pass (6 Hz)};
+\node[st, below=2.5mm of s3] (s4) {Body-centred normalisation (\cref{eq:norm}); 9 joint angles};
+\node[st, below=2.5mm of s4] (s5) {Segment repetitions (app: rep segmenter); resample to 100 frames};
+\node[st, below=2.5mm of s5] (s6) {Augmentation (training folds only)};
+\node[st, below=2.5mm of s6, draw=s1, line width=0.8pt] (s7) {Model input: $100\times45$ per repetition (36 coordinates + 9 angles)};
+\draw[arr] (a) -- (a|-s1.north); \draw[arr] (b) -- (s1); \draw[arr] (c) -- (c|-s1.north);
+\foreach \i/\j in {s1/s2,s2/s3,s3/s4,s4/s5,s5/s6,s6/s7} \draw[arr] (\i) -- (\j);
+\end{tikzpicture}
+\caption{Data preparation pipeline. The same steps run offline for training and on the phone for live frames.}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Shared skeleton.} Kinect, motion capture and BlazePose track different sets of joints, so all data is reduced to the twelve joints every source has: shoulders, elbows, wrists, hips, knees and ankles. BlazePose face and hand landmarks are dropped, because the training data has nothing to match them. Foot landmarks (toes) and the head are tested separately as an ablation and used only by the form rules (\cref{sec:rules-app}).
+
+\paragraph{Landmark quality.} A joint whose BlazePose visibility is below 0.5 counts as missing; gaps of up to five frames are filled by linear interpolation, and a repetition with more than 20\% missing frames is rejected; in the app the user is then asked to move the phone instead of being given a verdict. One change was needed (\cref{sec:eda-results}): the proposal counted a frame as missing if \emph{any} of the twelve joints was missing, but in a side view the far arm is always hidden, so every side-view repetition was rejected. Each exercise now lists the joints it needs: one whole side of the body (shoulder, hip, knee, ankle) for squat and sit-to-stand, both legs and one shoulder for lunge, and one shoulder, elbow and hip for abduction. Time without any detected pose also counts as missing, so the 20\% rule still applies to the live camera.
+
+\paragraph{Filtering.} Sequences are resampled to 30 Hz and smoothed with a causal 4th-order Butterworth low-pass filter (cut-off 6 Hz~\citep{winter2009biomechanics}), started 15 frames before the repetition so that its warm-up does not distort the first frames. The same filter coefficients are used in training and in the app.
+
+\paragraph{Normalisation.} Each pose is moved into a body-centred frame. The midpoint of the hips is the origin and all distances are divided by the torso length:
+\begin{equation}
+\hat{\mathbf{p}}_j = \mathbf{R}\,(\mathbf{p}_j - \mathbf{p}_{\text{pel}})/s,
+\label{eq:norm}
+\end{equation}
+where $\mathbf{R}$ aligns the axes with the hips and the trunk (estimated from the first 10 frames, so that it does not follow the movement), and $s$ is the distance from mid-hip to mid-shoulder. This removes the effect of where the phone stands, the image size and the person's height. BlazePose's depth is on a much larger scale than its $x$ and $y$: a straight standing knee read 125\textdegree{} in 3D but 176\textdegree{} in 2D. Scaling $z$ by 0.25, fitted by comparing BlazePose angles with motion-capture angles of the same REHAB24-6 repetitions, halved the mean angle error from 22.6\textdegree{} to 10.8\textdegree{} and is applied in the app as well.
+
+\paragraph{Joint angles.} Nine angles are computed from the normalised positions: left and right elbow, shoulder (elbow--shoulder--hip), hip (shoulder--hip--knee) and knee, plus trunk lean from the vertical.
+
+\paragraph{Samples, sides and augmentation.} One repetition is one sample, resampled to 100 frames: an input of $100\times45$ (36 coordinates and 9 angles). Lunges are mirrored so that the front leg is always the right one, and abductions so that the moving arm is; this ``canonical side'' is decided from the repetition itself, so the app can apply it live. The TCN's training data is augmented on the fly with small position noise (0.01 torso lengths), rotations ($\pm$15\textdegree{} about the vertical, $\pm$5\textdegree{} about the other axes), scaling ($\pm$5\%), mirroring and smooth time-warping ($\pm$10\% speed~\citep{um2017augmentation}); test data is never augmented.
+
+\paragraph{Splitting.} For UI-PRMD the 23 released folds are used without change. For REHAB24-6, leave-one-subject-out (LOSO) cross-validation is used on the development people. No person ever appears in both the training and the test data of a fold, and z-scoring statistics come from the training people only.
+
+\section{Modelling}\label{sec:modelling}
+
+Five groups of models are compared on the same folds.
+
+\paragraph{(i) Rules.} For each exercise, the rule baseline picks the peak statistics of the nine angle curves that best separate correct from incorrect training repetitions (largest standardised difference) and sets each limit at a percentile of the correct training repetitions; a repetition that breaks any rule is incorrect. Nested CV chooses the number of rules (1--3) and the percentile (2.5, 5, 10).
+
+\paragraph{(ii) Random forest.} 300 trees on eight summary statistics (minimum, maximum, range, mean, standard deviation, time of maximum and minimum, mean absolute velocity) of each of the nine angles; nested CV chooses the depth and leaf size.
+
+\paragraph{(iii) Published deep models.} LITEMV, MotionGRU and ST-GCN were re-run with the authors' DeepRehabPile code and settings, unchanged (5 runs of 1500 epochs per fold, batch 64, class probabilities averaged over the runs), on the same folds. They are trained on a computer and are not put on the phone. The re-runs are needed because the benchmark publishes accuracy only, while the proposal's main measure is sensitivity.
+
+\paragraph{(iv) Proposed TCN.}\label{sec:tcn} The proposed lightweight temporal convolutional network (\cref{fig:tcn}) starts with one convolution layer, followed by four depthwise-separable 1D convolution blocks with dilations 1, 2, 4 and 8, each with batch normalisation, ReLU, dropout and a residual connection. With kernel size $k$, the receptive field is $k + (k-1)(1+2+4+8)$ frames: 97 for $k=7$, so the model sees the whole repetition. Global average pooling, a 32-unit dense layer and a sigmoid output give $P(\text{incorrect})$. The input carries, besides the 45 channels, their change from the repetition's start pose (90 channels). Training uses class-weighted binary cross-entropy, AdamW~\citep{loshchilov2019adamw} (weight decay $10^{-4}$) with cosine decay, batch 16, and early stopping on the inner validation people (patience 30, at most 150 epochs). The proposal's initial widths (64 filters) overfitted the 102--180 repetitions per exercise, so the final search covers 24 or 48 filters, kernel sizes 5, 7 or 9 and dropout 0.3 or 0.5; the learning rate was tuned (0.001 or 0.003) in the first round, where nested CV split almost evenly between the two (13 and 10 of 23 folds), and then fixed at 0.001. The largest network in the search has 52,337 trainable parameters, within the budget of 80,000.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=rule, rounded corners=2pt, fill=white, align=center, font=\scriptsize, minimum height=13mm, text width=14.5mm, inner sep=2pt},
+  arr/.style={-{Stealth[length=1.6mm]}, draw=ink2, line width=0.6pt}]
+\node[b] (in) at (0,0) {Input\\$100\times90$\\one rep};
+\node[b, right=2.5mm of in] (st) {Stem\\Conv1D $k$\\48 filters};
+\node[b, right=2.5mm of st, draw=s1] (d1) {DS block\\dilation 1};
+\node[b, right=2.5mm of d1, draw=s1] (d2) {DS block\\dilation 2};
+\node[b, right=2.5mm of d2, draw=s1] (d3) {DS block\\dilation 4};
+\node[b, right=2.5mm of d3, draw=s1] (d4) {DS block\\dilation 8};
+\node[b, right=2.5mm of d4] (po) {Global\\avg pool\\+ dense 32};
+\node[b, right=2.5mm of po, text width=17mm] (out) {$P(\text{incorrect})$\\sigmoid};
+\foreach \i/\j in {in/st,st/d1,d1/d2,d2/d3,d3/d4,d4/po,po/out} \draw[arr] (\i) -- (\j);
+\node[font=\scriptsize, text=ink2, text width=13cm, align=center, anchor=north]
+  at ($(in.south)!0.5!(out.south) + (0,-2mm)$)
+  {DS block = depthwise Conv1D ($k$, dilated) $\to$ pointwise Conv1D (24 or 48 filters) $\to$ batch norm $\to$ ReLU $\to$ dropout, with a residual connection};
+\end{tikzpicture}
+\caption[Proposed lightweight TCN]{Proposed lightweight temporal convolutional classifier. Widths, kernel size $k$ and dropout are tuned by nested cross-validation; the parameter budget ($<$80,000) is fixed.}
+\label{fig:tcn}
+\end{figure}
+
+\paragraph{(v) Size-capped trees.} Extremely randomised trees~\citep{geurts2006extratrees} or a random forest~\citep{breiman2001rf} of 100 trees of depth at most 8, so at most $100\times511 = 51{,}100$ nodes, within the parameter budget. Each repetition is described by ten statistics (minimum, maximum, range, mean, standard deviation, time of maximum and minimum, 10th, 50th and 90th percentiles) of each of the 45 channels and of its velocity, taken from the raw signal (``stats''), from the change relative to the repetition's start pose (``delta''), or both; nested CV chooses the statistic set and the tree type. These trees were first a fallback for the phone; on the Kinect benchmark they became the best phone-sized model.
+
+Two further variants were tested: a \emph{distilled} TCN trained on the out-of-fold soft labels of an unbounded tree ensemble~\citep{hinton2015distilling}, and a \emph{joint} model for all four exercises, with the exercise as an extra input joined after pooling, as the proposal specified; in the joint case the test people of a fold are removed from the training data of every exercise.
+
+\paragraph{Model selection.} Settings and the decision threshold are chosen by nested cross-validation: inside each released outer fold, the training people are split again by person. The threshold is chosen to favour sensitivity: it maximises the $F_2$ score~\citep{vanrijsbergen1979} on the inner out-of-fold predictions. Test people are never used for tuning, early stopping or the threshold. After the first results two changes were made and applied to all models: the $F_2$-best threshold must let at least half of the correct inner repetitions pass (without this floor, ``everything is incorrect'' scores $F_2 = 0.833$ on balanced classes and was chosen in 5 of 6 lunge folds), and the inner split leaves one person out instead of using three groups, so inner models are trained on almost as many people as the final one. Results under both protocols are reported.
+
+\section{Evaluation design}\label{sec:eval-design}
+
+The evaluation has three parts (\cref{tab:eval-design}). The test sets are small, so a difference of a few points can happen by chance. Results are therefore reported with 95\% bootstrap confidence intervals that resample \emph{people}~\citep{efron1993bootstrap}, because the repetitions of one person are correlated, and models are compared with the Wilcoxon signed-rank test~\citep{wilcoxon1945,demsar2006statistical} over all 23 folds of the four exercises together, with Holm's correction~\citep{holm1979simple} for the number of comparisons.
+
+\begin{table}[t]
+\centering
+\caption{Evaluation design.}
+\label{tab:eval-design}
+\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Experiment & Setting & Measures \\
+\midrule
+E1 & UI-PRMD, 23 released cross-subject folds, all models & accuracy, sensitivity, specificity, F1, AUROC; parameters \\
+E2 & REHAB24-6, leave one person out: (a) the same repetitions as motion-capture and as BlazePose skeletons; (b) the UI-PRMD (Kinect) model before and after fine-tuning; (c) all four exercises with real camera error added to UI-PRMD & accuracy lost to the camera alone (a, c) and to the new dataset (b); recovered by fine-tuning \\
+E3 & iPhone 14 Plus; REHAB24-6 hold-out videos through the full app pipeline & latency, model size, float vs int8 accuracy, end-to-end accuracy \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{E2: from depth-sensor skeletons to BlazePose landmarks}\label{sec:e2-design}
+
+Objective~2 asks how well the model \emph{still} works when its input changes, before and after fine-tuning. A first version of E2 trained a separate model on each input and compared their accuracies; it never tested one model on a new input, and its UI-PRMD transfer mixed the camera with a second change, the two datasets' different definitions of an incorrect repetition. E2 was therefore redesigned on 19 December 2026, before any run of the new design, as follows (\texttt{ml/scripts/60\_e2\_transfer.py}, \texttt{61\_e2\_simulated.py}).
+
+\paragraph{Inputs.} \K{} = UI-PRMD Kinect skeletons (a depth sensor); \Sx{} = REHAB24-6 motion capture (a laboratory 3D sensor); \C{} = BlazePose landmarks of the same REHAB24-6 repetitions from the app's camera view (normal video). Only repetitions present in both \Sx{} and \C{} are used, so every condition is scored on the same repetitions with the same labels: 155 squats, 129 lunges and 137 abductions of 7, 6 and 7 development people (20 person folds).
+
+\paragraph{Models.} The two lightweight models of objective~1: the proposed TCN and the size-capped trees, each exercise with the setting that E1's nested CV chose most often on UI-PRMD. No REHAB24-6 person is used to choose a setting, an epoch count or a threshold. The TCN trains 60 epochs from scratch, 40 on UI-PRMD, and fine-tunes for 30 epochs at a learning rate of $3\times10^{-4}$, keeping the z-scoring of the data it was first trained on. Trees cannot be fine-tuned, so their ``fine-tuning'' refits them on the source data plus the training people's camera repetitions.
+
+\paragraph{Conditions} (leave one person out; the test person is never in training, fine-tuning or the z-scoring statistics):
+\begin{itemize}
+\item \textbf{E2a, the camera alone} (same repetitions, same labels): \tr{\Sx}{\Sx}, trained and tested on motion capture (sensor ceiling); \tr{\Sx}{\C}, \emph{the same fitted models} tested on BlazePose (before fine-tuning); \tr{\Sx}{\C}\ft, those models fine-tuned on the training people's BlazePose (after fine-tuning); \tr{\C}{\C}, trained on BlazePose only (camera-only reference) and \tr{\C}{\C} in 2D (depth ablation).
+\item \textbf{E2b, the depth-sensor model moved to REHAB24-6}: \tr{\K}{\K}, the same settings on UI-PRMD's released folds (reference); \tr{\K}{\Sx}, trained on all UI-PRMD people and tested on REHAB24-6 motion capture (new dataset and labels, no camera); \tr{\K}{\C}, the same models on BlazePose (before fine-tuning); \tr{\K}{\C}\ft{} (after fine-tuning), and \K$\to$\Sx$\to$\C\ft, fine-tuned first on motion capture and then on BlazePose (the recipe of the app's lunge model).
+\item \textbf{E2c, all four exercises with UI-PRMD's labels}: REHAB24-6 has no sit-to-stand, and its labels differ from UI-PRMD's. Here the task stays UI-PRMD's and only the input gets the camera's error: for every REHAB24-6 repetition, BlazePose minus motion capture of the same repetition is a real camera-error curve, and adding a curve to a UI-PRMD repetition gives a camera-like repetition with a known label (sit-to-stand borrows the squat's curves). Curve people are split into training and test curves, so a test repetition never carries an error curve that fine-tuning saw. Per released fold: \tr{\K}{\K}; \tr{\K}{\K\text{\textasciitilde}\C}, the same models on camera-like test repetitions (before fine-tuning); \tr{\K}{\K\text{\textasciitilde}\C}\ft, fine-tuned on the training repetitions plus four camera-like copies (after fine-tuning); and the fine-tuned models on clean test repetitions.
+\end{itemize}
+
+\paragraph{Measures.} Threshold 0.5 (AUROC is threshold-free); five seeds, scores averaged over single models. Differences between conditions get a 95\% CI by resampling people (the same resample for both conditions, since they share the test people) and a Wilcoxon test over the 20 person folds (E2a, b) or the 23 released folds (E2c), Holm-corrected. A label-free measure isolates the input change: for the \emph{same} fitted model and the \emph{same} repetitions given once as sensor skeletons and once as BlazePose landmarks, the share of repetitions whose verdict is unchanged.
+
+\subsection{E3: on the phone}
+
+E3 measures (a)~the latency of the per-repetition work (preprocessing and model) on an iPhone 14 Plus, with an in-app benchmark that times each model on the same synthetic repetition and from the app's own log of every repetition it judges; (b)~model size; (c)~float32 versus int8 accuracy of the TCN, re-fitted and converted on each of the 23 folds with int8 calibration on training people only; and (d)~end-to-end accuracy, by running the six videos of hold-out people 5 and 7 through the app's pipeline: the rep segmenter, quality gating, preprocessing, model and rules, both in a Python twin of the app and in the app itself on the iPhone, frame by frame from the video files.
+
+\section{Deployment design}\label{sec:deploy-design}
+
+The chosen models are exported for the phone: the TCNs as TensorFlow Lite files with 8-bit integer quantisation~\citep{jacob2018quantization} and float32 for comparison, and the trees as JSON evaluated by a small Dart interpreter. On the phone, ML Kit pose detection~\citep{mlkit_pose}, which uses BlazePose, reads the camera frames; the landmarks go through the shared preprocessing, a rep segmenter finds the start and end of each repetition from the main joint angle of the exercise, and the repetition is passed to the model. After each repetition the user sees a correct or incorrect verdict and a short cue naming the joint angle furthest from the range of correct repetitions. A dashboard shows range of motion across sessions, and a PDF report can be shared with a therapist. No video is saved, and data leaves the phone only when the user exports or shares it, in line with Malaysia's Personal Data Protection Act 2010~\citep{pdpa2010}. Three anonymous indicators are kept on the phone for monitoring: the share of rejected repetitions, the spread of the predicted probabilities, and how often the user marks a verdict as wrong. A re-trained model is to be released only after it passes E1 to E3 again.

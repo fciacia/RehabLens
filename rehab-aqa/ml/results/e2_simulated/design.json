@@ -1,0 +1,164 @@
+{
+ "seeds": 5,
+ "copies": 4,
+ "test_draws": 5,
+ "settings": {
+  "tcn": {
+   "deep_squat": {
+    "filters": 48,
+    "kernel_size": 9,
+    "dropout": 0.3,
+    "lr": 0.001
+   },
+   "inline_lunge": {
+    "filters": 48,
+    "kernel_size": 5,
+    "dropout": 0.3,
+    "lr": 0.001
+   },
+   "shoulder_abduction": {
+    "filters": 48,
+    "kernel_size": 9,
+    "dropout": 0.5,
+    "lr": 0.001
+   },
+   "sit_to_stand": {
+    "filters": 48,
+    "kernel_size": 9,
+    "dropout": 0.3,
+    "lr": 0.001
+   }
+  },
+  "small_trees": {
+   "deep_squat": {
+    "features": "stats",
+    "model": "et_s",
+    "extra": "none"
+   },
+   "inline_lunge": {
+    "features": "delta",
+    "model": "rf_s",
+    "extra": "none"
+   },
+   "shoulder_abduction": {
+    "features": "stats",
+    "model": "et_s",
+    "extra": "none"
+   },
+   "sit_to_stand": {
+    "features": "stats",
+    "model": "rf_s",
+    "extra": "none"
+   }
+  }
+ },
+ "curves": {
+  "deep_squat": {
+   "curves_from": "deep_squat",
+   "train_curves": 91,
+   "test_curves": 64,
+   "train_curve_people": [
+    "rehab24_p01",
+    "rehab24_p03",
+    "rehab24_p06",
+    "rehab24_p09"
+   ],
+   "test_curve_people": [
+    "rehab24_p02",
+    "rehab24_p04",
+    "rehab24_p08"
+   ],
+   "median_abs_angle_error_deg": [
+    25.1299991607666,
+    20.5,
+    13.220000267028809,
+    20.889999389648438,
+    5.429999828338623,
+    11.180000305175781,
+    5.449999809265137,
+    8.65999984741211,
+    4.869999885559082
+   ]
+  },
+  "inline_lunge": {
+   "curves_from": "inline_lunge",
+   "train_curves": 65,
+   "test_curves": 64,
+   "train_curve_people": [
+    "rehab24_p02",
+    "rehab24_p04",
+    "rehab24_p08"
+   ],
+   "test_curve_people": [
+    "rehab24_p03",
+    "rehab24_p06",
+    "rehab24_p09"
+   ],
+   "median_abs_angle_error_deg": [
+    7.099999904632568,
+    7.510000228881836,
+    12.180000305175781,
+    14.100000381469727,
+    7.340000152587891,
+    3.380000114440918,
+    14.180000305175781,
+    6.800000190734863,
+    3.7799999713897705
+   ]
+  },
+  "sit_to_stand": {
+   "curves_from": "deep_squat",
+   "train_curves": 91,
+   "test_curves": 64,
+   "train_curve_people": [
+    "rehab24_p01",
+    "rehab24_p03",
+    "rehab24_p06",
+    "rehab24_p09"
+   ],
+   "test_curve_people": [
+    "rehab24_p02",
+    "rehab24_p04",
+    "rehab24_p08"
+   ],
+   "median_abs_angle_error_deg": [
+    25.1299991607666,
+    20.5,
+    13.220000267028809,
+    20.889999389648438,
+    5.429999828338623,
+    11.180000305175781,
+    5.449999809265137,
+    8.65999984741211,
+    4.869999885559082
+   ]
+  },
+  "shoulder_abduction": {
+   "curves_from": "shoulder_abduction",
+   "train_curves": 76,
+   "test_curves": 61,
+   "train_curve_people": [
+    "rehab24_p01",
+    "rehab24_p03",
+    "rehab24_p06",
+    "rehab24_p09"
+   ],
+   "test_curve_people": [
+    "rehab24_p02",
+    "rehab24_p04",
+    "rehab24_p08"
+   ],
+   "median_abs_angle_error_deg": [
+    11.079999923706055,
+    9.260000228881836,
+    5.519999980926514,
+    6.949999809265137,
+    5.090000152587891,
+    2.5399999618530273,
+    7.599999904632568,
+    7.909999847412109,
+    3.390000104904175
+   ]
+  }
+ }
+}

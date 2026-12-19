@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption[Input ablations]{Ablations of the input (shipped small trees, 23 folds, threshold 0.5).}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Input & Squat & Lunge & STS & Abd. & Mean & Sens. & $p_\text{Holm}$ vs shipped \\
+\midrule
+Positions + angles, 3D (shipped) & 87.2 & 72.2 & 91.3 & 98.4 & 87.3 & 0.902 & -- \\
+Positions only & 86.1 & 75.5 & 90.1 & 94.4 & 86.5 & 0.907 & 1.000 \\
+Angles only & 86.7 & 67.1 & 81.0 & 88.9 & 80.9 & 0.882 & 0.064 \\
+Positions + angles, 2D ($x$, $y$) & 86.7 & 62.0 & 93.0 & 96.0 & 84.4 & 0.919 & 1.000 \\
++ toes & 88.3 & 74.5 & 90.7 & 97.6 & 87.8 & 0.905 & 1.000 \\
++ head and toes & 88.3 & 70.4 & 90.7 & 100.0 & 87.3 & 0.914 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Accuracy in \%. $p$: Wilcoxon over the 23 folds against the shipped input, Holm-corrected. Toes and head come from the Kinect skeleton (foot tip, head) as the ablation the proposal specified.\par}
+\end{table}

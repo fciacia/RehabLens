@@ -1,0 +1,146 @@
+% Final-year project report: Biomechanical Action Quality Assessment for Physical
+% Rehabilitation Using Sequence Classification (Universiti Malaya, FSKTM).
+%
+% Build:   cd docs/report && tectonic main.tex        (or: latexmk -pdf main.tex)
+% Tables in generated/ and figures in figures/ are written from the result files by
+%   python ml/scripts/70_report_assets.py
+% so every number in a table comes straight from ml/results; do not edit them by hand.
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm,left=3cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{threeparttable}
+\usepackage[table]{xcolor}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{adjustbox}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+\onehalfspacing
+\setlength{\emergencystretch}{3em}
+\lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible, keepspaces=true,
+        breakatwhitespace=false, frame=none, xleftmargin=0pt, aboveskip=6pt, belowskip=6pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\sisetup{detect-all}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+% Colours of the chart palette (figures use the same slots).
+\definecolor{s1}{HTML}{257DE0}
+\definecolor{s2}{HTML}{F47230}
+\definecolor{s3}{HTML}{00B894}
+\definecolor{ink2}{HTML}{666666}
+\definecolor{rule}{HTML}{C2C2C2}
+
+% Notation used in E2.
+\newcommand{\K}{\textsf{K}}
+\newcommand{\Sx}{\textsf{S}}
+\newcommand{\C}{\textsf{C}}
+\newcommand{\tr}[2]{#1$\to$#2}
+\newcommand{\ft}{{+}ft}
+
+% Numbers quoted in the text (written by ml/scripts/70_report_assets.py).
+\input{generated/numbers}
+
+\title{Biomechanical Action Quality Assessment for Physical Rehabilitation Using Sequence Classification}
+\author{Felicia Sia Xin Rou}
+\date{December 2026}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title page
+\pagenumbering{Alph}
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+  {\Large\bfseries UNIVERSITI MALAYA\par}
+  \vspace{0.3cm}
+  {\large Faculty of Computer Science and Information Technology\par}
+  \vspace{2.2cm}
+  {\LARGE\bfseries Biomechanical Action Quality Assessment for Physical Rehabilitation Using Sequence Classification\par}
+  \vspace{1.2cm}
+  {\large On-device feedback on rehabilitation exercises from a phone camera\par}
+  \vspace{2.5cm}
+  {\large Final Year Project Report\par}
+  \vspace{1.8cm}
+  {\large\bfseries Felicia Sia Xin Rou\par}
+  {\normalsize 23097366@siswa.um.edu.my\par}
+  \vspace{1cm}
+  {\large Supervisor: Wai Lam Hoo\par}
+  {\normalsize wlhoo@um.edu.my\par}
+  \vfill
+  {\large December 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% ------------------------------------------------------------------ abstract
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\input{chapters/00_abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+AQA & Action quality assessment \\
+AUROC & Area under the receiver operating characteristic curve \\
+CI & Confidence interval \\
+CRISP-DM & Cross-Industry Standard Process for Data Mining \\
+DS block & Depthwise-separable convolution block \\
+E1, E2, E3 & The three experiments of the proposal (Table~\ref{tab:eval-design}) \\
+HEP & Home exercise programme \\
+LOSO & Leave one subject (person) out \\
+ML Kit & Google's on-device machine-learning kit (pose detection uses BlazePose) \\
+MSK & Musculoskeletal \\
+PDPA & Personal Data Protection Act 2010 (Malaysia) \\
+ROM & Range of motion \\
+TCN & Temporal convolutional network \\
+TFLite & TensorFlow Lite \\
+\K, \Sx, \C & Kinect (depth sensor), motion capture, camera (BlazePose) input, used in E2 \\
+\end{tabularx}
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+\input{chapters/01_introduction}
+\input{chapters/02_literature}
+\input{chapters/03_methodology}
+\input{chapters/04_implementation}
+\input{chapters/05_results}
+\input{chapters/06_discussion}
+\input{chapters/07_conclusion}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\input{chapters/08_appendix}
+
+\end{document}

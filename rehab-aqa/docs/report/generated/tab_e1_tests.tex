@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\caption[E1 significance tests]{E1: the small trees against every other model, Wilcoxon signed-rank test over the 23 folds, Holm-corrected within each measure.}
+\label{tab:e1-tests}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Threshold & Small trees vs & \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{Sensitivity} \\ & & median fold diff. & $p_\text{Holm}$ & median fold diff. & $p_\text{Holm}$ \\
+\midrule
+0.5 & LITEMV & +5.9 & 0.008 & 0.0 & 1.000 \\
+ & MotionGRU & +13.9 & 0.008 & +5.6 & 0.085 \\
+ & ST-GCN & +28.1 & 0.005 & 0.0 & 0.288 \\
+ & Rules & +11.1 & 0.005 & +22.2 & 0.006 \\
+ & Random forest & +5.6 & 0.008 & 0.0 & 1.000 \\
+ & TCN (proposed) & +5.6 & 0.008 & +5.9 & 0.014 \\
+\addlinespace
+tuned & LITEMV & +8.3 & 0.082 & 0.0 & 0.436 \\
+ & MotionGRU & +6.2 & 0.082 & +5.6 & 0.089 \\
+ & ST-GCN & +16.7 & 0.003 & +5.6 & 0.233 \\
+ & Rules & +13.9 & 0.001 & 0.0 & 0.436 \\
+ & Random forest & 0.0 & 0.082 & 0.0 & 0.779 \\
+ & TCN (proposed) & +5.6 & 0.082 & 0.0 & 0.436 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize Median fold difference in percentage points (small trees minus the other model).\par}
+\end{table}

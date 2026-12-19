@@ -6,9 +6,12 @@ rehab.io_uiprmd reads the same files in the same order, so position i of fold k 
 person-level bootstrap) and checks that every label matches.
 
     python scripts/19_merge_reruns.py --tag final_compare [--models litemv,motiongru,stgcn]
+    python scripts/19_merge_reruns.py --tag final_compare --models stgcn --source stgcn_rerun5 --label stgcn_rerun5
 
-Writes results/e1/<tag>/<model>_rerun_predictions.csv for each model whose 23 folds
-are all present (from <model>_rerun/*/ worker folders or <model>_rerun/ itself).
+Writes results/e1/<tag>/<label>_predictions.csv (label default <model>_rerun) for each model
+whose 23 folds are all present (from <source>/*/ worker folders or <source>/ itself; source
+default <model>_rerun). The ST-GCN re-run with the authors' 5 runs per fold (16 Dec 2026)
+went to its own folder, stgcn_rerun5, so the first 1-run result stays.
 """
 
 from __future__ import annotations
@@ -26,11 +29,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="final_compare")
     ap.add_argument("--models", default="litemv,motiongru,stgcn")
+    ap.add_argument("--source", default="", help="results/e1 folder of the re-run (one model only)")
+    ap.add_argument("--label", default="", help="model name in the merged file (one model only)")
     args = ap.parse_args()
+    if (args.source or args.label) and "," in args.models:
+        ap.error("--source / --label need a single model")
     sets = {ex: load_uiprmd(ex, verify=False) for ex in EXERCISES}
     n_folds = sum(len(s.folds) for s in sets.values())
     for name in args.models.split(","):
-        base = RESULTS_DIR / "e1" / f"{name}_rerun"
+        label = args.label or f"{name}_rerun"
+        base = RESULTS_DIR / "e1" / (args.source or f"{name}_rerun")
         files = sorted(base.glob(f"*/{name}_predictions.csv")) + sorted(base.glob(f"{name}_predictions.csv"))
         if not files:
             print(f"{name}: no predictions yet")
@@ -51,12 +59,12 @@ def main() -> None:
             y = np.array([r.label for r in reps])
             assert (y == g.y.to_numpy()).all(), f"{name} {ex} fold {k}: labels differ, order mismatch"
             g = g.copy()
-            g["model"] = f"{name}_rerun"
+            g["model"] = label
             g["rep_id"] = [r.rep_id for r in reps]
             g["subject"] = [r.subject for r in reps]
             out.append(g)
         res = pd.concat(out)
-        dst = RESULTS_DIR / "e1" / args.tag / f"{name}_rerun_predictions.csv"
+        dst = RESULTS_DIR / "e1" / args.tag / f"{label}_predictions.csv"
         res.to_csv(dst, index=False)
         print(f"{name}: wrote {dst} ({len(res)} reps)")
 

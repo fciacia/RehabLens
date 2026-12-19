@@ -1,0 +1,82 @@
+{
+ "settings": {
+  "tcn": {
+   "deep_squat": {
+    "filters": 48,
+    "kernel_size": 9,
+    "dropout": 0.3,
+    "lr": 0.001
+   },
+   "inline_lunge": {
+    "filters": 48,
+    "kernel_size": 5,
+    "dropout": 0.3,
+    "lr": 0.001
+   },
+   "shoulder_abduction": {
+    "filters": 48,
+    "kernel_size": 9,
+    "dropout": 0.5,
+    "lr": 0.001
+   },
+   "sit_to_stand": {
+    "filters": 48,
+    "kernel_size": 9,
+    "dropout": 0.3,
+    "lr": 0.001
+   }
+  },
+  "small_trees": {
+   "deep_squat": {
+    "features": "stats",
+    "model": "et_s",
+    "extra": "none"
+   },
+   "inline_lunge": {
+    "features": "delta",
+    "model": "rf_s",
+    "extra": "none"
+   },
+   "shoulder_abduction": {
+    "features": "stats",
+    "model": "et_s",
+    "extra": "none"
+   },
+   "sit_to_stand": {
+    "features": "stats",
+    "model": "rf_s",
+    "extra": "none"
+   }
+  }
+ },
+ "seeds": 5,
+ "epochs": {
+  "scratch": 60,
+  "uiprmd": 40,
+  "finetune": 30
+ },
+ "holdout_never_loaded": [
+  "rehab24_p05",
+  "rehab24_p07"
+ ],
+ "pairing": {
+  "deep_squat": {
+   "mocap": 155,
+   "blazepose_3d": 155,
+   "blazepose_2d": 155,
+   "paired": 155
+  },
+  "inline_lunge": {
+   "mocap": 129,
+   "blazepose_3d": 129,
+   "blazepose_2d": 129,
+   "paired": 129
+  },
+  "shoulder_abduction": {
+   "mocap": 137,
+   "blazepose_3d": 137,
+   "blazepose_2d": 137,
+   "paired": 137
+  }
+ }
+}
