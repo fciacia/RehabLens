@@ -19,7 +19,7 @@ class RyoApp extends ConsumerWidget {
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00897B)),
           useMaterial3: true,
-          textTheme: Typography.material2021().black.apply(fontSizeFactor: 1.1),
+          textTheme: Typography.material2021().black,
         ),
         home: const _RootShell(),
         builder: (context, child) => _AutorunBanner(child: child ?? const SizedBox.shrink()),

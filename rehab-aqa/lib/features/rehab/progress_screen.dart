@@ -2,6 +2,8 @@
 // Progress / range-of-motion dashboard (proposal Fig. 7c): per exercise, the
 // session-by-session range of motion and the share of correct reps.
 
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +47,15 @@ Future<List<SessionPoint>> sessionTrend(LocalStore store, String exercise) async
           s.correctRate,
         ),
   ];
+}
+
+/// Axis limits on whole multiples of a round step (10, 20 or 50) that contain [lo]..[hi].
+({double min, double max, double step}) niceAxis(double lo, double hi) {
+  final span = hi - lo;
+  final step = span <= 50 ? 10.0 : (span <= 100 ? 20.0 : 50.0);
+  final min = (lo / step).floorToDouble() * step;
+  final max = (hi / step).ceilToDouble() * step;
+  return (min: min, max: max > min ? max : min + step, step: step);
 }
 
 class ProgressScreen extends ConsumerWidget {
@@ -117,16 +128,30 @@ class ProgressScreen extends ConsumerWidget {
 
   Widget _chart(BuildContext context, List<FlSpot> spots, Color color, {double? minY, double? maxY}) {
     if (spots.isEmpty) return const Center(child: Text('–'));
+    // Round limits on whole steps: fl_chart also labels the raw minimum and maximum, which
+    // would be drawn over the nearest round label.
+    final ys = [for (final s in spots) s.y];
+    final y = niceAxis(minY ?? ys.reduce(math.min), maxY ?? ys.reduce(math.max));
+    // At most about 8 session numbers, so long histories stay readable.
+    final xStep = math.max(1, (spots.last.x / 8).ceil());
     return LineChart(LineChartData(
-      minY: minY,
-      maxY: maxY,
-      gridData: const FlGridData(drawVerticalLine: false),
+      minY: y.min,
+      maxY: y.max,
+      gridData: FlGridData(drawVerticalLine: false, horizontalInterval: y.step),
       borderData: FlBorderData(show: false),
-      titlesData: const FlTitlesData(
-        topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, interval: 1, reservedSize: 24)),
-        leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40)),
+      titlesData: FlTitlesData(
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            interval: xStep.toDouble(),
+            reservedSize: 24,
+            minIncluded: xStep == 1,
+            maxIncluded: xStep == 1,
+          ),
+        ),
+        leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, interval: y.step, reservedSize: 40)),
       ),
       lineBarsData: [
         LineChartBarData(spots: spots, color: color, barWidth: 3, dotData: const FlDotData(show: true)),
